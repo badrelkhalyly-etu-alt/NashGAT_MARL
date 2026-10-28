@@ -1,0 +1,28 @@
+fixed 1336.6841217798594
+maxpressure 884.7412646370024
+ippo seed0 944.2
+ippo seed1 962.7
+ippo seed2 956.1
+ippo seed3 971.6
+ippo seed4 961.1
+mappo seed0 1047.5
+mappo seed1 1071.1
+mappo seed2 1104.8
+mappo seed3 1094.5
+mappo seed4 1102.7
+gnn_mappo seed0 1102.3
+gnn_mappo seed1 1094.1
+gnn_mappo seed2 1180.5
+gnn_mappo seed3 1143.1
+gnn_mappo seed4 1106.3
+nash_mappo seed0 1079.5
+nash_mappo seed1 1054.5
+nash_mappo seed2 1112.3
+nash_mappo seed3 1080.2
+nash_mappo seed4 1141.9
+nashgat seed0 1050.9
+nashgat seed1 1151.1
+nashgat seed2 1109.9
+nashgat seed3 1088.5
+nashgat seed4 1042.2
+wrote C:\Users\badre\Documents\BASHMAT\results\transfer_newyork_double.csv

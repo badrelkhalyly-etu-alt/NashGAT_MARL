@@ -1,0 +1,19 @@
+# raw benchmark data is downloaded, not redistributed (see docs/DATASET_CARD.md)
+data/raw/
+# local scratch, notebook work dirs, caches
+scratch/
+nb_work/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+# large / regenerable artefacts
+*.pt
+results/traffic/*/seed*/log*.txt
+results/grid_*.txt
+results/*_err.txt
+notebooks/*.executed_local.ipynb
+github/
+# manuscripts (kept local, not published)
+paper/
+paper_mdpi/
