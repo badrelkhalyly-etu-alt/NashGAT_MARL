@@ -19,6 +19,7 @@ Every item below states what was *checked* and *how*. Items marked **OPEN** are 
 | A6 | 6,295 vehicles | departures of `anon_3_4_jinan_real.json` | 6,295 vehicles, last departure at t = 3597 s, none removed by the 3600 s cut ✔ |
 | A7 | Learned-controller results | **OPEN** — retraining one seed of each method on Colab (notebook 01) and comparing with `results/traffic/*/seed0/eval.json` |
 | A8 | Figures/tables regenerable from raw results | `nashgat/report.py`, `scripts/make_tables.py` exist. **OPEN**: regenerate and diff against the manuscript values |
+| A9 | Submitted Colab notebook in sync with the package (the CI check) | regenerated with `scripts/build_notebook.py` | **Not in sync at submission.** The embedded `report.py` lacks `ablation_figures` and the per-panel ablation plots that produce Figures 11–13. In addition, `build_notebook.py` read the git-ignored `paper/references.bib`, so the CI step could not run on a fresh clone. **Fixed** in the revision branch (fallback to the embedded BibTeX; notebook regenerated). |
 
 ## B. CityFlow
 

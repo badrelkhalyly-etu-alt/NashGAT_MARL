@@ -47,8 +47,21 @@ def code(s: str) -> None:
     cells.append(nbf.v4.new_code_cell(s.strip("\n")))
 
 
+def read_bib() -> str:
+    """paper/ is git-ignored, so on a fresh clone (CI, Colab) the BibTeX is taken from
+    the copy already embedded in the committed notebook."""
+    p = ROOT / "paper/references.bib"
+    if p.exists():
+        return p.read_text(encoding="utf-8")
+    nb = nbf.read(ROOT / "notebooks/NashGAT_MARL_Research.ipynb", 4)
+    for c in nb.cells:
+        if c.source.startswith("%%writefile references.bib\n"):
+            return c.source[len("%%writefile references.bib\n"):]
+    raise FileNotFoundError("references.bib not found in paper/ nor in the committed notebook")
+
+
 def bib_table() -> str:
-    txt = (ROOT / "paper/references.bib").read_text(encoding="utf-8")
+    txt = read_bib()
     rows = []
     for m in re.finditer(r"%\s*Verified:([^\n]*)\n@(\w+)\{([^,]+),(.*?)\n\}", txt, re.S):
         how, kind, key, body = m.groups()
@@ -611,7 +624,7 @@ md("""
 ## Part 9 — Research paper export
 This part writes the verified BibTeX, the configuration files and an IEEE-style LaTeX draft whose result tables are filled from this run's CSV files. Every interpretive sentence in the draft is marked for author revision. The repository's full manuscript is in `paper/manuscript.tex`.
 """)
-BIB = (ROOT / "paper/references.bib").read_text(encoding="utf-8")
+BIB = read_bib()
 code("%%writefile references.bib\n" + BIB)
 code(r'''
 shutil.copy("references.bib", RESULTS / "references.bib")
