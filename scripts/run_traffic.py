@@ -44,14 +44,14 @@ def evaluate_suite(tr: MAPPOTrainer, args) -> dict:
     tr.graph.fail_prob = old
     # demand changes: other published Jinan flow files and a seeded +30% perturbation
     for fv in ("2000", "2500"):
-        cfg = default_env_config(ROOT, "jinan", fv, horizon=base.horizon)
+        cfg = default_env_config(ROOT, "jinan", fv, horizon=base.horizon, backend=base.backend)
         res[f"flow_{fv}"] = tr.evaluate(args.eval_episodes, env=TrafficMAEnv(cfg))
     res["demand_x1.3"] = tr.evaluate(args.eval_episodes,
                                      env=TrafficMAEnv(replace(base, demand_scale=1.3, departure_jitter=30, seed=11)))
     # agent failures: two controllers fall back to a fixed-time plan
     res["agent_fail_2"] = tr.evaluate(args.eval_episodes, env=TrafficMAEnv(replace(base, failed_agents=[4, 7])))
     # zero-shot transfer to the larger Hangzhou 4x4 network (actor weights only)
-    hz = TrafficMAEnv(default_env_config(ROOT, "hangzhou", "real", horizon=base.horizon))
+    hz = TrafficMAEnv(default_env_config(ROOT, "hangzhou", "real", horizon=base.horizon, backend=base.backend))
     tr_hz = MAPPOTrainer(hz, replace(tr.cfg, critic="local"), seed=tr.seed)
     tr_hz.actor.load_state_dict(tr.actor.state_dict())
     res["transfer_hangzhou"] = tr_hz.evaluate(args.eval_episodes)
@@ -74,6 +74,10 @@ def main() -> None:
     ap.add_argument("--set", nargs="*", default=[], help="config overrides key=value")
     ap.add_argument("--out", default=str(ROOT / "results/traffic"))
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--backend", default="queuesim", choices=["queuesim", "cityflow"],
+                    help="simulator; 'cityflow' fails if CityFlow is not importable (no silent fallback)")
+    ap.add_argument("--checkpoint-every", type=int, default=10,
+                    help="save a resumable training state every k episodes (0 = never)")
     args = ap.parse_args()
     torch.set_num_threads(1)
     set_seed(args.seed)
@@ -86,12 +90,22 @@ def main() -> None:
     cfg = replace(cfg, name=label)
     out = Path(args.out) / label / f"seed{args.seed}"
     out.mkdir(parents=True, exist_ok=True)
-    env = TrafficMAEnv(default_env_config(ROOT, "jinan", "real", horizon=args.horizon, seed=args.seed))
+    env = TrafficMAEnv(default_env_config(ROOT, "jinan", "real", horizon=args.horizon, seed=args.seed,
+                                          backend=args.backend))
     tr = MAPPOTrainer(env, cfg, seed=args.seed, device=args.device)
     save_json({"algo": asdict(cfg), "env": asdict(env.cfg), "args": vars(args)}, out / "config.json")
+    state_path = out / "training_state.pt"
+    if state_path.exists():  # resume after an interruption
+        done = tr.load_training_state(state_path)
+        print(json.dumps({"label": label, "seed": args.seed, "resumed_at_episode": done}), flush=True)
     t0 = time.time()
-    tr.train(args.episodes)
-    train_time = time.time() - t0
+    k = args.checkpoint_every or args.episodes
+    while len(tr.history) < args.episodes:
+        tr.train(min(args.episodes, len(tr.history) + k))
+        if args.checkpoint_every:
+            tr.save_training_state(state_path)
+            pd.DataFrame(tr.history).to_csv(out / "history.csv", index=False)
+    train_time = float(sum(h["wall_s"] for h in tr.history))  # includes episodes run before a resume
     pd.DataFrame(tr.history).to_csv(out / "history.csv", index=False)
     tr.save(out / "model.pt")
     t1 = time.time()

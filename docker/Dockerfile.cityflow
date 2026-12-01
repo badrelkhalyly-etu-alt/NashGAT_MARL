@@ -1,0 +1,15 @@
+# Reproducible Linux environment with CityFlow built from source (pinned commit).
+# Used for the major revision (mathematics-4691211) because CityFlow has no Windows build.
+FROM python:3.10-slim-bookworm
+ARG CITYFLOW_COMMIT=81ee0f47659ca66177a71f81676691c58ee89184
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN git clone https://github.com/cityflow-project/CityFlow /opt/CityFlow \
+    && cd /opt/CityFlow && git checkout ${CITYFLOW_COMMIT} && git submodule update --init --recursive \
+    && pip install --no-cache-dir . 2>&1 | tail -5 \
+    && python -c "import cityflow; print('cityflow import OK')"
+RUN pip install --no-cache-dir torch==2.4.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir torch_geometric==2.6.1 "numpy<2.1" pandas==2.2.3 scipy==1.14.1 \
+       matplotlib==3.9.2 networkx==3.3 pytest==8.3.3 nbformat==5.10.4 pyyaml==6.0.2 psutil==6.1.0
+ENV PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+WORKDIR /work

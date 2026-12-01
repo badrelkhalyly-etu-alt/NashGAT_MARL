@@ -1,0 +1,87 @@
+# Scientific audit — mathematics-4691211 (Phase 0)
+
+Status: **in progress** — started 2026-12-01 on branch `major-revision-mathematics-4691211`.
+Submitted version preserved as annotated tag `submitted-mathematics-4691211` → commit `e2f419d4779d45a19a500627278f87770069160f` (2026-10-28).
+
+Every item below states what was *checked* and *how*. Items marked **OPEN** are not resolved yet.
+
+---
+
+## A. Reproduction of the submitted artefacts
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| A1 | Benchmark data identical to the paper | `scripts/fetch_data.sh` | CoLight commit `04440b722e7f…` = commit 04440b7 cited in §6 ✔ |
+| A2 | Dataset validation | `scripts/validate_dataset.py` re-run | Output identical to the committed `results/dataset_validation.json` (only CRLF/LF differs) ✔ |
+| A3 | Unit + mathematical tests | `pytest` (Windows, Python 3.14, torch 2.11 CPU) | **26 / 26 passed** ✔ |
+| A4 | Rule-based rows of Table 1 | `scripts/revision/cityflow_smoke.py` (QueueSim part) | FixedTime ATT 384.90 s, MaxPressure 265.05 s, throughput 5511 / 5816 — identical to Table 1 ✔ |
+| A5 | 68 % message reduction | recomputed from `results/traffic/{nashgat,gnn_mappo}/seed*/eval.json` | NashGAT per-seed 0.805, 0.502, 0.818, 1.405, 0.986 msgs/agent/decision (mean 0.903) vs 2.833 → **68.1 %** ✔ |
+| A6 | 6,295 vehicles | departures of `anon_3_4_jinan_real.json` | 6,295 vehicles, last departure at t = 3597 s, none removed by the 3600 s cut ✔ |
+| A7 | Learned-controller results | **OPEN** — retraining one seed of each method on Colab (notebook 01) and comparing with `results/traffic/*/seed0/eval.json` |
+| A8 | Figures/tables regenerable from raw results | `nashgat/report.py`, `scripts/make_tables.py` exist. **OPEN**: regenerate and diff against the manuscript values |
+
+## B. CityFlow
+
+| # | Check | Result |
+|---|---|---|
+| B1 | Build from the official sources | Built in Docker (`docker/Dockerfile.cityflow`, Debian bookworm, Python 3.10.x, CityFlow commit `81ee0f4`) ✔ (local smoke test only; Colab is the execution platform) |
+| B2 | **Real episode** on the original Jinan files through `nashgat/envs/cityflow_backend.py` | FixedTime and MaxPressure, 3600 s / 360 decisions each, ≈ 3.3–3.8 s wall per episode ✔ (`results/revision/cityflow_smoke.json`) |
+| B3 | First cross-simulator reading (rule-based, one deterministic episode) | ATT FixedTime 477.2 s (CityFlow) vs 384.9 s (QueueSim); MaxPressure 280.0 s vs 265.1 s. Ranking preserved; absolute levels differ. **Not yet interpretable**: see B4 |
+| B4 | Metric definitions are **not harmonised** between backends | CityFlow ATT comes from `eng.get_average_travel_time()` (engine definition), QueueSim ATT averages over *all scheduled* vehicles incl. un-inserted ones; CityFlow backend reports `avg_waiting_time = NaN`, no `vehicles_departed`, no entry backlog; throughput counted from disappearing vehicle ids. **Must be fixed before any comparison** (Phase 2.2) |
+| B5 | Yellow timing | QueueSim switches phase in the same second the yellow counter reaches 0; the CityFlow backend calls `next_step()` before decrementing → potential 1 s offset. **OPEN** (unit test to add) |
+| B6 | Queue definition | QueueSim: point-queue length per movement; CityFlow: vehicles with speed < 0.1 m/s on the movement's start lanes (CoLight convention), lanes shared by several movements are counted for each. **OPEN**: document and test |
+
+## C. Paper ↔ code consistency (reviewer-relevant)
+
+**C1 — Phases (R1-1).** Each Jinan intersection has 9 light phases; `n_actions = len(phases) − 1 = 8`; action k ↦ light phase k+1; light phase 0 is used only during the 3 s transition and its links (right turns in the CoLight files) are the only ones that discharge then (`queue_sim.py` l. 177–186). Observation = 12 queues + 12 approaching counts + 8-way one-hot = 32 ✔. *Text to clarify; no code change.*
+
+**C2 — Horizon and terminal handling (R1-2).** 3600 s, decision interval 10 s → exactly 360 decisions; the 360th action is applied for the full last 10 s; the reward is read at the end of every interval, including the last. There is no terminal state: the episode is *truncated* and GAE bootstraps with V(s_360) (`mappo.py::_returns`). Vehicles still in the network (or waiting to enter) at 3600 s are included in ATT with their elapsed time (`queue_sim.py::metrics`). Discounted returns J_i = Σ_{t<360} γ^t r_i with γ = 0.99 (so γ^360 ≈ 0.027). *Text to clarify; residual-vehicle counts to be reported.*
+
+**C3 — Communication accounting (R1-3, R1-4).**
+- Counted quantity = number of *active directed out-edges* per agent and decision, averaged over agents and decisions (`graph.py::comm_cost`). Static graph: 34 edges / 12 agents = 2.83 ✔.
+- Self-loops are added inside GATv2 and are **not** counted ✔.
+- Under link failures, `comm_cost` is computed **after** dropping failed links → it counts *delivered* messages, not attempts. Attempts, failures and deliveries must be logged separately. **Code change needed.**
+- There is no retransmission mechanism, so "repeated transmissions" are always 0 (to state explicitly).
+- The gate chosen at decision t controls the edges at t+1; all gates are 1 at reset, so the first decision always uses the full graph.
+- The penalty c_i uses the gate bit (an *attempt*), while the reported metric counts delivered edges — same thing without failures; to be stated.
+- Figures 6–8 are single-seed (seed 0) snapshots → multi-seed analysis required.
+
+**C4 — The gap ignores the communication action.** The deviation class Π_i in §3 includes the gate g_i, but the implemented gap (`mappo.py` l. 268) is computed on the phase distribution only, and Q̂_i(s,·) is indexed by phase only. Proposition 1 as stated therefore does not cover the implemented quantity for gated variants. **Mathematical text to amend.**
+
+**C5 — "State" in the critics.** Q̂_i is a function of the *joint observation + time feature* (graph or MLP critic), not of the simulator state s (vehicle positions, routes, yellow timers, previous gates are not all observed). The analysis of Prop. 1–2 is stated on s. Additional approximation (state aliasing at the critic level) to be acknowledged.
+
+**C6 — Finite horizon vs. Proposition 1.** The proof uses the infinite-horizon performance-difference lemma with normalised discounted occupancy, but returns are truncated at T = 360 with time-varying demand. A correct statement needs a time-augmented state (s, t) and the finite-horizon PDL: J(π′) − J(π) = Σ_{t<T} γ^t E_{s_t∼P^{π′}_t}[Σ_a π′(a|·) A^π_t(s_t,a)], giving the factor (1−γ^T)/(1−γ) ≈ 97.3 instead of 1/(1−γ) = 100 when written with the normalised finite-horizon occupancy. **Rewrite in Phase 1.**
+
+**C7 — Proposition 4 at implementation level.** In the code the actor loss is
+`PPO-clip(team advantage normalised by σ_A) − c_e H + λ · mean_{t,i} gap_i / σ_A`, followed by global-norm gradient clipping (0.5) and Adam.
+- The identity ∇_θ gap = −Σ_a ∇_θ π_θ(a|h_i) Q̂_i(s,a) holds exactly for every θ because Q̂ is detached ✔ (true at the *semi-gradient* level).
+- It is an *all-action, unclipped* individual policy gradient on Q̂_i, evaluated on states of the behaviour policy θ_old without importance weighting, whereas the team term is a *clipped, sampled* surrogate. A PPO run on the mixed reward (1−α) r̄ + α r_i would clip both parts, use GAE instead of Q̂_i, and normalise the mixed advantage jointly.
+- Global-norm clipping and Adam are nonlinear in the summed gradient, so the effective mixing weight is not λ after the optimiser step.
+⇒ The equivalence must be stated as an identity of **expected semi-gradients at a given iterate**, not as an identity of training trajectories. A gradient-matched control and a plain reward-mixing baseline are both needed (Phase 3B).
+
+**C8 — Shared parameters.** All agents share θ. The selfish semi-gradient of agent i therefore also moves the policies of agents j ≠ i. This is an *indirect* effect through parameter sharing, not a differentiation through the dependence of Q_i on π_{−i}. To be formalised in Phase 1.4.
+
+**C9 — Best-response protocol (R2).**
+- The deviating actor is a deep copy; only agent k's logits and gate are replaced in the rollout, so non-deviating agents are untouched ✔ (`best_response.py`, `mappo.py::rollout`). To be covered by a regression test.
+- J_base and J_br are estimated on 5 **unpaired** episodes each, and the BR training uses the same simulator randomness (policy sampling only; QueueSim is deterministic given actions).
+- Ê_BR = Σ max(δ̂_k, 0) over 3 agents: the clipping makes it **upward-biased** for noisy δ̂_k with zero mean, while the approximate optimiser makes the population quantity a **lower** bound. The two biases act in opposite directions; the paper only mentions the second. Only 3 of 12 agents are evaluated.
+
+**C10 — Statistics.** n = 5 (main) and n = 3 (ablations) Student-t intervals; Table 3 contains physically impossible bounds (ATT lower bound −157.4 s, negative exploitability bounds). Welch tests on 5 vs 5. Ablation family Holm-corrected — but some text statements ("removing the regulariser has the largest effect") are not significant after correction. **Moderate claims; add bounded/bootstrap intervals and more seeds.**
+
+**C11 — Paper text issues already found.**
+- H1, H2, H3 are used in §7 but never defined in the paper (they are defined in `docs/EXPERIMENTS.md`).
+- Affiliation 1 carries the co-author's e-mail address.
+- `pyproject.toml` lists an author e-mail different from the manuscript.
+
+## D. References
+
+| Ref | Check | Result |
+|---|---|---|
+| [11] Ji et al., Appl. Soft Comput. | Crossref API, DOI 10.1016/j.asoc.2026.116565 | Volume 204, article 116565, **published-print 2027-01**; no separate online date in the Crossref record. The year 2027 in the manuscript matches the issue date; the "2026" in the DOI is the assignment year. **Keep 2027**, add "available online" date only if the publisher page confirms it. |
+| others | **OPEN** — systematic Crossref/arXiv check of all 50 entries (Phase 11) |
+
+## E. Environment notes
+
+- Windows host: Python 3.14, torch 2.11 CPU; CityFlow cannot be built natively (no C++ toolchain), but builds in Docker/Linux.
+- Measured cost (original logs, QueueSim, 1 CPU thread): ≈ 4.1–4.2 s/episode for MLP-actor methods, 7.4 s (GNN-MAPPO) and 8.1 s (NashGAT) → 0.24–0.50 h per 250-episode run.
+- CityFlow adds ≈ 3.3–3.8 s of simulation per episode for rule-based control (learned control: to be benchmarked in notebook 01).

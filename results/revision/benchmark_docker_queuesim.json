@@ -1,0 +1,73 @@
+{
+  "backend": "queuesim",
+  "city": "jinan",
+  "python": "3.10.22",
+  "torch": "2.4.1+cpu",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+  "processor": "",
+  "cpu_count": 14,
+  "torch_threads": 1,
+  "cuda": false,
+  "methods": {
+    "ippo": {
+      "wall_s": 0.5859177112579346,
+      "rollout_s": 0.4613461494445801,
+      "sim_s": 0.1977366160000429,
+      "update_s": 0.12457287311553955,
+      "n_agents": 12,
+      "actor_params": 10952,
+      "critic_params": 6921,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": 1.318893942999921,
+      "rss_mb": 289.74609375,
+      "est_hours_250_episodes": 0.04068872994846768
+    },
+    "mappo": {
+      "wall_s": 0.6395255327224731,
+      "rollout_s": 0.43345892429351807,
+      "sim_s": 0.21510942950061462,
+      "update_s": 0.2060680389404297,
+      "n_agents": 12,
+      "actor_params": 10952,
+      "critic_params": 59785,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": 1.547673369999984,
+      "rss_mb": 303.84765625,
+      "est_hours_250_episodes": 0.044411495327949524
+    },
+    "gnn_mappo": {
+      "wall_s": 1.2305651903152466,
+      "rollout_s": 0.6306017637252808,
+      "sim_s": 0.23917560800089177,
+      "update_s": 0.5999652147293091,
+      "n_agents": 12,
+      "actor_params": 19336,
+      "critic_params": 36361,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": 2.618082920000006,
+      "rss_mb": 333.765625,
+      "est_hours_250_episodes": 0.08545591599411434
+    },
+    "nash_mappo": {
+      "wall_s": 0.647026538848877,
+      "rollout_s": 0.4319803714752197,
+      "sim_s": 0.22346944399953372,
+      "update_s": 0.21504759788513184,
+      "n_agents": 12,
+      "actor_params": 10952,
+      "critic_params": 59785,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": 1.4134894649999978,
+      "rss_mb": 315.58203125,
+      "est_hours_250_episodes": 0.04493239853117201
+    },
+    "nashgat": {
+      "wall_s": 1.2670811414718628,
+      "rollout_s": 0.719154953956604,
+      "sim_s": 0.23156448449981326,
+      "update_s": 0.5479276180267334,
+      "n_agents": 12,
+      "actor_params": 27785,
+      "critic_params": 36361,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": 2.853594240999996,
+      "rss_mb": 321.7421875,
+      "est_hours_250_episodes": 0.08799174593554603
+    }
+  }
+}

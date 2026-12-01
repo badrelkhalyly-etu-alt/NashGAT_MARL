@@ -143,6 +143,7 @@ class MAPPOTrainer:
         buf = {k: [] for k in ("obs", "eattr", "mask", "act", "gate", "logp", "logits", "r", "comm", "tfeat")}
         attention = {}
         t = 0
+        sim_s = 0.0  # wall time spent inside the simulator (separates simulator from network cost)
         while True:
             mask = self.graph.active_mask() if self.uses_messages else np.zeros(E, bool)
             eattr = env.edge_features()
@@ -181,7 +182,9 @@ class MAPPOTrainer:
             buf["comm"].append(comm)
             buf["tfeat"].append(t / T)
             self.graph.update(g.cpu().numpy().astype(np.int64))
+            ts = time.perf_counter()
             obs, r, _, trunc, info = env.step(a.cpu().numpy())
+            sim_s += time.perf_counter() - ts
             buf["r"].append(r)
             t += 1
             if trunc:
@@ -193,6 +196,7 @@ class MAPPOTrainer:
         out["last_tfeat"] = t / T
         out["metrics"] = info["metrics"]
         out["attention"] = attention
+        out["sim_s"] = sim_s
         return out
 
     # --------------------------------------------------------------- update
@@ -293,9 +297,11 @@ class MAPPOTrainer:
     # ---------------------------------------------------------------- loops
     def train(self, episodes: int | None = None, log_every: int = 10, callback=None) -> list[dict]:
         episodes = episodes or self.cfg.episodes
-        for ep in range(episodes):
+        start = len(self.history)  # > 0 when resuming from a training-state checkpoint
+        for ep in range(start, episodes):
             t0 = time.time()
             buf = self.rollout()
+            t_roll = time.time() - t0
             st = self.update(buf)
             rec = {"episode": ep, "seed": self.seed, "method": self.cfg.name,
                    "ep_return_ind_mean": float(buf["r"].sum(0).mean()),
@@ -304,7 +310,8 @@ class MAPPOTrainer:
                    "gate_rate": float(buf["gate"].mean()),
                    **{f"loss_{k}": v for k, v in st.items()},
                    **{k: v for k, v in buf["metrics"].items() if k != "time"},
-                   "wall_s": time.time() - t0}
+                   "wall_s": time.time() - t0, "rollout_s": t_roll, "sim_s": buf["sim_s"],
+                   "update_s": time.time() - t0 - t_roll}
             self.history.append(rec)
             if callback:
                 callback(rec)
@@ -339,3 +346,34 @@ class MAPPOTrainer:
         ck = torch.load(path, map_location=self.device, weights_only=False)
         self.actor.load_state_dict(ck["actor"])
         self.critic.load_state_dict(ck["critic"])
+
+    # ------------------------------------------------- resumable training state
+    def save_training_state(self, path: str | Path) -> None:
+        """Everything needed to continue training bit-for-bit after an interruption
+        (Colab disconnects): networks, optimisers, all RNG streams and the history."""
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        state = {"cfg": asdict(self.cfg), "seed": self.seed, "actor": self.actor.state_dict(),
+                 "critic": self.critic.state_dict(), "opt_a": self.opt_a.state_dict(),
+                 "opt_c": self.opt_c.state_dict(), "history": self.history,
+                 "rng": self.rng.bit_generator.state, "graph_rng": self.graph.rng.bit_generator.state,
+                 "env_rng": self.env.rng.bit_generator.state, "gen": self.gen.get_state(),
+                 "torch_rng": torch.get_rng_state(), "np_global": np.random.get_state()}
+        tmp = path.with_suffix(".tmp")
+        torch.save(state, tmp)
+        tmp.replace(path)  # atomic on POSIX and Windows: never leaves a half-written checkpoint
+
+    def load_training_state(self, path: str | Path) -> int:
+        st = torch.load(path, map_location=self.device, weights_only=False)
+        self.actor.load_state_dict(st["actor"])
+        self.critic.load_state_dict(st["critic"])
+        self.opt_a.load_state_dict(st["opt_a"])
+        self.opt_c.load_state_dict(st["opt_c"])
+        self.history = list(st["history"])
+        self.rng.bit_generator.state = st["rng"]
+        self.graph.rng.bit_generator.state = st["graph_rng"]
+        self.env.rng.bit_generator.state = st["env_rng"]
+        self.gen.set_state(st["gen"])
+        torch.set_rng_state(st["torch_rng"])
+        np.random.set_state(st["np_global"])
+        return len(self.history)
