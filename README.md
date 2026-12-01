@@ -39,6 +39,8 @@ Open the notebook, set `MODE = "FAST_DEMO"` for a functional check or `"FULL_EXP
 4. writes the `nashgat` package from `%%writefile` cells, so the code that runs is exactly the code shown,
 5. trains and evaluates all methods with identical budgets, computes statistics, draws the figures, and exports CSV files, configs, BibTeX and an IEEE-style LaTeX draft to `/content/results/`. It can optionally copy checkpoints to Google Drive and downloads a zip at the end.
 
+**Major revision (mathematics-4691211).** Set `MODE = "REVISION"` on a CPU runtime. It reproduces the paper's released results and then runs the campaigns selected in `REVISION_CAMPAIGNS` (Part 10). Results, logs and resumable checkpoints go to Google Drive, so after a disconnection you re-run the notebook and completed jobs are skipped. CityFlow is built from a pinned commit with an updated pybind11 binding that works on current Colab Python versions; see `revision/SCIENTIFIC_AUDIT.md` (B7). Plans and protocols are in `revision/`.
+
 After editing any module, run `python scripts/build_notebook.py` to keep the notebook in sync. CI checks this.
 
 ## Simulators: read before comparing numbers

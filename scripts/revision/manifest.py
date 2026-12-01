@@ -35,11 +35,43 @@ def git_commit() -> str:
         return "unknown"
 
 
+ROOT = Path(__file__).resolve().parents[2]
+# code that produces results; in the Colab notebook these files are written from cells
+# generated from the repository, so their fingerprint identifies the producing commit
+CODE_GLOBS = ["nashgat/**/*.py", "scripts/run_traffic.py", "scripts/revision/*.py"]
+
+
+def code_files(root: Path = ROOT) -> list[str]:
+    out = set()
+    for g in CODE_GLOBS:
+        out.update(str(p.relative_to(root)).replace("\\", "/") for p in root.glob(g) if p.is_file())
+    return sorted(out)
+
+
+def fingerprint(texts: dict[str, bytes]) -> str:
+    """SHA-256 over (path, content) pairs; line endings and trailing newlines are normalised
+    (notebook %%writefile cells drop the file's final newline)."""
+    h = hashlib.sha256()
+    for rel in sorted(texts):
+        h.update(rel.encode() + b"\0" + texts[rel].replace(b"\r\n", b"\n").rstrip(b"\n") + b"\0")
+    return h.hexdigest()
+
+
+def code_fingerprint(root: Path = ROOT) -> tuple[str, list[str]]:
+    files = code_files(root)
+    return fingerprint({f: (root / f).read_bytes() for f in files}), files
+
+
 def write(d: Path, campaign: str) -> dict:
+    import os
+
     files = {str(p.relative_to(d)).replace("\\", "/"): sha256(p)
              for p in sorted(d.rglob("*")) if p.is_file() and p.name != "MANIFEST.json"}
+    fp, cfiles = code_fingerprint()
     m = {"campaign": campaign, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-         "git_commit": git_commit(), "python": platform.python_version(), "platform": platform.platform(),
+         "git_commit": git_commit(), "repo_ref": os.environ.get("NASHGAT_REPO_REF", ""),
+         "code_fingerprint": fp, "code_files": cfiles,
+         "python": platform.python_version(), "platform": platform.platform(),
          "n_files": len(files), "files": files}
     (d / "MANIFEST.json").write_text(json.dumps(m, indent=1))
     return m

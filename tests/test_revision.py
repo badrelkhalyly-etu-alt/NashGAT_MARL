@@ -58,3 +58,46 @@ def test_best_response_deviation_does_not_touch_other_agents():
     others = [i for i in range(tr.N) if i != k]
     assert torch.equal(mixed[0, others], base[0, others])
     assert not torch.equal(mixed[0, k], base[0, k])
+
+
+def test_manifest_roundtrip_and_fingerprint_normalisation(tmp_path):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    from manifest import fingerprint, verify, write
+
+    a = fingerprint({"x.py": b"print(1)\r\nprint(2)\n"})
+    assert a == fingerprint({"x.py": b"print(1)\nprint(2)"})  # CRLF and final newline do not matter
+    assert a != fingerprint({"x.py": b"print(1)\nprint(3)"})
+    d = tmp_path / "camp"
+    (d / "logs").mkdir(parents=True)
+    (d / "logs/job.log").write_text("ok")
+    (d / "r.json").write_text("{}")
+    m = write(d, "camp")
+    assert m["n_files"] == 2 and m["code_fingerprint"] and "nashgat/algos/mappo.py" in m["code_files"]
+    assert verify(d) == []
+    (d / "r.json").write_text("{ }")
+    assert verify(d) == ["hash mismatch r.json"]
+
+
+@pytest.mark.parametrize("orig,matched", [("nashgat", "pgmatch_gat_mappo"), ("nash_mappo", "pgmatch_mappo")])
+def test_prop4_gap_term_equals_matched_selfish_pg_in_full_training(orig, matched):
+    """Proposition 4 at implementation level: with the critic detached, replacing
+    lambda*E[max_a Q - sum_a pi Q] by lambda*E[-sum_a pi Q] leaves every gradient, hence the
+    whole PPO training trajectory (clipping, grad-norm clipping and Adam included), unchanged."""
+    a = _trainer(orig)  # built and trained in sequence: action sampling uses the global torch RNG
+    a.train(2)
+    b = _trainer(matched)
+    b.train(2)
+    for p, q in zip(a.actor.parameters(), b.actor.parameters()):
+        assert torch.allclose(p, q, rtol=0, atol=1e-6)
+    assert [h["avg_travel_time"] for h in a.history] == [h["avg_travel_time"] for h in b.history]
+
+
+def test_mixed_reward_is_convex_combination_of_team_and_own():
+    tr = _trainer("mix_mappo")
+    r = np.arange(2 * tr.N, dtype=float).reshape(2, tr.N)
+    buf = {"r": r, "gate": np.ones_like(r)}
+    al = tr.cfg.mix_alpha
+    expect = (1 - al) * r.mean(1, keepdims=True) + al * r
+    assert np.allclose(tr.shaped_rewards(buf), expect)

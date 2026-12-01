@@ -41,8 +41,13 @@ class AlgoConfig:
     edge_features: bool = True  # traffic-coupling edge features in actor attention
     comm_gate: bool = True  # learned dynamic communication graph
     critic: str = "graph"  # local | central | graph
-    reward_mode: str = "welfare"  # individual | welfare
+    reward_mode: str = "welfare"  # individual | welfare | mixed
+    mix_alpha: float = 1.0 / 3.0  # mixed: r_i^mix = (1 - alpha) * team + alpha * own (alpha = lambda/(1+lambda) at lambda=0.5)
     nash_lambda: float = 0.5
+    # 'gap': lambda * E[max_a Q_i - sum_a pi Q_i] / sigma_A (submitted method);
+    # 'matched_pg': lambda * E[-sum_a pi Q_i] / sigma_A, the gradient-matched control: by Prop. 4 its gradient is
+    # identical to the gap term's (the max does not depend on theta), but it carries no "exploitability" reading
+    nash_term: str = "gap"
     comm_mu: float = 0.05
     hidden: int = 64
     heads: int = 4
@@ -81,6 +86,17 @@ PRESETS: dict[str, dict] = {
                                     reward_mode="welfare", nash_lambda=0.5, comm_mu=0.0),
     "nashgat_static_graph": dict(actor_encoder="gat", edge_features=True, comm_gate=False, critic="graph",
                                  reward_mode="welfare", nash_lambda=0.5, comm_mu=0.0),
+    # --- major revision: explicit reward-mixing baselines (Prop. 4) -------------------------------------
+    # plain reward mixing inside PPO: r_mix = (1 - alpha) team + alpha own, no regulariser
+    "mix_mappo": dict(actor_encoder="mlp", edge_features=False, comm_gate=False, critic="central",
+                      reward_mode="mixed", nash_lambda=0.0, comm_mu=0.0),
+    "mix_gat_mappo": dict(actor_encoder="gat", edge_features=True, comm_gate=True, critic="graph",
+                          reward_mode="mixed", nash_lambda=0.0, comm_mu=0.05),
+    # gradient-matched controls: same update as Nash-MAPPO / NashGAT-MARL, written without the max (gap) term
+    "pgmatch_mappo": dict(actor_encoder="mlp", edge_features=False, comm_gate=False, critic="central",
+                          reward_mode="welfare", nash_lambda=0.5, nash_term="matched_pg", comm_mu=0.0),
+    "pgmatch_gat_mappo": dict(actor_encoder="gat", edge_features=True, comm_gate=True, critic="graph",
+                              reward_mode="welfare", nash_lambda=0.5, nash_term="matched_pg", comm_mu=0.05),
 }
 
 
@@ -216,10 +232,15 @@ class MAPPOTrainer:
         cfg = self.cfg
         r = buf["r"]
         c = buf["gate"] * self.graph.out_degree[None, :] / self.max_out if cfg.comm_gate else np.zeros_like(r)
+        own = r - cfg.comm_mu * c
         if cfg.reward_mode == "individual":
-            return r - cfg.comm_mu * c
-        team = r.mean(1, keepdims=True) - cfg.comm_mu * c.mean(1, keepdims=True)
-        return np.repeat(team, self.N, axis=1)
+            return own
+        team = np.repeat(r.mean(1, keepdims=True) - cfg.comm_mu * c.mean(1, keepdims=True), self.N, axis=1)
+        if cfg.reward_mode == "welfare":
+            return team
+        if cfg.reward_mode == "mixed":  # explicit reward mixing baseline (Phase 3B)
+            return (1.0 - cfg.mix_alpha) * team + cfg.mix_alpha * own
+        raise ValueError(cfg.reward_mode)
 
     def update(self, buf: dict) -> dict:
         cfg, dev = self.cfg, self.device
@@ -272,7 +293,13 @@ class MAPPOTrainer:
                 gap = qd.max(-1).values - (pi * qd).sum(-1)  # (B,N), >= 0
                 loss_a = pg - cfg.ent_coef * ent.mean()
                 if cfg.nash_lambda > 0:
-                    loss_a = loss_a + cfg.nash_lambda * gap.mean() / adv_std
+                    if cfg.nash_term == "gap":
+                        reg = gap.mean()
+                    elif cfg.nash_term == "matched_pg":
+                        reg = -(pi * qd).sum(-1).mean()
+                    else:
+                        raise ValueError(cfg.nash_term)
+                    loss_a = loss_a + cfg.nash_lambda * reg / adv_std
                 self.opt_a.zero_grad()
                 loss_a.backward()
                 nn.utils.clip_grad_norm_(self.actor.parameters(), cfg.max_grad_norm)

@@ -30,8 +30,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("rerun")
     ap.add_argument("--out", default="")
+    ap.add_argument("--orig", default=str(ROOT / "results/traffic"), help="released runs (submitted version)")
     a = ap.parse_args()
-    orig_root = ROOT / "results/traffic"
+    orig_root = Path(a.orig)
     rows = []
     for ev in sorted(Path(a.rerun).glob("*/seed*/eval.json")):
         method, seed = ev.parent.parent.name, ev.parent.name

@@ -35,8 +35,29 @@ def _traffic(method, seed, out, backend, extra=()):
             "done": Path(out) / label / f"seed{seed}" / "eval.json"}
 
 
+# name -> (purpose, status). 'ready' campaigns can run; 'pending' ones are announced but their
+# job lists are added only together with the frozen protocol (revision/EXPERIMENTAL_PROTOCOL.md).
+CAMPAIGNS = {
+    "c00_cityflow_smoke": ("Real 3600 s CityFlow episodes on Jinan (FixedTime, MaxPressure) next to QueueSim", "ready"),
+    "c01_benchmark": ("Per-episode cost of the 5 main methods on QueueSim and CityFlow on this runtime", "ready"),
+    "c01_reproduction_seed0": ("Retrain seed 0 of the 5 main methods with the submitted protocol (QueueSim) "
+                               "and compare with the released evaluations (checkpoints were not released)", "ready"),
+    "c03_simulator_validation": ("QueueSim vs CityFlow with identical demand and policies (harmonised metrics)", "pending"),
+    "c04_cityflow_main": ("Main comparison in CityFlow: 9 methods x 10 seeds", "pending"),
+    "c05_reward_mixing": ("Plain and gradient-matched reward-mixing baselines; credit assignment", "pending"),
+    "c06_full_br": ("Best response for all 12 Jinan agents", "pending"),
+    "c07_br_sensitivity": ("Best-response budget 20/50/100/200, two initialisations", "pending"),
+    "c08_ablations": ("Ablations and sweeps with 10 seeds", "pending"),
+    "c09_conflict": ("Strategic-conflict scenarios", "pending"),
+    "c10_communication": ("Communication interventions and multi-seed analysis", "pending"),
+    "c11_scalability": ("Hangzhou / New York, transfer, fine-tuning, timing", "pending"),
+}
+
+
 def campaign_jobs(name: str, root: Path) -> list[dict]:
     out = str(root / name)
+    if CAMPAIGNS.get(name, ("", ""))[1] == "pending":
+        raise KeyError(f"campaign {name} is announced but not yet released (its protocol is not frozen)")
     if name == "c00_cityflow_smoke":
         return [{"name": "cityflow_smoke", "cmd": [sys.executable, "scripts/revision/cityflow_smoke.py",
                                                    f"{out}/cityflow_smoke.json"],
@@ -64,11 +85,22 @@ def run_job(job: dict, logdir: Path) -> tuple[str, int, float]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("campaign")
-    ap.add_argument("--root", required=True, help="persistent directory (Google Drive on Colab)")
+    ap.add_argument("campaign", nargs="?")
+    ap.add_argument("--root", help="persistent directory (Google Drive on Colab)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2)))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--list", action="store_true", help="list the campaigns and, with --root, their progress")
     a = ap.parse_args()
+    if a.list or not a.campaign:
+        for n, (purpose, status) in CAMPAIGNS.items():
+            prog = ""
+            if a.root and status == "ready":
+                jobs = campaign_jobs(n, Path(a.root))
+                prog = f"{sum(j['done'].exists() for j in jobs)}/{len(jobs)} jobs done"
+            print(f"{n:26s} {status:8s} {prog:16s} {purpose}")
+        return
+    if not a.root:
+        ap.error("--root is required to run a campaign")
     root = Path(a.root)
     cdir = root / a.campaign
     logdir = cdir / "logs"
