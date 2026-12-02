@@ -1,0 +1,1 @@
+NOTE 2026-12-02: the file mathematics-4691211-peer-review.pdf in the project folder is the 19-page manuscript as sent to review (line-numbered), not the reviewer reports; original comment texts are still required.

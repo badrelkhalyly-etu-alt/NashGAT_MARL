@@ -1,0 +1,41 @@
+{
+ "campaign": "c00_cityflow_smoke",
+ "created_utc": "2026-12-02T00:31:16Z",
+ "git_commit": "unknown",
+ "repo_ref": "major-revision-mathematics-4691211",
+ "code_fingerprint": "bb914b6e1939dd2e216988a6ab2d56f922de023530088c2d22247c5bdb73467f",
+ "code_files": [
+  "nashgat/__init__.py",
+  "nashgat/algos/__init__.py",
+  "nashgat/algos/best_response.py",
+  "nashgat/algos/mappo.py",
+  "nashgat/envs/__init__.py",
+  "nashgat/envs/cityflow_backend.py",
+  "nashgat/envs/queue_sim.py",
+  "nashgat/envs/roadnet.py",
+  "nashgat/envs/traffic_env.py",
+  "nashgat/experiment.py",
+  "nashgat/games/__init__.py",
+  "nashgat/games/matrix_games.py",
+  "nashgat/games/polymatrix.py",
+  "nashgat/graph.py",
+  "nashgat/models.py",
+  "nashgat/report.py",
+  "nashgat/rule_based.py",
+  "nashgat/stats.py",
+  "nashgat/utils.py",
+  "scripts/revision/benchmark.py",
+  "scripts/revision/cityflow_smoke.py",
+  "scripts/revision/compare_reproduction.py",
+  "scripts/revision/manifest.py",
+  "scripts/revision/run_campaign.py",
+  "scripts/run_traffic.py"
+ ],
+ "python": "3.12.13",
+ "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+ "n_files": 2,
+ "files": {
+  "cityflow_smoke.json": "22d4aead98b176ef36f6ca62b85b3a993662b957c677a716219559ebc4e39399",
+  "logs/cityflow_smoke.log": "c5285d6ec4da9e8498162e46423a90a3618ad416cc66640d85f4e945ad0c36ff"
+ }
+}

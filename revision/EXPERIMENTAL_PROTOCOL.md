@@ -1,42 +1,76 @@
 # Experimental protocol and statistical analysis plan
 
-**Status: DRAFT v0 — NOT FROZEN.** It will be frozen (git tag `protocol-frozen-v1`) after (i) the full reviewer reports are integrated and (ii) Colab cost benchmarks (notebook 01) are available. Confirmatory runs start only after the freeze; anything run before is labelled *exploratory*.
+**Status: DRAFT v0.2 (2026-12-02) — NOT FROZEN.** Changes from v0: the main comparison is now defined, the gradient-matched control is re-classified as a verification (§5), the metrics are harmonised (§3), the paired evaluation design is fixed (§2, §4), and a freeze mechanism is added (§8).
+
+The protocol is frozen after the `c02`/`c03` results (worker count, metric validation) have been analysed and the full reviewer reports have been integrated. Freezing means committing `revision/PROTOCOL_FROZEN.json` containing the SHA-256 of this file; the confirmatory campaigns `c04` and `c06` refuse to run from any commit without it (`scripts/revision/run_campaign.py`). Anything run before the freeze is labelled *exploratory* or *technical validation*.
 
 ## 1. Research questions
-- **RQ1 (primary, confirmatory).** On Jinan 3×4 in CityFlow, under equal budgets, how do IPPO, MAPPO, GNN-MAPPO, Nash-MAPPO, NashGAT-MARL and the two explicit reward-mixing baselines rank in average travel time (ATT)?
-- **RQ2 (confirmatory).** Does the detached-critic gap regulariser differ from (a) plain reward mixing with α matched as in §5, and (b) the gradient-matched control?
-- **RQ3 (confirmatory).** Network-wide exploitability (all 12 agents) of the principal methods, and its relation to welfare.
-- **RQ4 (confirmatory).** Do QueueSim and CityFlow agree on (i) the ranking of methods (Kendall τ, with a bootstrap CI over seeds) and (ii) the metrics of rule-based and frozen policies?
-- **Exploratory.** Mechanisms (training budget, critic, attention, gates), communication analysis, conflict scenarios, scalability.
+- **RQ1 (primary, confirmatory).** On Jinan 3×4 in CityFlow, under equal budgets, how do IPPO, MAPPO, GNN-MAPPO, Nash-MAPPO, NashGAT-MARL and the two explicit reward-mixing controls compare in average travel time (ATT)?
+- **RQ2 (confirmatory).** Does the detached-critic gap regulariser differ from plain reward mixing with the matched coefficient α = λ/(1+λ) = 1/3, in the MLP version (Nash-MAPPO vs `mix_mappo`) and in the gated-GAT version (NashGAT-MARL vs `mix_gat_mappo`)?
+- **RQ3 (confirmatory).** Network-wide exploitability (all 12 agents) of the methods in RQ1, and its relation to welfare.
+- **RQ4 (confirmatory).** Do QueueSim and CityFlow agree on (i) the ranking of methods (Kendall τ, bootstrap over seeds) and (ii) the harmonised metrics of rule-based and frozen policies under identical demand?
+- **Exploratory.** Mechanisms behind the IPPO result (training budget 500/1000, critic, attention, gates), mixing-coefficient sweep α ∈ {0.1, 0.3, 0.5}, communication analysis, conflict scenarios, scalability.
 
 ## 2. Units and sample sizes
 - Experimental unit = **one independent training run (seed)**. Evaluation episodes, agents and decisions are sub-samples. They are averaged within a run and never treated as independent replicates.
-- Main comparison: **10 seeds per method** (seeds 0–9). Ablations: 10 seeds. Mechanism studies: 5 seeds (exploratory).
-- Evaluation: **20 stochastic episodes per trained model**, plus 1 greedy episode. QueueSim is deterministic given the actions, so stochasticity comes from the policy. CityFlow uses its own seed, fixed per evaluation episode index → **common random numbers** across methods.
-- Training budget: 250 episodes (as in the original). Longer budgets (500/1000) are exploratory, by checkpoint continuation.
+- Main comparison (`c04`): **7 learned methods × 10 seeds** (seeds 0–9), 250 training episodes each, the original hyper-parameters, CityFlow. FixedTime and MaxPressure are deterministic references (one run each per demand).
+- Evaluation of each trained model (`--eval-protocol crn`): **20 stochastic episodes plus 1 greedy episode** in the nominal condition; 10 episodes per robustness or transfer condition. Episode e of condition c runs under the seed 20000 + 1000c + e for every method. This gives **common random numbers**: the action sampling, gates, link failures and observation noise of episode e are driven by the same random stream in every method.
+- Cross-simulator evaluation: every c04 (CityFlow-trained) and c03 (QueueSim-trained) model is also evaluated in the other simulator, on 10 paired episodes plus 1 greedy episode.
+- Ablations: 10 seeds. Mechanism studies: 5 seeds (exploratory).
 
-## 3. Metrics
-- **Primary:** ATT over all vehicles scheduled before 3600 s. The definition is harmonised across backends: unfinished and uninserted vehicles count their elapsed time. Both conventions are reported.
-- **Secondary:** waiting time, queue per intersection, throughput, completion rate, residual vehicles, spill-back time, Σ_i J_i, delivered messages per agent per decision, Ê_BR.
+## 3. Metrics (harmonised; `nashgat/envs/accounting.py`, validated by `scripts/revision/validate_metrics.py`)
+- **Primary: ATT** over all vehicles generated before the horizon (3600 s). A completed trip counts arrival minus scheduled departure. Vehicles still in the network, or still waiting to be inserted, count the horizon minus scheduled departure (censored). This is exactly CityFlow's `get_average_travel_time`, checked to 1e-6, and the definition used by QueueSim.
+- **Secondary**:
+  - waiting time per vehicle: halted seconds on road lanes plus seconds in the entry backlog;
+  - delay of completed trips: travel time minus free-flow time;
+  - ATT of completed trips, reported only together with the completion count;
+  - completed, in-network and entry-backlog vehicles, with the conservation identity checked in every episode;
+  - mean halting vehicles and mean entry backlog;
+  - spill-back: share of road-seconds at ≥ 90 % of jam storage, plus the maximum occupancy;
+  - final movement queue;
+  - Σ_i J_i;
+  - delivered messages per agent per decision;
+  - the best-response gains of §4.
+- The two simulators define "halted" differently. In CityFlow it means speed < 0.1 m/s on a road lane; in QueueSim, being in a point queue. Waiting times are therefore compared as *harmonised but not identical* quantities, and ATT, delay and vehicle counts are the primary cross-simulator metrics.
 
-## 4. Exploitability estimation
-- All 12 agents. Deviation = PPO fine-tuning of a copy of π_k (same information, same action space including the gate), with π_{−k} frozen.
-- Budgets: 20 episodes (all models), plus {50, 100, 200} on a pre-specified subset (3 methods × 3 seeds), with 2 independent best-response initialisations each.
-- **Separate episodes** for best-response training, model selection (last iterate; no selection on evaluation data) and evaluation (20 fresh episodes, paired with the baseline through common random numbers).
-- Reported: unclipped per-agent gains δ̂_k with CIs, their sum, the clipped sum, and per-agent normalisation (Σ/n). The clipped sum is labelled biased. An estimate is never called a certificate.
-- Estimator validation: the same pipeline on exact games with known NashConv (Phase 1.5).
+## 4. Exploitability estimation (`network_best_response`, `scripts/revision/run_br.py`; campaign `c06`)
+- All 12 agents. The deviation is a PPO fine-tuning of a copy of the shared actor, used by agent k only (same information, same action space including the gate), while π_{−k} is frozen.
+- Budget: 20 training episodes (all models). Budgets 50/100/200 run on a pre-specified subset (3 methods × 3 seeds), with 2 independent initialisations each (`c07`).
+- **Separate random streams.** Deviation training uses its own stream (seed 10,000,000 + 1000·seed + k). Evaluation uses 20 fresh seeds (50,000 + e), shared by the baseline and every deviation, so the evaluation is paired. There is no model selection: the last iterate is evaluated.
+- Reported:
+  - per-agent paired gains δ̂_k, each with a t-interval over evaluation episodes;
+  - their raw sum, and the sum clipped at zero per agent, labelled biased upwards;
+  - the number of agents whose interval lies above 0;
+  - the externality on the other agents;
+  - cost per agent.
+- The estimate is never called a certificate: δ̂_k estimates a lower bound on agent k's exploitability term within the policy class.
+- The estimator is validated on exact games with known NashConv (`nashgat/games`).
 
-## 5. Reward-mixing baselines
-- **Plain mixing:** PPO on r_mix,i = (1−α) r̄ + α r_i, with α ∈ {0.1, 0.3, 0.5} fixed beforehand.
-- **Gradient-matched control:** the same PPO team term plus λ · (all-action individual policy gradient on Q̂_i)/σ_A, implemented **without** the gap/max term. It must reproduce the regulariser's gradient exactly; a unit test checks that the gradients are equal.
+## 5. Reward-mixing controls
+- **Plain mixing (empirical control, confirmatory in RQ2).** PPO on r_mix,i = (1−α) r̄ + α r_i with α = 1/3, matched to λ = 0.5 through Proposition 4(a). Two versions: `mix_mappo` (MLP actor, central critic) and `mix_gat_mappo` (gated GAT actor, graph critic, the NashGAT-MARL architecture with λ = 0).
+- **Gradient-matched control (verification, not an arm).** This is the same PPO team term plus λ times the all-action individual policy gradient on Q̂_i, divided by σ_Â, implemented without the max term (`nash_term="matched_pg"`). Proposition 4(c) shows that it is the same algorithm as the gap regulariser: every minibatch loss differs by a θ-independent constant. The regression test `test_prop4_gap_term_equals_matched_selfish_pg_in_full_training` confirms that complete training runs coincide. Running it as a separate arm would duplicate Nash-MAPPO and NashGAT-MARL run for run, so it is reported as a verified identity.
+- **Coefficient sweep (exploratory, `c05`).** α ∈ {0.1, 0.3, 0.5}.
 
 ## 6. Statistical tests
-- Confirmatory families: (F1) NashGAT-MARL vs each other method on ATT; (F2) the regulariser vs mixing baselines on ATT and on Σ_k δ̂_k; (F3) exploitability between principal methods.
-- Welch t-tests on per-seed means, with **Holm correction within each family**, α = 0.05. Mann–Whitney tests as sensitivity analysis. Hedges' g with a bootstrap CI.
-- CIs: Student-t, plus a percentile bootstrap (10,000 resamples of seeds) when t-intervals cross physical bounds.
-- Equivalence is claimed only through TOST, with margins set beforehand: ATT ±5 s; Ê_BR per agent ±0.5.
-- Missing data: a technically failed run is resumed from its checkpoint. A run that cannot be completed is reported as missing with its reason. Diverged runs are **kept**, and the collapse rate is reported (collapse = final ATT > FixedTime ATT).
+- Confirmatory families, each Holm-corrected at α = 0.05:
+  - (F1) NashGAT-MARL vs each other learned method on ATT;
+  - (F2) gap regulariser vs matched plain mixing (2 comparisons) on ATT and on Σ_k δ̂_k;
+  - (F3) exploitability (Σ_k δ̂_k) between the methods of RQ1;
+  - (F4) cross-simulator ranking agreement (Kendall τ with a bootstrap CI; one test).
+- Comparisons between methods use Welch t-tests on per-seed means, with Mann–Whitney tests as a sensitivity analysis. Effect sizes are Hedges' g with bootstrap CIs.
+- Confidence intervals: Student-t, plus a percentile bootstrap over seeds (10,000 resamples) when t-intervals cross physical bounds.
+- Equivalence is claimed only through TOST, with margins fixed in advance: ATT ±5 s; Σ_k δ̂_k per agent ±0.5.
+- Missing data:
+  - a technically failed run is resumed from its checkpoint;
+  - a run that cannot be completed is reported as missing, with its reason;
+  - diverged runs are **kept**, and the collapse rate is reported (collapse = final ATT > FixedTime ATT in the same simulator).
 - No optional stopping: seed counts are fixed in advance.
 
 ## 7. Reference conditions preserved
-All original hyper-parameters (Section 6 of the submitted manuscript) and the original QueueSim results (tag `submitted-mathematics-4691211`) are kept unchanged as the reference condition.
+All original hyper-parameters (Section 6 of the submitted manuscript) and the original QueueSim results (tag `submitted-mathematics-4691211`) are kept unchanged as the reference condition. The submitted best-response protocol (agents 0, 1, 5; unpaired) remains available as `--eval-protocol legacy` for reproduction (`c01_reproduction_seed0`).
+
+## 8. Freeze procedure
+1. Analyse c02 (worker count) and c03 (metric validation, rule-based and frozen-policy agreement). Integrate the full reviewer reports.
+2. Update this file. Set the status line to `FROZEN v1`.
+3. Write `revision/PROTOCOL_FROZEN.json` = {"protocol_sha256": SHA-256 of this file with LF line endings, "date": ..., "worker_count": ...}. Commit and tag the commit `protocol-frozen-v1`.
+4. Run c04 and c06 from that commit (`REPO_COMMIT`). Any later change to this file invalidates the freeze, and the runner then refuses to run the gated campaigns.

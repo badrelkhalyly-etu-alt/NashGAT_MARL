@@ -1,0 +1,8 @@
+
+=== start 2026-12-02T00:31:16Z cmd: /usr/bin/python3 scripts/revision/benchmark.py --backend queuesim --episodes 3 --out /content/nashgat_work/revision_runs/c01_benchmark/benchmark_queuesim.json
+ippo {"wall_s": 1.047, "rollout_s": 0.891, "sim_s": 0.484, "update_s": 0.157, "n_agents": 12, "actor_params": 10952, "critic_params": 6921, "br_wall_s_for_1_train_plus_2_eval_episodes": 2.907, "rss_mb": 500.82, "est_hours_250_episodes": 0.073}
+mappo {"wall_s": 1.245, "rollout_s": 0.946, "sim_s": 0.508, "update_s": 0.292, "n_agents": 12, "actor_params": 10952, "critic_params": 59785, "br_wall_s_for_1_train_plus_2_eval_episodes": 2.86, "rss_mb": 518.449, "est_hours_250_episodes": 0.086}
+gnn_mappo {"wall_s": 1.894, "rollout_s": 1.181, "sim_s": 0.478, "update_s": 0.701, "n_agents": 12, "actor_params": 19336, "critic_params": 36361, "br_wall_s_for_1_train_plus_2_eval_episodes": 4.669, "rss_mb": 555.625, "est_hours_250_episodes": 0.132}
+nash_mappo {"wall_s": 1.16, "rollout_s": 0.878, "sim_s": 0.472, "update_s": 0.272, "n_agents": 12, "actor_params": 10952, "critic_params": 59785, "br_wall_s_for_1_train_plus_2_eval_episodes": 2.88, "rss_mb": 542.238, "est_hours_250_episodes": 0.081}
+nashgat {"wall_s": 2.196, "rollout_s": 1.485, "sim_s": 0.54, "update_s": 0.743, "n_agents": 12, "actor_params": 27785, "critic_params": 36361, "br_wall_s_for_1_train_plus_2_eval_episodes": 5.612, "rss_mb": 561.535, "est_hours_250_episodes": 0.152}
+=== end rc=0 wall_s=57.3

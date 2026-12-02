@@ -7,7 +7,8 @@ The existing `notebooks/NashGAT_MARL_Research.ipynb` (Colab badge in the README)
 - Existing modes (`REPRODUCE_PAPER`, `FAST_DEMO`, `FULL_EXPERIMENT`) are kept.
 - A new mode, `REVISION`, does everything `REPRODUCE_PAPER` does and then runs **Part 10 — Major revision campaigns**: selective execution through `REVISION_CAMPAIGNS`, persistence on Google Drive, resumable jobs, manifests.
 - Part 3 now builds CityFlow with the pinned, validated procedure (`scripts/install_cityflow.sh`). `REVISION` mode refuses to fall back to QueueSim.
-- Campaign job lists live in `scripts/revision/run_campaign.py`. Local import goes through `scripts/revision/import_colab_results.py`.
+- Since revision v2, Part 10 runs the campaigns from a **git checkout of one pinned commit** (`REPO_COMMIT`), not from notebook cells. Manifests record the commit. Storage follows `USE_DRIVE`: Drive, or local storage with an automatic ZIP export and `RESTORE_ZIP`.
+- Campaign job lists live in `scripts/revision/run_campaign.py`. Jobs have dependencies, atomic completion markers and `CAMPAIGN_STATUS.json`. Local import goes through `scripts/revision/import_colab_results.py`, which accepts the exported ZIP.
 - The two separate notebooks created briefly on 2026-12-01 were merged into this notebook and removed.
 
 ## Principles
@@ -22,13 +23,15 @@ The existing `notebooks/NashGAT_MARL_Research.ipynb` (Colab badge in the README)
 |---|---|---|---|
 | 0 | Preservation tag and branch; audit; reproduction of data, tests, rule-based rows, 68% figure | local | **done** (see SCIENTIFIC_AUDIT.md §A) |
 | 0b | Reviewer traceability matrix | local | **blocked: full reviewer reports needed** (skeleton in place) |
-| 1 | Mathematics: finite-horizon Prop. 1, total-variation (additive) bound, observation-level gap, rigorous Prop. 4 at objective, semi-gradient and PPO-update levels, shared-parameter effects; extended exact games with finite-difference tests | local (cheap) | next |
-| 2.1 | CityFlow build and real Jinan episode | local Docker (smoke) and notebook Part 10 (c00) | **smoke done locally**; Colab run pending |
-| 2.2 | Harmonised metrics across backends (per-vehicle accounting, residual and uninserted vehicles, waiting time, throughput, spill-back); yellow-timing test | local | next |
-| 2.3 | QueueSim–CityFlow validation (rule-based policies and frozen policies) | notebook Part 10 (c03) | after 2.2 |
-| 2.4 | Main CityFlow comparison (9 methods × 10 seeds) | notebook Part 10 (c04) | after the protocol freeze |
+| 1 | Mathematics: finite-horizon Prop. 1, total-variation (additive) bound, observation-level gap, rigorous Prop. 4 at objective, estimator and update levels, shared-parameter effects | local (cheap) | **drafted in the manuscript (§5)**; exact tests in `tests/test_revision_math.py`; finite-difference tests on exact games still to extend |
+| 2.1 | CityFlow build and real Jinan episode | local Docker (smoke) and notebook Part 10 (c00) | **done on Colab** (2026-12-02, imported: `results/revision/colab/c00_cityflow_smoke`) |
+| 2.1b | Cost benchmark on Colab | notebook Part 10 (c01) | **done on Colab** (imported: `results/revision/colab/c01_benchmark`); budget v0.2 |
+| 2.2 | Harmonised metrics across backends (conservation, censored ATT = CityFlow definition, waiting time, delay, entry backlog, spill-back) | local | **code done** (audit F2–F5); definitions checked in a short local Docker CityFlow run made before the Colab-only policy. Confirmation on Colab is part of c03 (`validate_metrics`) |
+| 2.2b | Parallel scaling (1/2/4/8 processes) and end-to-end pilot | notebook Part 10 (c02_scaling, c02_pilot) | **implemented**; a local Docker pilot (run before the Colab-only policy, interrupted) revealed one defect, now fixed (resume history compared a hash-order-dependent float). **Colab run pending** |
+| 2.3 | QueueSim–CityFlow validation (rule-based policies on 6 demands, frozen policies, ranking) | notebook Part 10 (c03) | **implemented**; Colab run pending |
+| 2.4 | Main CityFlow comparison (5 methods + 2 reward-mixing controls × 10 seeds) | notebook Part 10 (c04) | **implemented, gated** until the protocol freeze |
 | 3 | Mechanisms behind the IPPO result: budget, reward mixing (plain and gradient-matched), critic, graph attention | notebook Part 10 (c05/c08) | code next |
-| 4 | Full-network best response, best-response budget sensitivity, estimator validation on exact games, paired evaluation | code local, run on notebook Part 10 (c06/c07) | code next |
+| 4 | Full-network best response, best-response budget sensitivity, estimator validation on exact games, paired evaluation | code local, run on notebook Part 10 (c06/c07) | **network BR + paired evaluation implemented** (c06 gated); c07 and the estimator validation pending |
 | 5 | Strategic-conflict scenarios (conflict index defined beforehand) | notebook Part 10 (c09) | design |
 | 6 | Ablations with 10 seeds | notebook Part 10 (c08) | after the freeze |
 | 7 | Communication: attempts, deliveries and failures logged separately; multi-seed analysis; interventions (no messages, shuffled content, random edges, matched random gates) | code local, run on notebook Part 10 (c10) | code next |
@@ -39,7 +42,7 @@ The existing `notebooks/NashGAT_MARL_Research.ipynb` (Colab badge in the README)
 | 15–18 | Manuscript (LaTeX `paper_mdpi/` and Word), response letter, cover letter, audit, SHA-256 manifest | local | at the end |
 
 ## Decisions required from the authors
-1. Full text of the three reviewer reports, and the revision deadline.
-2. Authorisation to push this branch to GitHub. the notebook is opened from GitHub (Colab badge), so the REVISION mode is reachable only after the push.
+1. Full text of the three reviewer reports, and the revision deadline. (`mathematics-4691211-peer-review.pdf` in the project folder is the manuscript as reviewed, not the reports.)
+2. Pushes are done by the author.
 3. Google Drive folder for persistent results (default `MyDrive/NashGAT_revision/`).
-4. Colab tier (free or Pro), or authorisation to run part of the campaign locally (14 CPUs; see COMPUTATIONAL_BUDGET.md).
+4. Colab Pro is used (8 logical CPUs, Python 3.12 runtime). Drive authentication failed in the first session, so light campaigns run on local storage with ZIP export.

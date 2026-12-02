@@ -44,6 +44,7 @@ def main() -> None:
     ap.add_argument("--methods", default="ippo,mappo,gnn_mappo,nash_mappo,nashgat")
     ap.add_argument("--episodes", type=int, default=3)
     ap.add_argument("--br-episodes", type=int, default=1)
+    ap.add_argument("--no-br", action="store_true", help="training episodes only (parallel-scaling runs)")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--out", default=str(ROOT / "results/revision/benchmark.json"))
     a = ap.parse_args()
@@ -57,8 +58,9 @@ def main() -> None:
         tr.train(a.episodes)
         h = tr.history
         t0 = time.perf_counter()
-        approximate_best_response(tr, agent=0, episodes=a.br_episodes, eval_episodes=1)
-        br_wall = time.perf_counter() - t0
+        if not a.no_br:
+            approximate_best_response(tr, agent=0, episodes=a.br_episodes, eval_episodes=1)
+        br_wall = time.perf_counter() - t0 if not a.no_br else float("nan")
         row = {k: float(np.median([x[k] for x in h])) for k in ("wall_s", "rollout_s", "sim_s", "update_s")}
         row.update(n_agents=env.n_agents, actor_params=sum(p.numel() for p in tr.actor.parameters()),
                    critic_params=sum(p.numel() for p in tr.critic.parameters()),

@@ -22,6 +22,7 @@ MODULES = [
     ("nashgat/games/polymatrix.py", "Graphical (polymatrix) games: exact exploitability and the gap / mixing / full-gradient learners."),
     ("nashgat/envs/__init__.py", None),
     ("nashgat/envs/roadnet.py", "CityFlow roadnet/flow parser and validator."),
+    ("nashgat/envs/accounting.py", "Harmonised traffic metrics shared by both simulators (vehicle conservation, travel time, waiting time, spill-back)."),
     ("nashgat/envs/queue_sim.py", "**QueueSim**: the lightweight, *separate* mesoscopic simulator used when CityFlow is unavailable."),
     ("nashgat/envs/cityflow_backend.py", "CityFlow backend with the same interface (used when `import cityflow` succeeds)."),
     ("nashgat/envs/traffic_env.py", "Multi-agent environment: observations, individual rewards, edge features, robustness options."),
@@ -94,7 +95,7 @@ Code and released results: https://github.com/badrelkhalyly-etu-alt/NashGAT_MARL
 | `REPRODUCE_PAPER` (default) | **reviewers: reproduces the paper's tables and figures.** Downloads the 52 released trained models and logs from GitHub, regenerates every table and figure, and independently re-runs the models and reference controllers to check them | ≈ 15–25 min on Colab CPU |
 | `FAST_DEMO` | functional check of the full training pipeline | ≈ 15–30 min; 1 seed, short episodes. **Numbers are NOT research results.** |
 | `FULL_EXPERIMENT` | retrains everything from scratch with the paper's protocol | many hours; 5 seeds × 250 episodes × 3,600 s. Retrained numbers differ slightly from the paper (RL training is not bit-reproducible across hardware); conclusions should hold within the confidence intervals |
-| `REVISION` | **major revision (mathematics-4691211).** Everything `REPRODUCE_PAPER` does, plus the revision campaigns of Part 10 (CityFlow validation, benchmarks, new experiments). Requires CityFlow (no QueueSim fallback) and Google Drive (results, logs and resumable checkpoints persist across sessions). Choose the campaigns in `REVISION_CAMPAIGNS` | per campaign; see Part 10 |
+| `REVISION` | **major revision (mathematics-4691211).** Everything `REPRODUCE_PAPER` does, plus the revision campaigns of Part 10 (CityFlow validation, pilots, new experiments), run from a **git checkout of a pinned commit** (`REPO_COMMIT`). Requires CityFlow (no QueueSim fallback). Storage follows `USE_DRIVE`: Google Drive (persistent) or local storage with automatic ZIP export; long campaigns need Drive or `ALLOW_EPHEMERAL_LONG_RUNS`. Choose the campaigns in `REVISION_CAMPAIGNS` | per campaign; see Part 10 |
 
 **Runtime.** Use a **CPU** runtime (high-RAM if available). The networks have 10⁴ parameters and training is simulator-bound, so a GPU brings no speed-up (measured; see `revision/COMPUTATIONAL_BUDGET.md`).
 
@@ -107,18 +108,22 @@ Code and released results: https://github.com/badrelkhalyly-etu-alt/NashGAT_MARL
 code("""
 # ====== experiment mode ======
 MODE = "REPRODUCE_PAPER"    # "REPRODUCE_PAPER", "FAST_DEMO", "FULL_EXPERIMENT" or "REVISION"
-USE_DRIVE = False           # True: mount Google Drive and copy checkpoints/results there (forced in REVISION)
+USE_DRIVE = False           # True: mount Google Drive (persistent results, logs, checkpoints, CityFlow wheel cache)
 PREFER_CITYFLOW = True      # try to build CityFlow; fall back to QueueSim if that fails (no fallback in REVISION)
 REPO_URL = "https://github.com/badrelkhalyly-etu-alt/NashGAT_MARL.git"
-REPO_REF = "major-revision-mathematics-4691211"   # branch/tag this notebook was generated from (recorded in manifests)
-DRIVE_DIR = "/content/drive/MyDrive/NashGAT_revision"   # persistent root for REVISION campaigns
-# ---- REVISION: campaigns to run in Part 10 (selective execution; finished jobs are skipped, interrupted ones resume)
-REVISION_CAMPAIGNS = ["c00_cityflow_smoke", "c01_benchmark"]   # see the campaign table in Part 10
-REVISION_WORKERS = None     # parallel processes; None = one per vCPU
+REPO_REF = "major-revision-mathematics-4691211"   # branch the revision code is fetched from
+# ---- REVISION (Part 10)
+REPO_COMMIT = ""            # full 40-character SHA to run; "" = the current head of REPO_REF (resolved and recorded)
+REVISION_CAMPAIGNS = ["c02_scaling", "c02_pilot", "c03_simulator_validation"]   # campaign table in Part 10
+REVISION_WORKERS = None     # parallel processes; None = one per vCPU (set it from the c02_scaling result)
+DRIVE_DIR = "/content/drive/MyDrive/NashGAT_revision"   # campaign root when USE_DRIVE = True
+LOCAL_DIR = "/content/NashGAT_revision"                 # campaign root otherwise (lost when the runtime is recycled)
+ALLOW_EPHEMERAL_LONG_RUNS = False   # True: allow 'long' campaigns without Drive; recovery then relies on the ZIPs
+RESTORE_ZIP = ""            # path of a ZIP exported by an earlier session, restored before running (resume without Drive)
+EXPORT_ZIP = True           # write (and download) a ZIP of the selected campaigns at the end
+EXPORT_CHECKPOINTS = True   # include *.pt in the ZIP (needed to resume from it; not needed for the import)
 
 REPRODUCE = MODE in ("REPRODUCE_PAPER", "REVISION")   # released runs are downloaded and re-checked
-if MODE == "REVISION":
-    USE_DRIVE = True
 if REPRODUCE:
     # the paper's protocol; nothing is retrained, the released runs are downloaded and re-checked
     CFG = dict(seeds=[0, 1, 2, 3, 4], episodes=250, horizon=3600, eval_episodes=3, robustness=True,
@@ -227,15 +232,22 @@ os.chdir(WORK)
 os.makedirs("scripts/revision", exist_ok=True)   # repository scripts are written here (Part 3, Part 5a)
 sys.path.insert(0, str(WORK))
 print("python", platform.python_version(), "| colab:", IN_COLAB, "| work dir:", WORK, "| results:", RESULTS)
-DRIVE_ROOT = None   # persistent storage (Google Drive): CityFlow wheel cache, REVISION campaigns
+DRIVE_ROOT = None   # persistent storage (Google Drive), only if USE_DRIVE and the mount succeeds
 if USE_DRIVE and IN_COLAB:
-    from google.colab import drive
-    drive.mount("/content/drive")
-    DRIVE_ROOT = Path(DRIVE_DIR); DRIVE_ROOT.mkdir(parents=True, exist_ok=True)
-    print("persistent storage:", DRIVE_ROOT)
-elif MODE == "REVISION":
-    DRIVE_ROOT = Path(os.environ.get("NASHGAT_REVISION_ROOT", str(WORK / "revision_runs"))); DRIVE_ROOT.mkdir(parents=True, exist_ok=True)
-    print("not on Colab: REVISION campaigns are stored in", DRIVE_ROOT)
+    try:
+        from google.colab import drive
+        drive.mount("/content/drive")
+        DRIVE_ROOT = Path(DRIVE_DIR); DRIVE_ROOT.mkdir(parents=True, exist_ok=True)
+        print("persistent storage (Google Drive):", DRIVE_ROOT)
+    except Exception as e:   # e.g. authentication refused: continue on local storage, loudly
+        print("WARNING: Google Drive could not be mounted (" + repr(e) + "); continuing on LOCAL storage")
+PERSISTENT = DRIVE_ROOT is not None
+# REVISION campaigns: Drive if mounted, otherwise local storage (ZIP export / RESTORE_ZIP for recovery)
+REVISION_ROOT = DRIVE_ROOT if PERSISTENT else Path(os.environ.get("NASHGAT_REVISION_ROOT", LOCAL_DIR if IN_COLAB else str(WORK / "revision_runs")))
+WHEEL_CACHE = (DRIVE_ROOT / "wheels") if PERSISTENT else (Path("/content/wheels") if IN_COLAB else WORK / "wheels")
+if MODE == "REVISION":
+    REVISION_ROOT.mkdir(parents=True, exist_ok=True)
+    print("REVISION campaign root:", REVISION_ROOT, "(persistent)" if PERSISTENT else "(LOCAL: lost when the runtime is recycled)")
 """)
 code("""
 # dependencies (torch is preinstalled on Colab; PyG wheels are pure Python since 2.3)
@@ -262,7 +274,11 @@ if PREFER_CITYFLOW:
         CITYFLOW_OK = True
     except ImportError:
         if IN_COLAB or MODE == "REVISION":
-            cache = str(DRIVE_ROOT / "wheels") if DRIVE_ROOT else ""
+            WHEEL_CACHE.mkdir(parents=True, exist_ok=True)
+            # a wheel uploaded to /content (e.g. from an earlier export) is reused instead of rebuilding
+            for w in Path("/content").glob("[Cc]ity[Ff]low-*.whl") if IN_COLAB else []:
+                shutil.copy2(w, WHEEL_CACHE / w.name)
+            cache = str(WHEEL_CACHE)
             r = subprocess.run(["bash", "scripts/install_cityflow.sh", cache], capture_output=True, text=True,
                                env={**os.environ, "PYTHON": sys.executable})
             print(r.stdout[-2000:], r.stderr[-2000:])
@@ -468,9 +484,8 @@ from nashgat.rule_based import run_rule
 torch.set_num_threads(max(1, os.cpu_count() // 2))
 TRAFFIC = RESULTS / "traffic"
 DRIVE = None
-if USE_DRIVE and IN_COLAB:
-    from google.colab import drive
-    drive.mount("/content/drive"); DRIVE = Path("/content/drive/MyDrive/nashgat_results"); DRIVE.mkdir(parents=True, exist_ok=True)
+if PERSISTENT:   # Drive was mounted in Part 3 (and only if the mount succeeded)
+    DRIVE = Path("/content/drive/MyDrive/nashgat_results"); DRIVE.mkdir(parents=True, exist_ok=True)
 
 def checkpoint_to_drive():
     if DRIVE is not None:
@@ -715,76 +730,144 @@ if IN_COLAB:
     files.download(archive)
 """)
 # --------------------------------------------------------------------------- part 10 (major revision)
-REVISION_SCRIPTS = [
-    ("scripts/run_traffic.py", "Train one (method, seed), evaluate, best response; `--backend`, resumable checkpoints."),
-    ("scripts/revision/manifest.py", "SHA-256 manifest of a campaign directory, with the fingerprint of the producing code."),
-    ("scripts/revision/run_campaign.py", "Resumable, parallel campaign runner: named, versioned job lists."),
-    ("scripts/revision/cityflow_smoke.py", "Real CityFlow episodes on Jinan next to QueueSim."),
-    ("scripts/revision/benchmark.py", "Per-episode cost (simulator vs network) before any campaign."),
-    ("scripts/revision/compare_reproduction.py", "Re-run vs released evaluations, in units of the across-seed spread."),
-]
 md("""
 ## Part 10 — Major revision campaigns (`MODE = "REVISION"`)
 Manuscript mathematics-4691211. This part runs **only in `REVISION` mode** and never modifies the results of Parts 6–9.
 
-* **Selective execution.** The campaigns listed in `REVISION_CAMPAIGNS` (first cell) are run. Every job writes to `DRIVE_DIR/<campaign>/`. A job whose output exists is skipped, and an interrupted training resumes from its `training_state.pt`. After a disconnection, run the notebook again with the same settings: completed work is not repeated.
-* **Scripts.** Each campaign is a named list of calls to the repository scripts written below. Campaigns marked `pending` are announced but not runnable yet: their job lists are added only once the experimental protocol is frozen (`revision/EXPERIMENTAL_PROTOCOL.md`).
-* **Integrity.** Each campaign directory gets a `MANIFEST.json` with the SHA-256 of every file and the fingerprint of the code that produced it. Execution logs are kept in `logs/`. `scripts/revision/import_colab_results.py` refuses results without a log, with a corrupted file, or produced by code that matches no commit.
-* Use a **CPU** runtime: CityFlow training is simulator-bound.
+* **Provenance.** The campaigns do **not** run the code written by the `%%writefile` cells above. They run from a `git` checkout of one immutable commit of `REPO_URL`: `REPO_COMMIT` if set, otherwise the head of `REPO_REF`, resolved to its SHA once and printed. The checkout must be clean, and every campaign manifest records the commit. `scripts/revision/import_colab_results.py` refuses results whose commit is unknown to the repository, whose code fingerprint does not match that commit, or that come from a modified checkout.
+* **Selective execution.** The campaigns listed in `REVISION_CAMPAIGNS` are run, in that order. A job is complete only when its marker `markers/<job>.json` exists. The runner writes the marker atomically after the job succeeded and produced its output. Interrupted jobs are resumed (training from `training_state.pt`; the 12-agent best response at the next agent). Completed jobs are never repeated.
+* **Storage.** With `USE_DRIVE = True`, results go to `DRIVE_DIR` and survive disconnections. Without Drive, they go to `LOCAL_DIR`, which is lost when the runtime is recycled. Every session therefore ends with a ZIP export (`EXPORT_ZIP`), which is downloaded automatically. Uploading that ZIP and setting `RESTORE_ZIP` resumes the campaigns in a later session. `light` campaigns (≤ about 1 h) may run on local storage. `long` campaigns need Drive or `ALLOW_EPHEMERAL_LONG_RUNS = True`.
+* **Classes.** `gated` campaigns are confirmatory. They run only from a commit that contains `revision/PROTOCOL_FROZEN.json`, i.e. after the experimental protocol has been frozen. `pending` campaigns are announced but not implemented yet.
+* **Use a CPU runtime**, with Python 3.12, which is the version validated for the CityFlow build. Training is simulator-bound.
+
+| Campaign | Class | What it establishes | Expected cost (8 vCPUs) |
+|---|---|---|---|
+| `c02_scaling` | light | throughput with 1/2/4/8 concurrent CityFlow processes → choose `REVISION_WORKERS` | ≈ 5 min |
+| `c02_pilot` | light | **technical validation only**: CityFlow training, checkpoint and resume across processes, evaluation suite, 12-agent best response, markers, export/restore | ≈ 15–25 min |
+| `c03_simulator_validation` | light | harmonised-metric validation, FixedTime/MaxPressure on 6 demands in both simulators, frozen QueueSim-trained policies evaluated in both simulators | ≈ 30–60 min |
+| `c04_cityflow_main` | long, gated | confirmatory CityFlow comparison (5 methods + 2 reward-mixing controls × 10 seeds) | see `revision/COMPUTATIONAL_BUDGET.md` |
+| `c06_full_br` | long, gated | 12-agent best response of every c04 model | see the budget |
 """)
 code("""
-os.makedirs('scripts/revision', exist_ok=True)
-# the repository scripts read the data under their own root (WORK); link it if it was downloaded elsewhere
-if not (WORK / "data/raw/colight").exists() and (DATA_ROOT / "data/raw/colight").exists():
-    os.symlink(DATA_ROOT / "data", WORK / "data")
-""")
-for rel, desc in REVISION_SCRIPTS:
-    md(f"**`{rel}`** — {desc}")
-    code(f"%%writefile {rel}\n" + (ROOT / rel).read_text(encoding="utf-8").replace("\r\n", "\n"))
-code("""
-# campaign table (status and progress on persistent storage)
+# ---- 10.1 fetch the code to run: one immutable commit, verified
+import re
+SRC = WORK / "repo"
+def git(*args, cwd=None):
+    return subprocess.run(["git", *args], cwd=cwd or SRC, check=True, capture_output=True, text=True).stdout.strip()
 if MODE == "REVISION":
-    os.environ["NASHGAT_REPO_REF"] = REPO_REF
-    subprocess.run([sys.executable, "scripts/revision/run_campaign.py", "--list", "--root", str(DRIVE_ROOT)], check=True)
+    if not (SRC / ".git").exists():
+        subprocess.run(["git", "clone", "-q", "--filter=blob:none", "--no-checkout", REPO_URL, str(SRC)], check=True)
+    git("fetch", "-q", "origin", f"+refs/heads/{REPO_REF}:refs/remotes/origin/{REPO_REF}")
+    COMMIT = REPO_COMMIT.strip() or git("rev-parse", f"origin/{REPO_REF}")
+    if not re.fullmatch(r"[0-9a-f]{40}", COMMIT):
+        raise ValueError("REPO_COMMIT must be a full 40-character SHA, got " + repr(COMMIT))
+    git("checkout", "-q", "--detach", COMMIT)
+    assert git("rev-parse", "HEAD") == COMMIT, "checkout does not match the requested commit"
+    assert git("status", "--porcelain", "--untracked-files=no") == "", "the checkout has modified tracked files"
+    on_branch = subprocess.run(["git", "merge-base", "--is-ancestor", COMMIT, f"origin/{REPO_REF}"], cwd=SRC).returncode == 0
+    print("code commit:", COMMIT, "|", git("log", "-1", "--format=%cd %s", "--date=iso"))
+    print("commit is on", REPO_REF + ":", on_branch)
+    # the repository scripts read the benchmark data under their own root
+    if not (SRC / "data/raw/colight").exists():
+        (SRC / "data/raw").mkdir(parents=True, exist_ok=True)
+        os.symlink(DATA_DIR, SRC / "data/raw/colight")
+    os.environ.update(NASHGAT_REPO_REF=REPO_REF, NASHGAT_EXPECTED_COMMIT=COMMIT)
 else:
     print("Part 10 runs only with MODE = 'REVISION' (current mode:", MODE + ")")
 """)
 code("""
-# run the selected campaigns (each job is a separate process with one torch thread)
+# ---- 10.2 storage policy, optional restore, campaign table
+if MODE == "REVISION":
+    sys.path.insert(0, str(SRC / "scripts/revision"))
+    import importlib, run_campaign as RC
+    importlib.reload(RC)
+    unknown = [c for c in REVISION_CAMPAIGNS if c not in RC.CAMPAIGNS]
+    if unknown:
+        raise ValueError(f"unknown campaigns {unknown}; available: {list(RC.CAMPAIGNS)}")
+    long_ = [c for c in REVISION_CAMPAIGNS if RC.CAMPAIGNS[c][0] == "long"]
+    if long_ and not PERSISTENT and not ALLOW_EPHEMERAL_LONG_RUNS:
+        raise RuntimeError(f"{long_} are long campaigns: mount Google Drive (USE_DRIVE = True) or set "
+                           "ALLOW_EPHEMERAL_LONG_RUNS = True and keep the exported ZIPs (RESTORE_ZIP) to resume")
+    if RESTORE_ZIP:
+        subprocess.run([sys.executable, "scripts/revision/export_results.py", "restore", RESTORE_ZIP,
+                        "--root", str(REVISION_ROOT)], cwd=SRC, check=True)
+    subprocess.run([sys.executable, "scripts/revision/run_campaign.py", "--list", "--root", str(REVISION_ROOT)],
+                   cwd=SRC, check=True)
+""")
+code("""
+# ---- 10.3 run the selected campaigns (one process per job, one torch thread each)
+CAMPAIGN_RC = {}
 if MODE == "REVISION":
     for camp in REVISION_CAMPAIGNS:
-        cmd = [sys.executable, "scripts/revision/run_campaign.py", camp, "--root", str(DRIVE_ROOT)]
+        cmd = [sys.executable, "scripts/revision/run_campaign.py", camp, "--root", str(REVISION_ROOT)]
         if REVISION_WORKERS:
             cmd += ["--workers", str(REVISION_WORKERS)]
         print(">>", " ".join(cmd), flush=True)
-        r = subprocess.run(cmd)
-        print(f"campaign {camp}: {'completed' if r.returncode == 0 else 'FAILED (see DRIVE_DIR/' + camp + '/logs)'}")
+        CAMPAIGN_RC[camp] = subprocess.run(cmd, cwd=SRC).returncode
+        st = REVISION_ROOT / camp / "CAMPAIGN_STATUS.json"
+        print(f"campaign {camp}:", json.loads(st.read_text())["counts"] if st.exists() else "not run",
+              "" if CAMPAIGN_RC[camp] == 0 else f"-> INCOMPLETE (logs in {REVISION_ROOT / camp / 'logs'})", flush=True)
 """)
 code("""
-# summaries of the finished campaigns (read from the files just written; nothing typed by hand)
+# ---- 10.4 summaries (read from the files just written; nothing typed by hand)
 if MODE == "REVISION":
-    p = DRIVE_ROOT / "c00_cityflow_smoke/cityflow_smoke.json"
+    R = REVISION_ROOT
+    p = R / "c02_scaling/scaling.json"
     if p.exists():
-        rep = json.loads(p.read_text())
-        display(pd.DataFrame(rep["runs"])[["backend", "controller", "avg_travel_time", "throughput", "total_queue",
-                                           "sim_seconds", "decisions", "wall_s"]].round(2))
-    for b in ("queuesim", "cityflow"):
-        p = DRIVE_ROOT / f"c01_benchmark/benchmark_{b}.json"
-        if p.exists():
-            r_ = json.loads(p.read_text())
-            print(f"benchmark {b}: {r_['cpu_count']} vCPUs, python {r_['python']}, torch {r_['torch']}")
-            display(pd.DataFrame(r_["methods"]).T[["wall_s", "sim_s", "update_s", "actor_params", "est_hours_250_episodes"]].round(3))
-    rd = DRIVE_ROOT / "c01_reproduction_seed0"
+        sc = json.loads(p.read_text())
+        print("parallel scaling:", sc["cpu_count"], "vCPUs,", sc["cpu_model"], "| recommended REVISION_WORKERS =", sc.get("recommended_workers"))
+        display(pd.DataFrame(sc["levels"]).round(3))
+    p = R / "c02_pilot/pilot_report.json"
+    if p.exists():
+        pr = json.loads(p.read_text())
+        print("PILOT (technical validation only):", "PASSED" if pr["passed"] else "FAILED", pr["failures"])
+        display(pd.DataFrame([{**{k: v for k, v in r.items() if k != "br_cost"}, **r["br_cost"]} for r in pr["runs"]]).round(3))
+    p = R / "c03_simulator_validation/validate_metrics.json"
+    if p.exists():
+        vm = json.loads(p.read_text())
+        print("metric validation failures:", vm["failures"] or "none")
+    p = R / "c03_simulator_validation/rules.json"
+    if p.exists():
+        display(pd.DataFrame(json.loads(p.read_text())["rows"])[
+            ["backend", "demand", "controller", "avg_travel_time", "delay_completed", "avg_wait_all", "n_completed",
+             "n_in_network", "n_entry_backlog", "spillback_frac", "conservation_ok"]].round(2))
+    p = R / "c03_simulator_validation/summary.json"
+    if p.exists():
+        print("ranking agreement across simulators:", json.dumps(json.loads(p.read_text())["ranking"], indent=1))
+    p = R / "c00_cityflow_smoke/cityflow_smoke.json"
+    if p.exists():
+        display(pd.DataFrame(json.loads(p.read_text())["runs"])[["backend", "controller", "avg_travel_time", "throughput",
+                                                                 "total_queue", "wall_s"]].round(2))
+    rd = R / "c01_reproduction_seed0"
     if any(rd.glob("*/seed0/eval.json")):
         subprocess.run([sys.executable, "scripts/revision/compare_reproduction.py", str(rd), "--orig", str(RESULTS / "traffic"),
-                        "--out", str(rd / "comparison.csv")], check=True)
+                        "--out", str(rd / "comparison.csv")], cwd=SRC, check=True)
+""")
+code("""
+# ---- 10.5 export: one ZIP with every selected campaign (manifests verified first), downloaded automatically
+if MODE == "REVISION" and EXPORT_ZIP:
+    ran = [c for c in REVISION_CAMPAIGNS if (REVISION_ROOT / c / "MANIFEST.json").exists()]
+    if ran:
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        ZIP = Path("/content" if IN_COLAB else str(WORK)) / f"NashGAT_revision_{COMMIT[:10]}_{stamp}.zip"
+        cmd = [sys.executable, "scripts/revision/export_results.py", "export", "--root", str(REVISION_ROOT),
+               "--campaigns", *ran, "--out", str(ZIP)] + ([] if EXPORT_CHECKPOINTS else ["--no-checkpoints"])
+        subprocess.run(cmd, cwd=SRC, check=True)
+        if PERSISTENT:
+            shutil.copy2(ZIP, REVISION_ROOT / ZIP.name)
+        if IN_COLAB:
+            from google.colab import files
+            files.download(str(ZIP))
+    else:
+        print("nothing to export")
 """)
 md("""
-**Bringing results back for analysis.** The campaign folders are on Google Drive (`DRIVE_DIR`). Download them, or sync Drive locally, and run, in the repository:
+**Bringing results back for analysis.** Download the ZIP written by the cell above (it is also copied to `DRIVE_DIR` when Drive is used). Then, in the repository, run:
 ```
-python scripts/revision/import_colab_results.py <path>/<campaign> --no-checkpoints
+git fetch origin
+python scripts/revision/import_colab_results.py NashGAT_revision_<commit>_<time>.zip --no-checkpoints
 ```
-The import checks the manifest, the execution logs and the producing code before copying anything into `results/revision/colab/<campaign>/`.
+For each campaign, the import verifies the SHA-256 of every file, the producing commit and its code fingerprint, a clean checkout, and the execution logs. It then copies the files to `results/revision/colab/<campaign>/`. To **resume** an interrupted campaign without Drive, upload the same ZIP (with checkpoints) to `/content` in a new session, set `RESTORE_ZIP = "/content/<name>.zip"`, and run the notebook again.
 """)
 
 md("""

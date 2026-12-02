@@ -94,7 +94,8 @@ class TrafficMAEnv:
         elif self.cfg.backend == "cityflow":
             from .cityflow_backend import CityFlowBackend
 
-            self.sim = CityFlowBackend(self.net, self.cfg)
+            transformed = self.cfg.demand_scale != 1.0 or self.cfg.departure_jitter > 0
+            self.sim = CityFlowBackend(self.net, self.cfg, self._departures() if transformed else None)
         else:
             raise ValueError(self.cfg.backend)
         self.sim.failed_agents = set(self.cfg.failed_agents)

@@ -29,15 +29,26 @@ def sha256(p: Path) -> str:
 
 def git_commit() -> str:
     try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL,
                                        cwd=Path(__file__).resolve().parents[2]).strip()
     except Exception:
         return "unknown"
 
 
+def git_dirty() -> bool | None:
+    """True if a TRACKED file differs from the commit (untracked result/data folders do not count)."""
+    try:
+        out = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], text=True,
+                                      stderr=subprocess.DEVNULL, cwd=Path(__file__).resolve().parents[2])
+        return bool(out.strip())
+    except Exception:
+        return None
+
+
 ROOT = Path(__file__).resolve().parents[2]
-# code that produces results; in the Colab notebook these files are written from cells
-# generated from the repository, so their fingerprint identifies the producing commit
+# code that produces results. Since revision v2 the notebook runs the campaigns from a git
+# checkout of a pinned commit (git_commit); the fingerprint is kept as a second, independent
+# identification (and for the first Colab runs, made from %%writefile cells)
 CODE_GLOBS = ["nashgat/**/*.py", "scripts/run_traffic.py", "scripts/revision/*.py"]
 
 
@@ -66,10 +77,11 @@ def write(d: Path, campaign: str) -> dict:
     import os
 
     files = {str(p.relative_to(d)).replace("\\", "/"): sha256(p)
-             for p in sorted(d.rglob("*")) if p.is_file() and p.name != "MANIFEST.json"}
+             for p in sorted(d.rglob("*")) if p.is_file() and p.name != "MANIFEST.json" and not p.name.endswith(".tmp")}
     fp, cfiles = code_fingerprint()
     m = {"campaign": campaign, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-         "git_commit": git_commit(), "repo_ref": os.environ.get("NASHGAT_REPO_REF", ""),
+         "git_commit": git_commit(), "git_dirty": git_dirty(), "repo_ref": os.environ.get("NASHGAT_REPO_REF", ""),
+         "expected_commit": os.environ.get("NASHGAT_EXPECTED_COMMIT", ""),
          "code_fingerprint": fp, "code_files": cfiles,
          "python": platform.python_version(), "platform": platform.platform(),
          "n_files": len(files), "files": files}
@@ -77,13 +89,14 @@ def write(d: Path, campaign: str) -> dict:
     return m
 
 
-def verify(d: Path) -> list[str]:
+def verify(d: Path, allow_missing_checkpoints: bool = False) -> list[str]:
     m = json.loads((d / "MANIFEST.json").read_text())
     bad = []
     for rel, h in m["files"].items():
         p = d / rel
         if not p.exists():
-            bad.append(f"missing {rel}")
+            if not (allow_missing_checkpoints and rel.endswith(".pt")):
+                bad.append(f"missing {rel}")
         elif sha256(p) != h:
             bad.append(f"hash mismatch {rel}")
     return bad

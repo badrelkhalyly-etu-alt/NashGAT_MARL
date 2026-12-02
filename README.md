@@ -22,7 +22,7 @@
 pip install -r requirements.txt
 bash scripts/fetch_data.sh                  # CoLight Jinan 3x4, Hangzhou 4x4, New York 28x7 (original files)
 python scripts/validate_dataset.py
-python -m pytest -q                          # 26 tests
+python -m pytest -q                          # 67 tests
 python scripts/run_traffic.py --method nashgat --seed 0 --episodes 250
 python scripts/launch_grid.py --workers 8    # full grid: 5 methods x 5 seeds + ablations/sweeps x 3 seeds
 python scripts/run_rule_based.py && python scripts/run_graphical_games.py
@@ -39,7 +39,7 @@ Open the notebook, set `MODE = "FAST_DEMO"` for a functional check or `"FULL_EXP
 4. writes the `nashgat` package from `%%writefile` cells, so the code that runs is exactly the code shown,
 5. trains and evaluates all methods with identical budgets, computes statistics, draws the figures, and exports CSV files, configs, BibTeX and an IEEE-style LaTeX draft to `/content/results/`. It can optionally copy checkpoints to Google Drive and downloads a zip at the end.
 
-**Major revision (mathematics-4691211).** Set `MODE = "REVISION"` on a CPU runtime. It reproduces the paper's released results and then runs the campaigns selected in `REVISION_CAMPAIGNS` (Part 10). Results, logs and resumable checkpoints go to Google Drive, so after a disconnection you re-run the notebook and completed jobs are skipped. CityFlow is built from a pinned commit with an updated pybind11 binding that works on current Colab Python versions; see `revision/SCIENTIFIC_AUDIT.md` (B7). Plans and protocols are in `revision/`.
+**Major revision (mathematics-4691211).** Set `MODE = "REVISION"` on a CPU runtime (Python 3.12). It reproduces the paper's released results and then runs the campaigns selected in `REVISION_CAMPAIGNS` (Part 10). Those campaigns run from a git checkout of one pinned commit (`REPO_COMMIT`), recorded in every manifest. With `USE_DRIVE = True`, results, logs and resumable checkpoints go to Google Drive; otherwise they go to local storage, and a ZIP is exported and downloaded at the end, which `RESTORE_ZIP` can restore to resume. Completed jobs are never repeated. Import the ZIP with `python scripts/revision/import_colab_results.py <zip> --no-checkpoints`. CityFlow is built from a pinned commit with an updated pybind11 binding that works on current Colab Python versions; see `revision/SCIENTIFIC_AUDIT.md` (B7, F1–F10). Plans and protocols are in `revision/`.
 
 After editing any module, run `python scripts/build_notebook.py` to keep the notebook in sync. CI checks this.
 

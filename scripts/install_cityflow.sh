@@ -39,6 +39,8 @@ git -C "$SRC/extern/pybind11" fetch -q --depth 1 https://github.com/pybind/pybin
 git -C "$SRC/extern/pybind11" checkout -q FETCH_HEAD
 echo "CityFlow $CITYFLOW_COMMIT, pybind11 $PYBIND11_TAG ($(git -C "$SRC/extern/pybind11" rev-parse --short HEAD)), $TAG"
 OUTW=${CACHE:-$(mktemp -d)}
+# Python >= 3.12 environments may lack setuptools/wheel, which the CityFlow setup.py needs
+"$PY" -m pip install -q setuptools wheel
 "$PY" -m pip wheel -q --no-deps -w "$OUTW" "$SRC"
 "$PY" -m pip install -q --no-deps "$(ls "$OUTW"/[Cc]ity[Ff]low-*-"$TAG"-*.whl | head -1)"
 "$PY" -c "import cityflow; print('cityflow import OK')"

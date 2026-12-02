@@ -344,11 +344,26 @@ class MAPPOTrainer:
                 callback(rec)
         return self.history
 
-    def evaluate(self, n_episodes: int = 3, greedy: bool = False, env: TrafficMAEnv | None = None) -> dict:
-        """Average traffic metrics, discounted individual returns J_i and comm cost."""
+    def seed_episode(self, s: int) -> None:
+        """Common random numbers: reset every random stream an episode uses (action
+        sampling, gates, link failures, observation noise) to a state that depends on s only."""
+        torch.manual_seed(int(s))
+        self.rng.bit_generator.state = np.random.default_rng(int(s)).bit_generator.state  # shared with the graph
+        self.env.rng.bit_generator.state = np.random.default_rng(int(s) + 1).bit_generator.state
+
+    def evaluate(self, n_episodes: int = 3, greedy: bool = False, env: TrafficMAEnv | None = None,
+                 seeds: list[int] | None = None) -> dict:
+        """Average traffic metrics, discounted individual returns J_i and comm cost.
+        With `seeds`, episode e runs under seed_episode(seeds[e]): paired across methods
+        and across deviation/baseline evaluations (common random numbers)."""
         mets, J, comm, queue = [], [], [], []
         env = env or self.env
-        for _ in range(n_episodes):
+        if seeds is not None:
+            n_episodes = len(seeds)
+        for e in range(n_episodes):
+            if seeds is not None:
+                self.seed_episode(seeds[e])
+                env.rng.bit_generator.state = np.random.default_rng(int(seeds[e]) + 1).bit_generator.state
             b = self.rollout(greedy=greedy, env=env)
             disc = self.cfg.gamma ** np.arange(b["r"].shape[0])
             J.append((disc[:, None] * b["r"]).sum(0))
@@ -361,6 +376,10 @@ class MAPPOTrainer:
         out["J_sum"] = float(np.mean(J, 0).sum())
         out["comm_per_agent_step"] = float(np.mean(comm))
         out["avg_queue_per_intersection"] = float(np.mean(queue))
+        out["n_episodes"] = n_episodes
+        for k in ("avg_travel_time", "avg_waiting_time", "throughput"):  # spread across episodes (sub-samples)
+            if k in mets[0]:
+                out[f"{k}_episode_sd"] = float(np.std([m[k] for m in mets], ddof=1)) if n_episodes > 1 else 0.0
         return out
 
     def save(self, path: str | Path) -> None:

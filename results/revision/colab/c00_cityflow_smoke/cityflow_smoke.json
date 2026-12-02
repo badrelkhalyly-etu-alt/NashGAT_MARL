@@ -1,0 +1,70 @@
+{
+  "python": "3.12.13",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+  "runs": [
+    {
+      "avg_travel_time": 477.23574265289915,
+      "vehicles_in_network": 999,
+      "avg_waiting_time": NaN,
+      "total_waiting_vehicle_seconds": 1332514.0,
+      "total_queue": 538,
+      "throughput": 5110,
+      "J_sum": -1231.7996590949197,
+      "avg_queue_per_intersection": 30.90462962962963,
+      "comm_per_agent_step": 0.0,
+      "backend": "cityflow",
+      "controller": "fixed",
+      "sim_seconds": 3600,
+      "decisions": 360,
+      "wall_s": 6.06
+    },
+    {
+      "avg_travel_time": 280.0004765687053,
+      "vehicles_in_network": 523,
+      "avg_waiting_time": NaN,
+      "total_waiting_vehicle_seconds": 236007.0,
+      "total_queue": 69,
+      "throughput": 5772,
+      "J_sum": -253.50506582539194,
+      "avg_queue_per_intersection": 5.515509259259259,
+      "comm_per_agent_step": 2.8333333333333335,
+      "backend": "cityflow",
+      "controller": "maxpressure",
+      "sim_seconds": 3600,
+      "decisions": 360,
+      "wall_s": 5.93
+    },
+    {
+      "vehicles_departed": 6295,
+      "throughput": 5511,
+      "avg_travel_time": 384.90293884034946,
+      "avg_waiting_time": 161.8811755361398,
+      "total_queue": 353,
+      "entry_backlog": 0,
+      "J_sum": -1044.9320293085495,
+      "avg_queue_per_intersection": 23.67939814814815,
+      "comm_per_agent_step": 0.0,
+      "backend": "queuesim",
+      "controller": "fixed",
+      "sim_seconds": 3600,
+      "decisions": 360,
+      "wall_s": 0.4
+    },
+    {
+      "vehicles_departed": 6295,
+      "throughput": 5816,
+      "avg_travel_time": 265.0525814138205,
+      "avg_waiting_time": 33.72835583796664,
+      "total_queue": 49,
+      "entry_backlog": 0,
+      "J_sum": -235.89760447812844,
+      "avg_queue_per_intersection": 4.678703703703704,
+      "comm_per_agent_step": 2.8333333333333335,
+      "backend": "queuesim",
+      "controller": "maxpressure",
+      "sim_seconds": 3600,
+      "decisions": 360,
+      "wall_s": 0.92
+    }
+  ]
+}
