@@ -156,7 +156,8 @@ class MAPPOTrainer:
         self.graph.reset()
         T = int(np.ceil(env.cfg.horizon / env.cfg.decision_interval))
         E = self.edge_index.shape[1]
-        buf = {k: [] for k in ("obs", "eattr", "mask", "act", "gate", "logp", "logits", "r", "comm", "tfeat")}
+        buf = {k: [] for k in ("obs", "eattr", "mask", "act", "gate", "logp", "logits", "r", "comm", "tfeat",
+                               "comm_attempt")}
         attention = {}
         t = 0
         sim_s = 0.0  # wall time spent inside the simulator (separates simulator from network cost)
@@ -188,6 +189,7 @@ class MAPPOTrainer:
             else:
                 g = torch.ones(self.N, device=self.device)
             comm = self.graph.comm_cost(mask) if self.uses_messages else np.zeros(self.N)
+            buf["comm_attempt"].append(self.graph.attempt_cost() if self.uses_messages else np.zeros(self.N))
             buf["obs"].append(obs)
             buf["eattr"].append(eattr)
             buf["mask"].append(mask)
@@ -356,7 +358,7 @@ class MAPPOTrainer:
         """Average traffic metrics, discounted individual returns J_i and comm cost.
         With `seeds`, episode e runs under seed_episode(seeds[e]): paired across methods
         and across deviation/baseline evaluations (common random numbers)."""
-        mets, J, comm, queue = [], [], [], []
+        mets, J, comm, queue, attempt = [], [], [], [], []
         env = env or self.env
         if seeds is not None:
             n_episodes = len(seeds)
@@ -369,12 +371,15 @@ class MAPPOTrainer:
             J.append((disc[:, None] * b["r"]).sum(0))
             mets.append(b["metrics"])
             comm.append(b["comm"].mean())
+            attempt.append(b["comm_attempt"].mean())
             queue.append(-b["r"].mean() * env.cfg.reward_scale)
         keys = [k for k in mets[0] if k != "time"]
         out = {k: float(np.mean([m[k] for m in mets])) for k in keys}
         out["J_per_agent"] = np.mean(J, 0).tolist()
         out["J_sum"] = float(np.mean(J, 0).sum())
-        out["comm_per_agent_step"] = float(np.mean(comm))
+        out["comm_per_agent_step"] = float(np.mean(comm))  # delivered messages (after link failures)
+        out["comm_attempted_per_agent_step"] = float(np.mean(attempt))
+        out["comm_failed_per_agent_step"] = out["comm_attempted_per_agent_step"] - out["comm_per_agent_step"]
         out["avg_queue_per_intersection"] = float(np.mean(queue))
         out["n_episodes"] = n_episodes
         for k in ("avg_travel_time", "avg_waiting_time", "throughput"):  # spread across episodes (sub-samples)

@@ -80,7 +80,7 @@ Every item below states what was *checked* and *how*. Items marked **OPEN** are 
 
 | Ref | Check | Result |
 |---|---|---|
-| [11] Ji et al., Appl. Soft Comput. | Crossref API, DOI 10.1016/j.asoc.2026.116565 | Volume 204, article 116565, **published-print 2027-01**; no separate online date in the Crossref record. The year 2027 in the manuscript matches the issue date; the "2026" in the DOI is the assignment year. **Keep 2027**, add "available online" date only if the publisher page confirms it. |
+| [11] (revision v5) | Crossref + OpenAlex, DOI 10.1109/ACCESS.2023.3345448 | The former reference [11] (Ji et al., Applied Soft Computing vol. 204; issue dated after the manuscript date, which Reviewer 1 queried, R1-06) is **replaced** at the authors' request by Shen et al., IEEE Access 11, 145085-145100 (2023), an earlier network-wide MARL traffic-signal study with a hierarchical Nash-Stackelberg game; its abstract was checked (OpenAlex) and supports the sentence that cites it. |
 | others | **OPEN** — systematic Crossref/arXiv check of all 50 entries (Phase 11) |
 
 ## E. Environment notes
@@ -132,4 +132,17 @@ Still blocked: the verbatim reviewer reports (not on this machine). Not implemen
 | H3 | Jittered demands clip departures to t = 3599 s, placing 10–21 vehicles at the last second in both simulators. | local count (no simulation) | Documented. The end-of-episode backlog is reported together with the time-averaged backlog. The transform is unchanged. | documented |
 | H4 | The c03 bootstrap resampled seeds independently per method. With 3 seeds per method it is coarse, and it ignores matched seed blocks. | `scripts/revision/analyse_c03.py` | Matched seed-block bootstrap and exact permutation test, used in the manuscript and in protocol F4. | done |
 | H5 | The c02 scaling measurement was a single run of 3 episodes per process; the 4-worker level is anomalous. | `c02_scaling/scaling.json` | Both throughput definitions reported; conservative budget; `c02_scaling_repeat`. | done; repeat pending |
+
+## I. Revision v5 (original reviewer comments; protocol v1.1)
+
+| Id | Finding | Action | Status |
+|---|---|---|---|
+| I1 | The 39 original comments (6/26/7) became available; v1.0 had been built from paraphrases. | Matrix and draft response rebuilt from the verbatim file by `scripts/revision/build_traceability.py`; coverage checked (protocol §12). Four requests not explicitly covered (R1-04, R2-17, R2-25, R2-26) added as exploratory outputs; protocol re-frozen as v1.1. | done |
+| I2 | The runner skipped a job on the hash of its output only; for a `DONE.json` the listed artefacts were not re-checked, and a job exiting 0 with a truncated output could be marked complete. | `artifacts_ok`: JSON must parse, every artefact listed in a `DONE.json` must exist with its hash; such a job is recorded as failed and its dependants blocked; `run_br.py` re-checks before skipping. Regression test. | done |
+| I3 | The determinism probe compared lane counts only. | Vehicle-level digest (lane order, speed, distance, waiting set, clock); limits written into the report; patch impact on aggregate metrics (open-loop seeds; c03 rule runs repeated with the patched build, QueueSim as control). | done; **Colab result pending** |
+| I4 | CityFlow compilation output was suppressed (`pip -q`). | `CITYFLOW_BUILD_LOG`: toolchain, source commits, applied patch diff, verbose compiler output, wheel and module SHA-256; kept next to cached wheels; exported in `session_logs/`. | done |
+| I5 | Messages: only delivered messages were counted (SCIENTIFIC_AUDIT C3). | `attempt_cost`; evaluate() reports attempted, delivered and failed messages; manuscript defines the counting conventions (R1-03). | done |
+| I6 | The submitted text said the method ranking was unchanged under every perturbation; at demand ×1.3 MAPPO (313.1 s) and Nash-MAPPO (313.8 s) are ahead of NashGAT-MARL (315.5 s). | Corrected in the manuscript; Table 2 now shows SDs. | done |
+| I7 | Reference [11] carried an issue year later than the manuscript (R1-06). | Replaced at the authors' request by Shen et al., IEEE Access 11 (2023), verified on Crossref and OpenAlex (abstract supports the citing sentence). | done |
+| I8 | Notebook: Drive mount failure fell back to local storage; no early Python check. | Cell 3.0 stops before any installation unless Python 3.12.x (validated 3.12.13, runtime 2026.07); `USE_DRIVE=True` now requires a mounted, write-tested Drive; long campaigns require Drive (override removed). | done |
 

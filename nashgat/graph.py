@@ -38,8 +38,17 @@ class DynamicGraphBuilder:
             self.gates = np.asarray(gates, dtype=np.int64)
 
     def comm_cost(self, mask: np.ndarray) -> np.ndarray:
-        """Messages sent by each agent at this step (number of active out-edges)."""
+        """Messages DELIVERED from each agent at this step (active out-edges after link failures).
+        Self-loops are not edges of E_0, and there is no retransmission: each (edge, decision) counts once."""
         return np.bincount(self.edge_index[0][mask], minlength=self.n_agents).astype(np.float64)
+
+    def attempt_cost(self) -> np.ndarray:
+        """Messages ATTEMPTED by each agent at this step: out-edges of agents whose gate is open
+        (all out-edges for a static graph), before link failures. Attempted - delivered = failed."""
+        if not self.gated:
+            return self.out_degree.astype(np.float64)
+        return np.bincount(self.edge_index[0][self.gates[self.edge_index[0]].astype(bool)],
+                           minlength=self.n_agents).astype(np.float64)
 
 
 def batch_graphs(edge_index: torch.Tensor, n_nodes: int, masks: torch.Tensor,

@@ -22,8 +22,8 @@ writes CAMPAIGN_STATUS.json (counts of complete / failed / blocked / pending job
 SHA-256 MANIFEST.json of the whole campaign directory.
 
 Classes. 'light' campaigns (< ~1 h on 8 vCPUs) may run on ephemeral storage; 'long'
-campaigns need persistent storage (Google Drive) or the explicit ZIP checkpoint-recovery
-path of the notebook (export_results.py). 'gated' campaigns are confirmatory: they run only
+campaigns need working persistent storage (Google Drive, checked by the notebook); the
+ZIP export of the notebook (export_results.py) is an additional copy, not a substitute. 'gated' campaigns are confirmatory: they run only
 from a commit that contains revision/PROTOCOL_FROZEN.json whose hash matches
 revision/EXPERIMENTAL_PROTOCOL.md (the protocol is frozen before confirmatory runs).
 """
@@ -61,7 +61,8 @@ CAMPAIGNS = {
     "c02_scaling_repeat": ("light", "ready", "Repeated scaling benchmark: 1/2/4/6/8 processes x 4 episodes x 3 repeats "
                                              "in random order; steady-state and end-to-end throughput"),
     "c02_determinism": ("light", "ready", "CityFlow determinism probe: stock vs deterministic-v1 build, open-loop "
-                                          "episodes across processes and heap layouts"),
+                                          "episodes across processes and heap layouts (vehicle-level state); "
+                                          "impact of the patch on aggregate metrics (c03 rule runs repeated)"),
     "c02_pilot": ("light", "ready", "TECHNICAL VALIDATION: short CityFlow training, checkpoint/resume across processes, "
                                     "evaluation suite, 12-agent best response, artefacts, markers, export"),
     "c03_simulator_validation": ("light", "ready", "QueueSim vs CityFlow: harmonised-metric validation, rule-based "
@@ -81,7 +82,8 @@ CAMPAIGNS = {
                                       "4 methods x 5 seeds + 12-agent best response"),
     "c10_communication": ("long", "gated", "Message-loss interventions on frozen c04 graph policies (10 seeds); "
                                            "NashGAT trained with 30% message loss x 5 seeds"),
-    "c11_scalability": ("long", "gated", "Timing on Hangzhou/New York; Hangzhou training 5 methods x 5 seeds; "
+    "c11_scalability": ("long", "gated", "Training and inference timing on Jinan/Hangzhou/New York; Hangzhou "
+                                         "training 5 methods x 5 seeds; "
                                          "zero-shot transfer of c04 actors; New York fine-tuning (50 episodes)"),
 }
 
@@ -112,6 +114,31 @@ def _br(run_dir: Path, out: str, budget: int, offset: int = 0, name: str = "", a
                                   "--episodes", str(budget), "--eval-episodes", "20",
                                   "--dev-seed-offset", str(offset)],
             "done": Path(out) / "DONE.json", "after": [], "requires": run_dir / "DONE.json"}
+
+
+def artifacts_ok(done: Path) -> tuple[bool, str]:
+    """A job output counts only if it is intact. JSON outputs must parse completely (a truncated
+    file from an interrupted write is refused). A DONE.json additionally lists artifacts with their
+    SHA-256 ("outputs"): every one must exist and still have that hash."""
+    done = Path(done)
+    if not done.exists():
+        return False, f"{done} missing"
+    if done.suffix == ".json":
+        try:
+            rec = json.loads(done.read_text())
+        except (ValueError, UnicodeDecodeError) as e:
+            return False, f"{done} is not valid JSON ({e})"
+        if done.name == "DONE.json":
+            outs = rec.get("outputs") if isinstance(rec, dict) else None
+            if not outs:
+                return False, f"{done} lists no artifacts"
+            for f, h in outs.items():
+                p = done.parent / f
+                if not p.exists():
+                    return False, f"{p} listed in {done.name} is missing"
+                if hashlib.sha256(p.read_bytes()).hexdigest() != h:
+                    return False, f"{p} does not match the SHA-256 in {done.name}"
+    return True, "ok"
 
 
 def _requires(job: dict) -> list:
@@ -187,8 +214,17 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
                                                    "--repeats", "3", "--out", f"{out}/scaling_repeat.json"],
                  "done": o / "scaling_repeat.json", "after": [], "exclusive": True}]
     if name == "c02_determinism":
+        stock_rules = ROOT / "results/revision/colab/c03_simulator_validation/rules.json"  # stock build, 8035f7e
         return [{"name": "determinism_probe", "cmd": [PY, "scripts/revision/determinism_probe.py", "--out", out],
-                 "done": o / "determinism_probe.json", "after": [], "exclusive": True}]
+                 "done": o / "determinism_probe.json", "after": [], "exclusive": True},
+                {"name": "rules_patched", "cmd": [PY, "scripts/revision/sim_validation.py", "rules",
+                                                  "--out", f"{out}/rules_patched.json"],
+                 "done": o / "rules_patched.json", "after": []},
+                {"name": "patch_impact", "cmd": [PY, "scripts/revision/patch_impact.py", "--stock", str(stock_rules),
+                                                 "--patched", f"{out}/rules_patched.json",
+                                                 "--probe", f"{out}/determinism_probe.json",
+                                                 "--out", f"{out}/patch_impact.json"],
+                 "done": o / "patch_impact.json", "after": ["rules_patched", "determinism_probe"]}]
     if name == "c02_pilot":
         pilot = ["--episodes", "6", "--checkpoint-every", "2", "--eval-protocol", "crn", "--eval-episodes", "2",
                  "--br-agents", "all", "--br-episodes", "1", "--br-eval-episodes", "2"]
@@ -292,7 +328,8 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
         for m in ("gnn_mappo", "nashgat", "mix_gat_mappo"):
             runs = [c04 / m / f"seed{s}" for s in SEEDS10]
             jobs.append({"name": f"comm_{m}", "cmd": [PY, "scripts/revision/comm_eval.py", "--runs", *map(str, runs),
-                                                     "--episodes", "10", "--out", f"{out}/comm_{m}.json"],
+                                                     "--episodes", "10", "--traffic-analysis",
+                                                     "--out", f"{out}/comm_{m}.json"],
                          "done": o / f"comm_{m}.json", "after": [], "requires": [r / "DONE.json" for r in runs]})
         jobs += [_traffic("nashgat", s, f"{out}/runs", "cityflow", ["--episodes", "250", "--set", "comm_fail_prob=0.3",
                                                                    *EVAL_SHORT], tag="fail0.3") for s in SEEDS5]
@@ -300,7 +337,8 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
     if name == "c11_scalability":
         jobs = [{"name": f"bench_{c}", "cmd": [PY, "scripts/revision/benchmark.py", "--backend", "cityflow", "--city", c,
                                               "--episodes", "1", "--no-br", "--out", f"{out}/benchmark_{c}.json"],
-                 "done": o / f"benchmark_{c}.json", "after": [], "exclusive": True} for c in ("hangzhou", "newyork")]
+                 "done": o / f"benchmark_{c}.json", "after": [], "exclusive": True}
+                for c in ("jinan", "hangzhou", "newyork")]
         jobs += [_traffic(m, s, f"{out}/hangzhou", "cityflow", ["--city", "hangzhou", "--episodes", "250", *EVAL_SHORT],
                           name=f"hz_{m}_s{s}", after=["bench_hangzhou"]) for m in MAIN5 for s in SEEDS5]
         for m in ("ippo", "mappo", "nashgat"):
@@ -344,7 +382,8 @@ def job_state(cdir: Path, job: dict, root: Path) -> str:
     m = json.loads(mk.read_text())
     out = Path(job["done"])
     ok = (out.exists() and hashlib.sha256(out.read_bytes()).hexdigest() == m.get("output_sha256")
-          and m.get("commit") == git_commit() and m.get("cmd_sha256") == cmd_sha256(job, root))
+          and m.get("commit") == git_commit() and m.get("cmd_sha256") == cmd_sha256(job, root)
+          and artifacts_ok(out)[0])  # every artifact listed by a DONE.json, not only DONE.json itself
     return "complete" if ok else "inconsistent"
 
 
@@ -380,6 +419,10 @@ def run_job(job: dict, cdir: Path, root: Path) -> tuple[str, int, float]:
         rc = subprocess.run(job["cmd"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env).returncode
         log.write(f"=== end rc={rc} wall_s={time.time() - t0:.1f}\n")
     wall = time.time() - t0
+    if rc == 0 and Path(job["done"]).exists() and not artifacts_ok(Path(job["done"]))[0]:
+        rc = 2  # exited cleanly but its output is incomplete or corrupted: never marked complete
+        with open(logdir / f"{job['name']}.log", "a") as log:
+            log.write(f"=== output refused: {artifacts_ok(Path(job['done']))[1]}\n")
     if rc == 0 and Path(job["done"]).exists():
         mk = marker_path(cdir, job)
         mk.parent.mkdir(parents=True, exist_ok=True)
@@ -463,7 +506,7 @@ def main() -> None:
                 if n in running or n in failed or n in blocked or is_complete(cdir, j, root):
                     continue
                 if any(d in failed or d in blocked for d in j["after"]) or \
-                        not all(Path(r).exists() for r in _requires(j)):
+                        not all(artifacts_ok(Path(r))[0] for r in _requires(j)):
                     blocked.add(n)
                     continue
                 if not all(is_complete(cdir, byname[d], root) for d in j["after"]):

@@ -136,6 +136,37 @@ def table(r: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+def counts(camp: Path) -> dict:
+    """R2-10: completed trips, mean halting vehicles and entry backlog per method and simulator
+    (stochastic evaluation, 10 paired episodes per policy; mean and SD over the three policies)."""
+    rows = []
+    for f in sorted(camp.glob("cross_*.json")):
+        rows += json.loads(f.read_text())["rows"]
+    d = pd.DataFrame(rows)
+    d = d[(d["mode"] == "stochastic") & (d["trained_on"] == "queuesim")]
+    out = {}
+    for m in ORDER:
+        for b in ("queuesim", "cityflow"):
+            x = d[(d["method"] == m) & (d["eval_backend"] == b)]
+            out[f"{m}/{b}"] = {k: {"mean": float(x[k].mean()), "sd": float(x[k].std(ddof=1)), "n": int(len(x))}
+                               for k in ("n_completed", "mean_halting", "n_entry_backlog")}
+    return out
+
+
+def counts_table(c: dict) -> str:
+    L = [r"\begin{tabular}{lrrrr}", r"\toprule",
+         r" & \multicolumn{2}{c}{Completed trips} & \multicolumn{2}{c}{Mean halting vehicles} \\",
+         r"Method & QueueSim & CityFlow & QueueSim & CityFlow \\", r"\midrule"]
+    pm = r" $\pm$ "
+    for m in ORDER:
+        q, f = c[f"{m}/queuesim"], c[f"{m}/cityflow"]
+        cells = [f"{x[k]['mean']:.1f}{pm}{x[k]['sd']:.1f}" for k in ("n_completed", "mean_halting") for x in (q, f)]
+        L.append(" & ".join([NAMES[m], *cells]) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(L) + "\n"
+
+
+
 def figure(r: dict, stem: Path) -> None:
     import matplotlib
 
@@ -191,6 +222,9 @@ def main() -> None:
     o.mkdir(parents=True, exist_ok=True)
     (o / "c03_analysis.json").write_text(json.dumps(r, indent=1, default=float))
     (o / "c03_table.tex").write_text(table(r))
+    c = counts(Path(a.campaign))
+    (o / "c03_counts.json").write_text(json.dumps(c, indent=1))
+    (o / "c03_counts_table.tex").write_text(counts_table(c))
     figure(r, Path(a.fig))
     print(json.dumps({k: r[k] for k in ("kendall_tau_method_means", "exact_permutation_p_one_sided",
                                         "policy_level", "offset_anova")}, indent=1))

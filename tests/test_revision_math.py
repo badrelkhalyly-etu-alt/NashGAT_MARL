@@ -91,3 +91,21 @@ def test_zero_gap_without_coverage_is_not_an_equilibrium():
     b = m.bounds(pol, dev)
     assert b["gain"] == pytest.approx(gamma)
     assert np.isinf(b["bound_per_step_C"])  # coverage fails: the concentrability bound is vacuous
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_mixing_refinement_of_the_additive_bound(seed):
+    """Corollary (revision v5, R2-03): with kappa_t the Dobrushin coefficient of the deviated kernel,
+    TV(d'_t, d_t) <= sum_{k<t} eps_k prod_{k<m<t} kappa_m <= delta_t, and the resulting bound is valid
+    and never looser than the capped additive bound."""
+    rng = np.random.default_rng(100 + seed)
+    m = random_fhpomdp(rng, aliasing=bool(seed % 2))
+    pol = _random_policy(rng, m)
+    _, sp_opt = m.optimal_state_value()
+    for sp_dev in (sp_opt, m.state_policy(_random_policy(rng, m, stationary=False))):
+        b = m.bounds(pol, sp_dev)
+        assert np.all((0 <= b["kappa_t"]) & (b["kappa_t"] <= 1 + 1e-12))
+        assert np.all(b["tv_occupancy"] <= b["tv_delta_mixing"] + 1e-12)
+        assert np.all(b["tv_delta_mixing"] <= b["tv_delta"] + 1e-12)
+        assert b["gain"] <= b["bound_tv_mixing"] + 1e-12
+        assert b["bound_tv_mixing"] <= b["bound_tv_capped"] + 1e-12

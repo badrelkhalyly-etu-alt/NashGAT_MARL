@@ -2,8 +2,10 @@
 
 For each method, a fresh trainer runs a few training episodes and one best-response
 episode on the chosen backend. Reported per episode: wall time, rollout time,
-simulator time (inside env.step), update time; plus actor/critic parameter counts,
-peak RSS and the hardware description. Results feed the budget; they are not
+simulator time (inside env.step), update time; inference cost (median wall time of one
+joint actor forward pass for all agents, i.e. one control decision of the whole network,
+over 200 repetitions on a real observation; reviewer comment R2-25); plus actor/critic
+parameter counts, peak RSS and the hardware description. Results feed the budget; they are not
 scientific results.
 
     python scripts/revision/benchmark.py --backend cityflow --episodes 3 --out results/revision/benchmark_cityflow.json
@@ -62,6 +64,19 @@ def main() -> None:
             approximate_best_response(tr, agent=0, episodes=a.br_episodes, eval_episodes=1)
         br_wall = time.perf_counter() - t0 if not a.no_br else float("nan")
         row = {k: float(np.median([x[k] for x in h])) for k in ("wall_s", "rollout_s", "sim_s", "update_s")}
+        obs, _ = env.reset()
+        o = torch.as_tensor(obs).unsqueeze(0)
+        E = tr.edge_index.shape[1]
+        msk = torch.as_tensor(tr.graph.active_mask() if tr.uses_messages else np.zeros(E, bool)).unsqueeze(0)
+        ea = torch.as_tensor(env.edge_features()).unsqueeze(0)
+        times = []
+        with torch.no_grad():
+            for _ in range(200):
+                t1 = time.perf_counter()
+                tr._actor_forward(tr.actor, o, msk, ea)
+                times.append(time.perf_counter() - t1)
+        row["inference_ms_per_decision"] = float(np.median(times) * 1e3)
+        row["inference_ms_per_agent_decision"] = row["inference_ms_per_decision"] / env.n_agents
         row.update(n_agents=env.n_agents, actor_params=sum(p.numel() for p in tr.actor.parameters()),
                    critic_params=sum(p.numel() for p in tr.critic.parameters()),
                    br_wall_s_for_1_train_plus_2_eval_episodes=br_wall, rss_mb=peak_rss_mb(),

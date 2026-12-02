@@ -1,0 +1,172 @@
+{
+ "ippo/queuesim": {
+  "n_completed": {
+   "mean": 5805.033333333333,
+   "sd": 0.8082903768652661,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 65.90625000000001,
+   "sd": 0.5070142455750651,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "ippo/cityflow": {
+  "n_completed": {
+   "mean": 5762.866666666666,
+   "sd": 0.5033222956846806,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 77.58668518518517,
+   "sd": 1.197448493806288,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "mappo/queuesim": {
+  "n_completed": {
+   "mean": 5762.466666666667,
+   "sd": 3.0237945256469203,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 106.00462962962963,
+   "sd": 2.6555484089184125,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "mappo/cityflow": {
+  "n_completed": {
+   "mean": 5711.099999999999,
+   "sd": 0.9539392014167454,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 122.97410185185186,
+   "sd": 1.0230091477140317,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "gnn_mappo/queuesim": {
+  "n_completed": {
+   "mean": 5750.633333333332,
+   "sd": 2.6159765544310045,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 119.69222222222221,
+   "sd": 1.3131757804655244,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "gnn_mappo/cityflow": {
+  "n_completed": {
+   "mean": 5695.3,
+   "sd": 8.827230596285304,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 137.7552685185185,
+   "sd": 1.9985394938008842,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "nash_mappo/queuesim": {
+  "n_completed": {
+   "mean": 5769.933333333333,
+   "sd": 7.327573495594312,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 100.09200925925927,
+   "sd": 5.387240196346142,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "nash_mappo/cityflow": {
+  "n_completed": {
+   "mean": 5713.066666666666,
+   "sd": 5.947548514583904,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 117.1401574074074,
+   "sd": 4.276321959197408,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "nashgat/queuesim": {
+  "n_completed": {
+   "mean": 5773.3,
+   "sd": 2.3811761799582003,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 95.30402777777778,
+   "sd": 3.590299799309212,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ },
+ "nashgat/cityflow": {
+  "n_completed": {
+   "mean": 5709.166666666667,
+   "sd": 2.7465129406819155,
+   "n": 3
+  },
+  "mean_halting": {
+   "mean": 118.19296296296295,
+   "sd": 4.040540218772309,
+   "n": 3
+  },
+  "n_entry_backlog": {
+   "mean": 0.0,
+   "sd": 0.0,
+   "n": 3
+  }
+ }
+}

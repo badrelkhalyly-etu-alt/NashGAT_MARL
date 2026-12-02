@@ -29,8 +29,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from manifest import git_commit, verify  # noqa: E402
 
 
-def export(root: Path, campaigns: list[str], out: Path, checkpoints: bool) -> dict:
+SESSION = "session_logs"  # environment check and CityFlow compilation logs of the session (not a campaign)
+
+
+def export(root: Path, campaigns: list[str], out: Path, checkpoints: bool, session_dir: Path | None = None) -> dict:
     index = {"created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "campaigns": {}}
+    sess = sorted(p for p in Path(session_dir).rglob("*") if p.is_file()) if session_dir and Path(session_dir).exists() else []
+    index["session_files"] = {str(p.relative_to(session_dir)).replace(os.sep, "/"): hashlib.sha256(p.read_bytes()).hexdigest()
+                              for p in sess}
     for c in campaigns:
         d = root / c
         if not (d / "MANIFEST.json").exists():
@@ -53,6 +59,8 @@ def export(root: Path, campaigns: list[str], out: Path, checkpoints: bool) -> di
                 if not checkpoints and rel.endswith(".pt"):
                     continue
                 z.write(d / rel, f"{c}/{rel}")
+        for p in sess:
+            z.write(p, f"{SESSION}/{p.relative_to(session_dir).as_posix()}")
         z.writestr("EXPORT_INDEX.json", json.dumps(index, indent=1))
     tmp.replace(out)
     return index
@@ -86,7 +94,7 @@ def restore(zp: Path, root: Path, expected_commit: str | None = None) -> list[st
             raise SystemExit(f"unsafe paths in archive: {bad[:3]}")
         z.extractall(stage)
     try:
-        camps = sorted({n.split("/", 1)[0] for n in names if "/" in n})
+        camps = sorted({n.split("/", 1)[0] for n in names if "/" in n} - {SESSION})
         for c in camps:
             problems = verify(stage / c, allow_missing_checkpoints=True)
             if problems:
@@ -123,13 +131,15 @@ def main() -> None:
     e.add_argument("--campaigns", nargs="+", required=True)
     e.add_argument("--out", required=True)
     e.add_argument("--no-checkpoints", action="store_true")
+    e.add_argument("--session-dir", default=None, help="environment check and build logs added under session_logs/")
     r = sp.add_parser("restore")
     r.add_argument("zip")
     r.add_argument("--root", required=True)
     r.add_argument("--expected-commit", default=None, help="default: the commit of the code that runs this")
     a = ap.parse_args()
     if a.cmd == "export":
-        idx = export(Path(a.root), a.campaigns, Path(a.out), not a.no_checkpoints)
+        idx = export(Path(a.root), a.campaigns, Path(a.out), not a.no_checkpoints,
+                     Path(a.session_dir) if a.session_dir else None)
         print(json.dumps(idx, indent=1))
         print("wrote", a.out, f"({Path(a.out).stat().st_size / 1e6:.2f} MB)")
     else:

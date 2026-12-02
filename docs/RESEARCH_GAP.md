@@ -16,7 +16,7 @@ The combination examined is dynamic GAT + multi-agent actor-critic + Nash-exploi
 | Zhang et al. 2023, IEEE ITSC (`zhang2023nashdqn`); Yan et al. 2024, *Electronics* (`yan2024dcnpg`) | Nash equilibrium inside deep MARL for TSC | no attention; no exploitability measurement; no communication budget |
 | Li et al. 2026, IEEE T-SG (`li2026evpricing`) | attention MARL approximating Nash equilibrium in a general-sum Markov game | not TSC |
 
-Before any "first" claim we must read the full texts of `fei2026gatgame`, `alqudah2026nashhgt`, `samanta2026gatmappoeig` and `ji2027stackelbergtsc`, and run a Scopus search. Neither has been done.
+Before any "first" claim we must read the full texts of `fei2026gatgame`, `alqudah2026nashhgt`, `samanta2026gatmappoeig` and `shen2023nashstackelberg`, and run a Scopus search. Neither has been done.
 
 ## A. What existing methods already solve
 

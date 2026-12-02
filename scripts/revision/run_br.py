@@ -45,7 +45,8 @@ def main() -> None:
     if not (run / "DONE.json").exists():
         sys.exit(f"{run} is not a completed run (no DONE.json)")
     src = json.loads((run / "DONE.json").read_text())
-    bad = [f for f, h in src["outputs"].items() if hashlib.sha256((run / f).read_bytes()).hexdigest() != h]
+    bad = [f for f, h in src["outputs"].items()
+           if not (run / f).exists() or hashlib.sha256((run / f).read_bytes()).hexdigest() != h]
     if bad:
         sys.exit(f"{run}: outputs changed after completion: {bad}")
     ident = {"commit": git_commit(), "source_identity": src.get("identity"),
@@ -58,7 +59,12 @@ def main() -> None:
         d = json.loads((out / "DONE.json").read_text())
         if d.get("identity") != ident:
             sys.exit(f"{out}: DONE.json belongs to another model/commit/configuration")
-        print("already complete (verified):", out)
+        bad = [f for f, h in d.get("outputs", {}).items()
+               if not (out / f).exists() or hashlib.sha256((out / f).read_bytes()).hexdigest() != h]
+        if bad or not d.get("outputs"):
+            sys.exit(f"{out}: DONE.json exists but its artifacts are missing or modified: {bad}; refusing to skip "
+                     "(inspect, then delete the directory to recompute)")
+        print("already complete (verified, all artifacts):", out)
         return
     tr, conf = load_run(run)
     agents = list(range(tr.N)) if a.agents == "all" else [int(x) for x in a.agents.split(",")]

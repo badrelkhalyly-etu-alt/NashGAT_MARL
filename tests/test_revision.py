@@ -475,3 +475,156 @@ def test_c03_reanalysis_reproduces_the_reported_ranking_statistics(tmp_path):
     assert r["resampling_A_original_independent"]["p2.5_p97.5"] == pytest.approx(s["kendall_tau_bootstrap_95"])
     means = {p["method"]: p["queuesim_mean"] for p in r["per_method"]}
     assert means == pytest.approx(dict(zip(s["methods"], s["att_queuesim"])))
+
+
+def test_done_json_artifacts_are_all_verified_before_a_job_counts_as_complete(tmp_path, monkeypatch):
+    """Revision v5: a DONE.json output counts only if every artifact it lists exists with its hash;
+    a job that exits 0 with a truncated or inconsistent output is never marked complete, and a job
+    that requires such a DONE.json is blocked instead of run."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    import run_campaign as rc
+
+    d = tmp_path / "run"
+    d.mkdir()
+    (d / "model.pt").write_bytes(b"weights")
+    good = {"outputs": {"model.pt": hashlib.sha256(b"weights").hexdigest()}}
+    (d / "DONE.json").write_text(json.dumps(good))
+    assert rc.artifacts_ok(d / "DONE.json") == (True, "ok")
+    (d / "model.pt").write_bytes(b"corrupted")
+    assert not rc.artifacts_ok(d / "DONE.json")[0]
+    (d / "model.pt").unlink()
+    assert "missing" in rc.artifacts_ok(d / "DONE.json")[1]
+    (d / "DONE.json").write_text('{"outputs": {"model.pt": "ab')  # interrupted write
+    assert "not valid JSON" in rc.artifacts_ok(d / "DONE.json")[1]
+    (d / "DONE.json").write_text(json.dumps({"outputs": {}}))
+    assert not rc.artifacts_ok(d / "DONE.json")[0]
+
+    o = tmp_path / "fake"
+    py = sys.executable
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "DONE.json").write_text(json.dumps({"outputs": {"model.pt": "0" * 64}}))  # artifact missing
+
+    def jobs(name, root):
+        lying = ("import pathlib,json; p=pathlib.Path(r'%s'); p.parent.mkdir(parents=True, exist_ok=True); "
+                 "p.write_text(json.dumps({'outputs': {'x.bin': '0'*64}}))" % (o / "lying/DONE.json"))
+        return [{"name": "lying", "cmd": [py, "-c", lying], "done": o / "lying/DONE.json", "after": []},
+                {"name": "needs_src", "cmd": [py, "-c", "pass"], "done": o / "n.txt", "after": [],
+                 "requires": src / "DONE.json"},
+                {"name": "after_lying", "cmd": [py, "-c", "pass"], "done": o / "m.txt", "after": ["lying"]}]
+
+    monkeypatch.setattr(rc, "campaign_jobs", jobs)
+    monkeypatch.setattr(sys, "argv", ["run_campaign.py", "fake", "--root", str(tmp_path), "--workers", "1"])
+    with pytest.raises(SystemExit) as e:
+        rc.main()
+    assert e.value.code == 1
+    st = json.loads((o / "CAMPAIGN_STATUS.json").read_text())
+    assert st["counts"]["complete"] == 0 and st["counts"]["failed"] == 1 and st["counts"]["blocked"] == 2
+    assert not (o / "markers/lying.json").exists()
+    assert "output refused" in (o / "logs/lying.log").read_text()
+
+
+def test_patch_impact_reports_differences_and_queuesim_control(tmp_path):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    from patch_impact import compare
+
+    row = lambda b, d, c, att, n: {"backend": b, "demand": d, "controller": c, "avg_travel_time": att,  # noqa: E731
+                                   "n_completed": n}
+    stock = {"rows": [row("cityflow", "real", "fixed", 477.2, 6000), row("queuesim", "real", "fixed", 384.9, 6100)]}
+    patched = {"rows": [row("cityflow", "real", "fixed", 476.7, 6003), row("queuesim", "real", "fixed", 384.9, 6100)]}
+    r = compare(stock, patched)
+    assert r["cityflow_max_abs_att_diff"] == pytest.approx(0.5)
+    assert r["cityflow_max_abs_completed_diff"] == 3
+    assert r["queuesim_control_unchanged"] is True and r["cityflow_identical_att"] is False
+    patched["rows"][1]["avg_travel_time"] = 385.0
+    assert compare(stock, patched)["queuesim_control_unchanged"] is False
+
+
+def test_determinism_probe_divergence_and_impact_summary():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    from determinism_probe import first_divergence, impact_summary
+
+    assert first_divergence(["a", "b", "c"], ["a", "b", "c"]) is None
+    assert first_divergence(["a", "b", "c"], ["a", "x", "c"]) == 1
+    assert first_divergence(["a", "b", "c"], ["a", "b"]) == 2
+    s = impact_summary({"stock": {"impact": {"101": [{"avg_travel_time": 300.0, "throughput": 5000},
+                                                     {"avg_travel_time": 301.0, "throughput": 5002}]}},
+                        "installed": {"impact": {"101": [{"avg_travel_time": 300.2, "throughput": 5001},
+                                                         {"avg_travel_time": 300.2, "throughput": 5001}]}}})
+    r = s["rows"][0]
+    assert r["avg_travel_time_stock_cross_process_absdiff"] == pytest.approx(1.0)
+    assert r["avg_travel_time_patched_cross_process_absdiff"] == 0
+    assert r["avg_travel_time_patched_minus_stock"] == pytest.approx(-0.3)
+    assert s["throughput_max_stock_cross_process_absdiff"] == 2
+
+
+def test_communication_traffic_analysis_is_consistent(tmp_path):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    from comm_eval import traffic_analysis
+
+    tr = _trainer("nashgat")
+    r = traffic_analysis(tr, [1, 2])
+    T = int(np.ceil(tr.env.cfg.horizon / tr.env.cfg.decision_interval))
+    assert r["n_agent_decisions"] == 2 * T * tr.N
+    assert len(r["edge_activation_rate"]) == tr.edge_index_np.shape[1] == len(r["edge_index"][0])
+    assert len(r["agent_transmission_rate"]) == tr.N
+    assert 0 <= r["transmit_rate"] <= 1 and all(0 <= x <= 1 for x in r["edge_activation_rate"])
+    # a message is delivered on j->i only if j transmitted at the previous decision: edge rates <= sender rates
+    # (up to the first decision, where gates are reset) -- checked on means over the two episodes
+    snd = np.array(r["agent_transmission_rate"])
+    assert all(e <= snd[s] + 1.0 / T + 1e-9 for e, s in zip(r["edge_activation_rate"], r["edge_index"][0]))
+    assert r == traffic_analysis(tr, [1, 2])  # same seeds -> same result
+
+
+def test_export_includes_verified_session_logs_and_restore_ignores_them(tmp_path):
+    import sys
+    import zipfile
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    import export_results as ex
+    from manifest import write as write_manifest
+
+    root = tmp_path / "root"
+    c = root / "c02_determinism"
+    c.mkdir(parents=True)
+    (c / "x.json").write_text("{}")
+    write_manifest(c, "c02_determinism")
+    sess = tmp_path / "session_logs"
+    sess.mkdir()
+    (sess / "environment_check.json").write_text('{"python": "3.12.13"}')
+    (sess / "cityflow_build_x.log").write_text("g++ ... compiled")
+    z = tmp_path / "e.zip"
+    idx = ex.export(root, ["c02_determinism"], z, True, sess)
+    assert set(idx["session_files"]) == {"environment_check.json", "cityflow_build_x.log"}
+    with zipfile.ZipFile(z) as f:
+        assert "session_logs/cityflow_build_x.log" in f.namelist()
+    commit = json.loads((c / "MANIFEST.json").read_text())["git_commit"]
+    assert ex.restore(z, tmp_path / "other", expected_commit=commit) == ["c02_determinism"]
+
+
+def test_message_accounting_separates_attempted_delivered_and_failed():
+    """R1-03: attempts (open gate x out-degree) are counted before link failures, deliveries after;
+    self-loops are never counted; without failures the two coincide."""
+    from nashgat.graph import DynamicGraphBuilder
+
+    ei = np.array([[0, 0, 1, 2], [1, 2, 0, 0]])
+    g = DynamicGraphBuilder(ei, 3, gated=True, fail_prob=0.0)
+    g.update(np.array([1, 0, 1]))
+    assert g.attempt_cost().tolist() == [2, 0, 1]
+    assert g.comm_cost(g.active_mask()).tolist() == [2, 0, 1]
+    g = DynamicGraphBuilder(ei, 3, gated=True, fail_prob=1.0)
+    g.update(np.array([1, 1, 1]))
+    assert g.attempt_cost().tolist() == [2, 1, 1] and g.comm_cost(g.active_mask()).sum() == 0
+    tr = _trainer("nashgat")
+    tr.graph.fail_prob = 0.3
+    r = tr.evaluate(seeds=[5])
+    assert r["comm_attempted_per_agent_step"] >= r["comm_per_agent_step"] > 0
+    assert r["comm_failed_per_agent_step"] == pytest.approx(r["comm_attempted_per_agent_step"] - r["comm_per_agent_step"])

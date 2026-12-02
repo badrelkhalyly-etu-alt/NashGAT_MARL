@@ -102,6 +102,32 @@ def main() -> None:
             raise SystemExit(f"no campaign (MANIFEST.json) found in {a.src}")
         for c in camps:
             print(import_campaign(c, a.no_checkpoints))
+        import_session_logs(src)
+
+
+def import_session_logs(src: Path) -> None:
+    """Session logs (environment check, CityFlow compilation logs) listed with their SHA-256 in
+    EXPORT_INDEX.json are copied, after verification, to results/revision/colab/session_logs/<commit12>/."""
+    import hashlib
+    import shutil
+
+    idx_p, sess = src / "EXPORT_INDEX.json", src / "session_logs"
+    if not (idx_p.exists() and sess.exists()):
+        return
+    idx = json.loads(idx_p.read_text())
+    files = idx.get("session_files", {})
+    bad = [f for f, h in files.items() if not (sess / f).exists() or hashlib.sha256((sess / f).read_bytes()).hexdigest() != h]
+    if bad:
+        raise SystemExit(f"session logs do not match EXPORT_INDEX.json: {bad[:5]}")
+    commits = {c.get("git_commit") for c in idx.get("campaigns", {}).values()} - {None}
+    dst = ROOT / "results/revision/colab/session_logs" / ((commits.pop()[:12] if len(commits) == 1 else "mixed") + "_"
+                                                          + idx.get("created_utc", "unknown").replace(":", ""))
+    dst.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        (dst / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(sess / f, dst / f)
+    (dst / "SESSION_FILES.json").write_text(json.dumps(files, indent=1))
+    print("session logs:", dst, f"({len(files)} files)")
 
 
 if __name__ == "__main__":

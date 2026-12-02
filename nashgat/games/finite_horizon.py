@@ -150,6 +150,15 @@ class FHPOMDP:
         tv_pol = 0.5 * np.abs(sp_dev - sp).sum(-1)  # (T, S)
         delta = np.concatenate([[0.0], np.cumsum((d * tv_pol).sum(1))[:-1]])  # sum_{k<t} E_{d_k} TV
         tv_d = 0.5 * np.abs(d_dev - d).sum(1)
+        # mixing refinement (Corollary of Prop. 2): kappa_t = Dobrushin coefficient of the deviated
+        # one-step kernel K'_t(s, s') = sum_a pi'_t(a|s) P(s, a, s'); a zero-mass signed measure is
+        # contracted by kappa_t, so TV(d'_t, d_t) <= sum_{k<t} eps_k prod_{k<m<t} kappa_m.
+        K = np.einsum("tsa,sap->tsp", sp_dev, self.P)
+        kappa = np.array([0.5 * np.abs(K[t][:, None, :] - K[t][None, :, :]).sum(-1).max() for t in range(self.T)])
+        eps = (d * tv_pol).sum(1)
+        delta_mix = np.zeros(self.T)
+        for t in range(1, self.T):
+            delta_mix[t] = sum(eps[k] * np.prod(kappa[k + 1:t]) for k in range(t))
         gmax = gap.max(1)
         return {
             "gain": self.value(state_pol=sp_dev) - self.value(state_pol=sp),
@@ -160,6 +169,8 @@ class FHPOMDP:
             "bound_tv_additive": float((g * (Eg + gmax * delta)).sum()),
             # TV of two distributions is at most 1: the capped bound is never worse
             "bound_tv_capped": float((g * (Eg + gmax * np.minimum(delta, 1.0))).sum()),
+            "bound_tv_mixing": float((g * (Eg + gmax * np.minimum(delta_mix, 1.0))).sum()),
+            "kappa_t": kappa, "tv_delta_mixing": delta_mix,
             # data-free bound: |J(pi') - J(pi)| <= sum_t gamma^t (max r - min r)
             "bound_trivial": float(g.sum() * (self.r.max() - self.r.min())),
             "C_t": C_t, "tv_occupancy": tv_d, "tv_delta": delta, "Z_T": ZT,

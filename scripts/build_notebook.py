@@ -69,7 +69,7 @@ def bib_table() -> str:
         f = {k.lower(): v.strip() for k, v in re.findall(r"(\w+)\s*=\s*\{(.*?)\},?\s*\n", body + "\n", re.S)}
         venue = f.get("journal") or f.get("booktitle") or f.get("publisher") or f.get("note", "")
         year = f.get("year", "")
-        if year in ("2025", "2026", "2027"):
+        if year in ("2025", "2026"):
             doi = f.get("doi", "")
             rows.append(f"| `{key}` | {f.get('title', '').replace('{', '').replace('}', '')} | {venue} | {year} | "
                         f"{('[' + doi + '](https://doi.org/' + doi + ')') if doi else f.get('url', '')} |")
@@ -95,7 +95,7 @@ Code and released results: https://github.com/badrelkhalyly-etu-alt/NashGAT_MARL
 | `REPRODUCE_PAPER` (default) | **reviewers: reproduces the paper's tables and figures.** Downloads the 52 released trained models and logs from GitHub, regenerates every table and figure, and independently re-runs the models and reference controllers to check them | ≈ 15–25 min on Colab CPU |
 | `FAST_DEMO` | functional check of the full training pipeline | ≈ 15–30 min; 1 seed, short episodes. **Numbers are NOT research results.** |
 | `FULL_EXPERIMENT` | retrains everything from scratch with the paper's protocol | many hours; 5 seeds × 250 episodes × 3,600 s. Retrained numbers differ slightly from the paper (RL training is not bit-reproducible across hardware); conclusions should hold within the confidence intervals |
-| `REVISION` | **major revision (mathematics-4691211).** Everything `REPRODUCE_PAPER` does, plus the revision campaigns of Part 10 (CityFlow validation, pilots, new experiments), run from a **git checkout of a pinned commit** (`REPO_COMMIT`). Requires CityFlow (no QueueSim fallback). Storage follows `USE_DRIVE`: Google Drive (persistent) or local storage with automatic ZIP export; long campaigns need Drive or `ALLOW_EPHEMERAL_LONG_RUNS`. Choose the campaigns in `REVISION_CAMPAIGNS` | per campaign; see Part 10 |
+| `REVISION` | **major revision (mathematics-4691211).** Everything `REPRODUCE_PAPER` does, plus the revision campaigns of Part 10 (CityFlow validation, pilots, new experiments), run from a **git checkout of a pinned commit** (`REPO_COMMIT`). Requires CityFlow (no QueueSim fallback). Storage follows `USE_DRIVE`: Google Drive (persistent; the session stops if Drive cannot be mounted and written) or local storage with automatic ZIP export; long campaigns require working Drive storage. Choose the campaigns in `REVISION_CAMPAIGNS` | per campaign; see Part 10 |
 
 **Runtime.** Use a **CPU** runtime (high-RAM if available). The networks have 10⁴ parameters and training is simulator-bound, so a GPU brings no speed-up (measured; see `revision/COMPUTATIONAL_BUDGET.md`).
 
@@ -118,10 +118,13 @@ REVISION_CAMPAIGNS = ["c02_determinism", "c02_pilot", "c02_scaling_repeat", "c03
 REVISION_WORKERS = 8        # parallel processes (operational only: c02_scaling, 8 vCPUs, best throughput)
 DRIVE_DIR = "/content/drive/MyDrive/NashGAT_revision"   # campaign root when USE_DRIVE = True
 LOCAL_DIR = "/content/NashGAT_revision"                 # campaign root otherwise (lost when the runtime is recycled)
-ALLOW_EPHEMERAL_LONG_RUNS = False   # True: allow 'long' campaigns without Drive; recovery then relies on the ZIPs
 RESTORE_ZIP = ""            # path of a ZIP exported by an earlier session, restored before running (resume without Drive)
 EXPORT_ZIP = True           # write (and download) a ZIP of the selected campaigns at the end
 EXPORT_CHECKPOINTS = True   # include *.pt in the ZIP (needed to resume from it; not needed for the import)
+# ---- validated execution environment (checked BEFORE anything is installed, Part 3.0)
+REQUIRED_PYTHON = "3.12"           # major.minor required in REVISION mode (CityFlow wheel, pinned dependencies)
+VALIDATED_PYTHON = "3.12.13"       # exact version of the validated Colab runtime (2026.07); other 3.12.x: warning
+VALIDATED_RUNTIME = "2026.07"      # Colab runtime version used for the revision runs (when available)
 
 REPRODUCE = MODE in ("REPRODUCE_PAPER", "REVISION")   # released runs are downloaded and re-checked
 if REPRODUCE:
@@ -220,6 +223,38 @@ md("""
 Detect the hardware, install the dependencies, try to build CityFlow, download and validate the **real** CoLight benchmark files, and set the seeds.
 """)
 code("""
+# ---- 3.0 compatibility check, BEFORE any dependency is installed (stops immediately if incompatible)
+import os, sys, platform, json, time
+IN_COLAB = "google.colab" in sys.modules or os.path.exists("/content")
+_py = platform.python_version()
+ENV_CHECK = {"time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "mode": MODE, "in_colab": IN_COLAB,
+             "python": _py, "required_python": REQUIRED_PYTHON, "validated_python": VALIDATED_PYTHON,
+             "validated_runtime": VALIDATED_RUNTIME, "colab_release_tag": os.environ.get("COLAB_RELEASE_TAG"),
+             "cpu_count": os.cpu_count(), "platform": platform.platform(), "warnings": []}
+try:
+    ENV_CHECK["ram_gb"] = round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30, 1)
+except (ValueError, OSError, AttributeError):
+    ENV_CHECK["ram_gb"] = None
+ENV_CHECK["gpu"] = bool(os.environ.get("COLAB_GPU")) or os.path.exists("/dev/nvidia0")
+if (MODE == "REVISION" or IN_COLAB) and ".".join(_py.split(".")[:2]) != REQUIRED_PYTHON:
+    raise SystemExit(
+        f"INCOMPATIBLE PYTHON {_py}: this notebook requires Python {REQUIRED_PYTHON}.x (validated: {VALIDATED_PYTHON}, "
+        f"Colab runtime {VALIDATED_RUNTIME}). Nothing has been installed. In Colab: Runtime > Change runtime type > "
+        f"Runtime version: {VALIDATED_RUNTIME} (or the latest version whose Python is {REQUIRED_PYTHON}), hardware: CPU, "
+        "High-RAM; then Runtime > Restart session and run the notebook from the top.")
+if _py != VALIDATED_PYTHON:
+    ENV_CHECK["warnings"].append(f"Python {_py} differs from the validated {VALIDATED_PYTHON} (same minor version: allowed)")
+if ENV_CHECK["gpu"]:
+    ENV_CHECK["warnings"].append("a GPU runtime is attached; the revision runs are validated on CPU (DEVICE is forced to CPU)")
+if MODE == "REVISION" and (ENV_CHECK["ram_gb"] or 0) < 25:
+    ENV_CHECK["warnings"].append(f"RAM {ENV_CHECK['ram_gb']} GB: the validated runtime is High-RAM (about 50 GB)")
+if MODE == "REVISION" and (os.cpu_count() or 1) < REVISION_WORKERS:
+    ENV_CHECK["warnings"].append(f"{os.cpu_count()} vCPUs < REVISION_WORKERS = {REVISION_WORKERS}: lower REVISION_WORKERS")
+print(json.dumps(ENV_CHECK, indent=1))
+for w in ENV_CHECK["warnings"]:
+    print("WARNING:", w)
+""")
+code("""
 import os, sys, subprocess, json, time, shutil, platform
 from pathlib import Path
 IN_COLAB = "google.colab" in sys.modules or os.path.exists("/content")
@@ -232,16 +267,26 @@ os.chdir(WORK)
 os.makedirs("scripts/revision", exist_ok=True)   # repository scripts are written here (Part 3, Part 5a)
 sys.path.insert(0, str(WORK))
 print("python", platform.python_version(), "| colab:", IN_COLAB, "| work dir:", WORK, "| results:", RESULTS)
-DRIVE_ROOT = None   # persistent storage (Google Drive), only if USE_DRIVE and the mount succeeds
-if USE_DRIVE and IN_COLAB:
+SESSION_LOGS = RESULTS / "session_logs"   # environment check + CityFlow compilation logs; exported with the ZIP
+SESSION_LOGS.mkdir(parents=True, exist_ok=True)
+DRIVE_ROOT = None   # persistent storage (Google Drive): only with USE_DRIVE, and then it MUST work
+if USE_DRIVE:
+    if not IN_COLAB:
+        raise SystemExit("USE_DRIVE = True but this is not Colab: set USE_DRIVE = False")
     try:
         from google.colab import drive
         drive.mount("/content/drive")
         DRIVE_ROOT = Path(DRIVE_DIR); DRIVE_ROOT.mkdir(parents=True, exist_ok=True)
-        print("persistent storage (Google Drive):", DRIVE_ROOT)
-    except Exception as e:   # e.g. authentication refused: continue on local storage, loudly
-        print("WARNING: Google Drive could not be mounted (" + repr(e) + "); continuing on LOCAL storage")
+        _probe = DRIVE_ROOT / f".write_probe_{os.getpid()}"   # a mount is not enough: Drive must be writable
+        _probe.write_text("ok"); assert _probe.read_text() == "ok"; _probe.unlink()
+        print("persistent storage (Google Drive, write-tested):", DRIVE_ROOT)
+    except BaseException as e:
+        # USE_DRIVE is respected: no silent fall-back to ephemeral storage
+        raise SystemExit(f"USE_DRIVE = True but Google Drive is not usable ({e!r}). Fix the mount (authorise Drive "
+                         "access, check free space) and re-run, or set USE_DRIVE = False for LIGHT campaigns only.")
 PERSISTENT = DRIVE_ROOT is not None
+ENV_CHECK.update(use_drive=USE_DRIVE, persistent_storage=PERSISTENT)
+(SESSION_LOGS / "environment_check.json").write_text(json.dumps(ENV_CHECK, indent=1))
 # REVISION campaigns: Drive if mounted, otherwise local storage (ZIP export / RESTORE_ZIP for recovery)
 REVISION_ROOT = DRIVE_ROOT if PERSISTENT else Path(os.environ.get("NASHGAT_REVISION_ROOT", LOCAL_DIR if IN_COLAB else str(WORK / "revision_runs")))
 WHEEL_CACHE = (DRIVE_ROOT / "wheels") if PERSISTENT else (Path("/content/wheels") if IN_COLAB else WORK / "wheels")
@@ -294,9 +339,11 @@ if PREFER_CITYFLOW:
             for w in Path("/content").glob("[Cc]ity[Ff]low-*.whl") if IN_COLAB else []:
                 shutil.copy2(w, WHEEL_CACHE / w.name)
             cache = str(WHEEL_CACHE)
+            BUILD_LOG = SESSION_LOGS / f"cityflow_build_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.log"
             r = subprocess.run(["bash", "scripts/install_cityflow.sh", cache], capture_output=True, text=True,
-                               env={**os.environ, "PYTHON": sys.executable})
+                               env={**os.environ, "PYTHON": sys.executable, "CITYFLOW_BUILD_LOG": str(BUILD_LOG)})
             print(r.stdout[-2000:], r.stderr[-2000:])
+            print("complete CityFlow build log (exported with the results):", BUILD_LOG)
             import importlib; importlib.invalidate_caches()
             try:
                 import cityflow  # noqa
@@ -754,21 +801,22 @@ Manuscript mathematics-4691211. This part runs **only in `REVISION` mode** and n
 
 * **Provenance.** The campaigns do **not** run the code written by the `%%writefile` cells above. They run from a `git` checkout of one immutable commit of `REPO_URL`: `REPO_COMMIT` if set, otherwise the head of `REPO_REF`, resolved to its SHA once and printed. The checkout must be clean, and every campaign manifest records the commit. `scripts/revision/import_colab_results.py` refuses results whose commit is unknown to the repository, whose code fingerprint does not match that commit, or that come from a modified checkout.
 * **Selective execution.** The campaigns listed in `REVISION_CAMPAIGNS` are run, in that order. A job is complete only when its marker `markers/<job>.json` exists. The runner writes the marker atomically after the job succeeded and produced its output. Interrupted jobs are resumed (training from `training_state.pt`; the 12-agent best response at the next agent). Completed jobs are never repeated.
-* **Storage.** With `USE_DRIVE = True`, results go to `DRIVE_DIR` and survive disconnections. Without Drive, they go to `LOCAL_DIR`, which is lost when the runtime is recycled. Every session therefore ends with a ZIP export (`EXPORT_ZIP`), which is downloaded automatically. Uploading that ZIP and setting `RESTORE_ZIP` resumes the campaigns in a later session. `light` campaigns (≤ about 1 h) may run on local storage. `long` campaigns need Drive or `ALLOW_EPHEMERAL_LONG_RUNS = True`.
+* **Storage.** With `USE_DRIVE = True`, results go to `DRIVE_DIR` and survive disconnections. Without Drive, they go to `LOCAL_DIR`, which is lost when the runtime is recycled. Every session therefore ends with a ZIP export (`EXPORT_ZIP`), which is downloaded automatically. Uploading that ZIP and setting `RESTORE_ZIP` resumes the campaigns in a later session. `light` campaigns (≤ about 1 h) may run on local storage. `long` campaigns require working Google Drive storage (`USE_DRIVE = True`; the notebook stops if Drive cannot be mounted and written). The environment check and the complete CityFlow compilation log of the session are written to `session_logs/` and included in the ZIP.
 * **Classes.** `gated` campaigns (confirmatory c04/c06 and exploratory c05, c07–c11) run only if two conditions hold:
-  1. the commit contains `revision/PROTOCOL_FROZEN.json` matching `revision/EXPERIMENTAL_PROTOCOL.md` (frozen v1.0, after the c02/c03 analysis);
+  1. the commit contains `revision/PROTOCOL_FROZEN.json` matching `revision/EXPERIMENTAL_PROTOCOL.md` (frozen v1.1: v1.0 after the c02/c03 analysis, plus the reviewer-coverage additions);
   2. the **technical gate** passed at the same commit, in the same results directory: `c02_determinism` (deterministic CityFlow build) and `c02_pilot` (bit-identical repeat and resume).
 
   Put the gate campaigns first in `REVISION_CAMPAIGNS`. If they fail, the gated campaigns are refused with an explicit message.
+  **Current instruction:** run only the four technical/diagnostic campaigns (`c02_determinism`, `c02_pilot`, `c02_scaling_repeat`, `c03b_spillback`) and send the ZIP back. `c04_cityflow_main` is added only after these results have been reviewed, even if the code gate passes.
 * **CityFlow build.** REVISION mode installs the `deterministic-v1` build. Without the patch, CityFlow breaks ties between vehicles entering a lane by memory address, which made a resumed run diverge (`revision/ANALYSIS_C02_C03.md` §1). Every run records the build, and runs of different builds are never combined.
-* **Integrity.** Each code commit gets its own results directory (`.../commit_<sha12>`). A job is skipped only if its marker, output hash, commit and command all match; a checkpoint is restored only if its hash and identity match; a ZIP is restored only if it was produced by the same commit. Any mismatch stops with an explicit message instead of mixing results.
-* **Use a CPU runtime**, with Python 3.12, which is the version validated for the CityFlow build. Training is simulator-bound.
+* **Integrity.** Each code commit gets its own results directory (`.../commit_<sha12>`). A job is skipped only if its marker, output hash, commit and command all match and, for a `DONE.json` output, every artefact it lists still exists with its recorded SHA-256; a job whose output is missing, truncated or corrupted is never marked complete and its dependants are blocked; a checkpoint is restored only if its hash and identity match; a ZIP is restored only if it was produced by the same commit. Any mismatch stops with an explicit message instead of mixing results.
+* **Use a CPU runtime**, High-RAM, Colab runtime version 2026.07 (Python 3.12.13), which is the validated environment. Cell 3.0 checks the Python version before anything is installed and stops with instructions if it is not 3.12.x. Training is simulator-bound.
 
 | Campaign | Class | What it establishes | Expected cost (8 vCPUs) |
 |---|---|---|---|
 | `c02_scaling` | light | throughput with 1/2/4/8 concurrent CityFlow processes (**done** at 8035f7e) | ≈ 5 min |
 | `c02_scaling_repeat` | light | 1/2/4/6/8 processes × 4 episodes × 3 repeats, random order; steady-state and end-to-end throughput | ≈ 25–40 min |
-| `c02_determinism` | light | **technical gate**: builds the stock CityFlow privately and replays an open-loop episode with the stock and the installed `deterministic-v1` build across processes and heap layouts | ≈ 15–25 min |
+| `c02_determinism` | light | **technical gate**: builds the stock CityFlow privately (complete compilation log kept) and replays open-loop episodes with the stock and the installed `deterministic-v1` build across processes and heap layouts, comparing the vehicle-level state at every decision; also reports the patch's impact on aggregate metrics (3 open-loop seeds; the c03 FixedTime/MaxPressure runs repeated with the patched build) | ≈ 30–45 min |
 | `c02_pilot` | light | **technical gate**: CityFlow training, two independent runs and an interrupted/resumed run must be bit-identical (6 episodes), evaluation suite, 12-agent best response, markers, export/restore | ≈ 20–35 min |
 | `c03_simulator_validation` | light | harmonised-metric validation, FixedTime/MaxPressure on 6 demands in both simulators, frozen QueueSim-trained policies evaluated in both simulators (**done** at 8035f7e) | ≈ 30–60 min |
 | `c03b_spillback` | light | spill-back diagnostics: road- and lane-level blocking, blocked discharge, entry backlog split into storage-blocked / rate-limited | ≈ 10–20 min |
@@ -818,9 +866,9 @@ if MODE == "REVISION":
     if unknown:
         raise ValueError(f"unknown campaigns {unknown}; available: {list(RC.CAMPAIGNS)}")
     long_ = [c for c in REVISION_CAMPAIGNS if RC.CAMPAIGNS[c][0] == "long"]
-    if long_ and not PERSISTENT and not ALLOW_EPHEMERAL_LONG_RUNS:
-        raise RuntimeError(f"{long_} are long campaigns: mount Google Drive (USE_DRIVE = True) or set "
-                           "ALLOW_EPHEMERAL_LONG_RUNS = True and keep the exported ZIPs (RESTORE_ZIP) to resume")
+    if long_ and not PERSISTENT:
+        raise RuntimeError(f"{long_} are long campaigns: they need working persistent storage (USE_DRIVE = True). "
+                           "Checkpoints would otherwise be lost with the runtime. Nothing was run.")
     if RESTORE_ZIP:
         subprocess.run([sys.executable, "scripts/revision/export_results.py", "restore", RESTORE_ZIP,
                         "--root", str(REVISION_ROOT)], cwd=SRC, check=True)
@@ -861,6 +909,15 @@ if MODE == "REVISION":
         print("DETERMINISM PROBE (technical gate):", "PASSED" if not dp["failures"] else "FAILED", dp["failures"])
         display(pd.DataFrame([{"build": b, **t, "trajectory": k} for b, v in dp["builds"].items()
                               for k, t in v["trajectories"].items()]))
+        print("aggregate impact (open loop):", json.dumps({k: v for k, v in dp.get("aggregate_impact", {}).items()
+                                                          if k != "rows"}, indent=1))
+        print("probe limits:", *dp.get("limits", []), sep="\n  - ")
+    p = R / "c02_determinism/patch_impact.json"
+    if p.exists():
+        pi = json.loads(p.read_text())
+        print("deterministic-v1 vs stock on the c03 rule runs:", {k: v for k, v in pi.items() if k not in ("rows", "open_loop_probe")})
+        display(pd.DataFrame(pi["rows"])[["backend", "demand", "controller", "avg_travel_time_stock",
+                                          "avg_travel_time_patched", "avg_travel_time_diff", "n_completed_diff"]].round(3))
     p = R / "c02_pilot/resume/resume_report.json"
     if p.exists():
         rr = json.loads(p.read_text())
@@ -901,11 +958,14 @@ if MODE == "REVISION" and EXPORT_ZIP:
     if ran:
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
         ZIP = Path("/content" if IN_COLAB else str(WORK)) / f"NashGAT_revision_{COMMIT[:10]}_{stamp}.zip"
+        (SESSION_LOGS / "campaign_return_codes.json").write_text(json.dumps(CAMPAIGN_RC, indent=1))
         cmd = [sys.executable, "scripts/revision/export_results.py", "export", "--root", str(REVISION_ROOT),
-               "--campaigns", *ran, "--out", str(ZIP)] + ([] if EXPORT_CHECKPOINTS else ["--no-checkpoints"])
+               "--campaigns", *ran, "--out", str(ZIP), "--session-dir", str(SESSION_LOGS)] + \
+              ([] if EXPORT_CHECKPOINTS else ["--no-checkpoints"])
         subprocess.run(cmd, cwd=SRC, check=True)
         if PERSISTENT:
             shutil.copy2(ZIP, REVISION_ROOT / ZIP.name)
+            shutil.copytree(SESSION_LOGS, REVISION_ROOT / "session_logs", dirs_exist_ok=True)
         if IN_COLAB:
             from google.colab import files
             files.download(str(ZIP))

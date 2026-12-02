@@ -71,7 +71,7 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 | `c02_scaling` | 1/2/4/8 processes × 3 episodes | 1 | 0.1 | 5 min (measured: 4.5 min) | **done** (8035f7e) |
 | `c02_pilot` | first version | 5 | ≈ 0.6 | 15–25 min | done; resume **failed** (8035f7e) |
 | `c03_simulator_validation` | 15 QueueSim trainings, rules, cross-evaluation | 23 | ≈ 2.5 | 30–60 min | **done** (8035f7e) |
-| `c02_determinism` | build the stock CityFlow (~5–10 min); 2 builds × 2 processes × 4 episode-equivalents | 1 | ≈ 0.1 | 15–25 min | ready |
+| `c02_determinism` | build the stock CityFlow (~5–10 min); 2 builds × 2 processes × 6 open-loop episodes (3 probe + 3 impact seeds); FixedTime/MaxPressure × 6 demands × 2 simulators with the patched build (v5) | 1 | ≈ 0.4 | 30–45 min | ready |
 | `c02_pilot` (v1.0) | 3 pilot runs; resume test: 3 runs × 6 episodes, BR; checks | 5 | ≈ 0.9 | 20–35 min | ready |
 | `c02_scaling_repeat` | 1/2/4/6/8 processes × 4 episodes × 3 repeats | 1 | ≈ 2.4 (machine fully used) | 25–40 min | ready |
 | `c03b_spillback` | rules × 6 demands × 2 simulators, instrumented | 1 | ≈ 0.2 | 10–20 min | ready |
@@ -88,7 +88,7 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 
 | Scope | CPU-h | Wall-clock, 8 processes (conservative – optimistic) |
 |---|---|---|
-| Next session: technical validation + diagnostics (c02_determinism, c02_pilot, c02_scaling_repeat, c03b) | ≈ 3.6 | ≈ 1.2–2 h |
+| Next session: technical validation + diagnostics (c02_determinism, c02_pilot, c02_scaling_repeat, c03b) | ≈ 4 | ≈ 1.5–2.5 h |
 | Reviewer-critical confirmatory core (c04, c06) | ≈ 140 | **57 – 35 h** |
 | + mechanism, ablations, demand stress, communication, scalability (c05, c08, c09, c10, c11) | ≈ 200 | 82 – 50 h |
 | + best-response sensitivity (c07) | ≈ 166 | 68 – 42 h |
@@ -115,3 +115,10 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 - A run interrupted for technical reasons is resumed from its checkpoint, never re-seeded. Resumption must be bit-exact. On CityFlow it failed at 8035f7e (heap-address-dependent tie-breaking inside CityFlow). It is corrected by the `deterministic-v1` build and must be re-verified by `c02_pilot`/`c02_determinism` before any long campaign.
 - A run that finishes but diverges is kept and counted in the collapse rate.
 - The worker count does not change results: every job is a separate process with its own seeds, and the simulator build is deterministic (protocol v1.0 §2a). It only changes the wall-clock time.
+
+## Update v0.5 (2026-12-02, protocol v1.1)
+- `c02_determinism` now also repeats the c03 rule runs with the patched build and runs 3 impact seeds per build and process: ≈ +0.3 CPU-h, ≈ 30–45 min wall-clock instead of 15–25 min.
+- `c10`: the traffic analysis re-uses the evaluation seeds (one extra rollout per run and seed, no training): < 1 CPU-h on top of the c10 budget.
+- `c11`: Jinan timing job added (1 episode) and inference timing (200 forward passes per method): negligible.
+- No other change; totals unchanged within rounding (everything still to run ≈ 510 CPU-h, ≈ 128–207 h at 8 processes; c04 + c06 core ≈ 140 CPU-h, ≈ 35–57 h).
+
