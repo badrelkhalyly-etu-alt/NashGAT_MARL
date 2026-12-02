@@ -1,0 +1,10 @@
+{
+ "job": "spillback",
+ "rc": 0,
+ "wall_s": 281.43495059013367,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "ba4976e7a74528f3c1c66c8d12b7f7c82a3e7b3cd5d0ce49fd353e323e2c73e5",
+ "output": "spillback.json",
+ "output_sha256": "86f26ce2b48e5e91876b1f05cd05f5efd44c642191c8b85d7474341a43c12b16",
+ "finished_utc": "2026-12-02T12:58:04Z"
+}

@@ -1,0 +1,55 @@
+
+=== start 2026-12-02T12:31:28Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/pilot_check.py /content/NashGAT_revision/commit_128ae4c022a4/c02_pilot
+{
+ "label": "TECHNICAL VALIDATION ONLY - not scientific results",
+ "runs": [
+  {
+   "run": "/content/NashGAT_revision/commit_128ae4c022a4/c02_pilot/runs/ippo/seed0",
+   "greedy_eval_reproduced": true,
+   "br_cost": {
+    "train_s_per_episode": 14.408411795666174,
+    "eval_s_per_episode": 14.338976705541882,
+    "base_eval_s_per_episode": 16.260661335500117
+   },
+   "train_s_per_episode": 14.065936923027039,
+   "sim_share": 0.9424046216724613,
+   "eval_time_s": 251.01573157310486
+  },
+  {
+   "run": "/content/NashGAT_revision/commit_128ae4c022a4/c02_pilot/runs/mix_mappo/seed0",
+   "greedy_eval_reproduced": true,
+   "br_cost": {
+    "train_s_per_episode": 14.166378063666494,
+    "eval_s_per_episode": 14.50136404845845,
+    "base_eval_s_per_episode": 15.728418271500232
+   },
+   "train_s_per_episode": 14.11683988571167,
+   "sim_share": 0.9356004986250281,
+   "eval_time_s": 249.15452933311462
+  },
+  {
+   "run": "/content/NashGAT_revision/commit_128ae4c022a4/c02_pilot/runs/nashgat/seed0",
+   "greedy_eval_reproduced": true,
+   "br_cost": {
+    "train_s_per_episode": 15.236695751166735,
+    "eval_s_per_episode": 15.036226174208272,
+    "base_eval_s_per_episode": 15.765264156500052
+   },
+   "train_s_per_episode": 14.97274374961853,
+   "sim_share": 0.8751786160153247,
+   "eval_time_s": 270.09706258773804
+  }
+ ],
+ "resume": {
+  "repeat_history_identical": true,
+  "repeat_weights_identical": true,
+  "training_history_identical": true,
+  "final_weights_identical": true,
+  "br_resume_identical": true
+ },
+ "export_zip_mb": 0.065364,
+ "export_restore_ok": true,
+ "failures": [],
+ "passed": true
+}
+=== end rc=0 wall_s=81.5

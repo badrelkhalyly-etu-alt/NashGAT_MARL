@@ -1,0 +1,10 @@
+{
+ "job": "pilot_check",
+ "rc": 0,
+ "wall_s": 81.45054960250854,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "54d84d000b28c1794d4beee29cf47d830dbfda3ae25298733496d471caa3676b",
+ "output": "pilot_report.json",
+ "output_sha256": "b24d230d553f9d0bcfbe0ab5bfaf2d949d38bd5514fe996f20dfe40d818a6f2f",
+ "finished_utc": "2026-12-02T12:32:50Z"
+}

@@ -1,0 +1,10 @@
+{
+ "job": "rules_patched",
+ "rc": 0,
+ "wall_s": 129.83347702026367,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "a33d06e760e7eff6c795a03f73f4a744cce92062b5f1eeb109d0719347433209",
+ "output": "rules_patched.json",
+ "output_sha256": "9aecc67597942c8e82fcf4d74bd520bdfa6139b9934f32920bd7526e085e6db8",
+ "finished_utc": "2026-12-02T12:15:18Z"
+}

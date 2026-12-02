@@ -1,0 +1,10 @@
+{
+ "job": "patch_impact",
+ "rc": 0,
+ "wall_s": 0.12606000900268555,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "ab0935e49b500c2b046291f45a4cf34606f32a0b71e9eb00c4be124c265e5f18",
+ "output": "patch_impact.json",
+ "output_sha256": "7604a1a464fb20639c787fb8b5cb0e1349f05dd69e63944f24a599954f819909",
+ "finished_utc": "2026-12-02T12:15:18Z"
+}

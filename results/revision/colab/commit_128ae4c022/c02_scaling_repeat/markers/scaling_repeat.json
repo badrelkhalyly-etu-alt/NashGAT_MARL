@@ -1,0 +1,10 @@
+{
+ "job": "scaling_repeat",
+ "rc": 0,
+ "wall_s": 1231.6927824020386,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "9fd6e4d7af0eaa407f12d447c6a58c6ec8ed3145b8899ba3bbc77b332c6bb3c6",
+ "output": "scaling_repeat.json",
+ "output_sha256": "ee19a0b8ac33ccbc9e4e201546728326d33549593b683f0ca0eda88c6f288a43",
+ "finished_utc": "2026-12-02T12:53:22Z"
+}

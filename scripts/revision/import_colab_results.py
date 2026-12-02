@@ -71,7 +71,11 @@ def import_campaign(src: Path, no_checkpoints: bool) -> str:
         raise SystemExit(f"{src.name}: refused: {how}")
     if not any(k.startswith("logs/") and k.endswith(".log") for k in m["files"]):
         raise SystemExit(f"{src.name}: no execution log: refusing results without an execution trace")
-    dst = ROOT / "results/revision/colab" / m["campaign"]
+    # one directory per producing commit: results of another commit are never overwritten
+    # (legacy imports of 8035f7e live directly under results/revision/colab/<campaign>)
+    dst = ROOT / "results/revision/colab" / f"commit_{c[:10]}" / m["campaign"]
+    if dst.exists() and (dst / "MANIFEST.json").exists() and             json.loads((dst / "MANIFEST.json").read_text()).get("git_commit") != c:
+        raise SystemExit(f"{dst} holds results of another commit: refusing to overwrite")
     n = 0
     for rel in m["files"]:
         if rel.endswith(".pt") and (no_checkpoints or not (src / rel).exists()):
@@ -120,8 +124,8 @@ def import_session_logs(src: Path) -> None:
     if bad:
         raise SystemExit(f"session logs do not match EXPORT_INDEX.json: {bad[:5]}")
     commits = {c.get("git_commit") for c in idx.get("campaigns", {}).values()} - {None}
-    dst = ROOT / "results/revision/colab/session_logs" / ((commits.pop()[:12] if len(commits) == 1 else "mixed") + "_"
-                                                          + idx.get("created_utc", "unknown").replace(":", ""))
+    sub = f"commit_{commits.pop()[:10]}" if len(commits) == 1 else "mixed_commits"
+    dst = ROOT / "results/revision/colab" / sub / "session_logs" / idx.get("created_utc", "unknown").replace(":", "")
     dst.mkdir(parents=True, exist_ok=True)
     for f in files:
         (dst / f).parent.mkdir(parents=True, exist_ok=True)

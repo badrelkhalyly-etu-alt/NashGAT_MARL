@@ -1,0 +1,17 @@
+
+=== start 2026-12-02T12:15:18Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/patch_impact.py --stock /content/nashgat_work/repo/results/revision/colab/c03_simulator_validation/rules.json --patched /content/NashGAT_revision/commit_128ae4c022a4/c02_determinism/rules_patched.json --probe /content/NashGAT_revision/commit_128ae4c022a4/c02_determinism/determinism_probe.json --out /content/NashGAT_revision/commit_128ae4c022a4/c02_determinism/patch_impact.json
+{
+ "stock_source": "/content/nashgat_work/repo/results/revision/colab/c03_simulator_validation/rules.json",
+ "stock_build": "stock (CityFlow 81ee0f4, pybind11 v2.13.6), commit 8035f7e",
+ "patched_source": "/content/NashGAT_revision/commit_128ae4c022a4/c02_determinism/rules_patched.json",
+ "missing_in_patched": [],
+ "missing_in_stock": [],
+ "cityflow_max_abs_att_diff": 0.0,
+ "cityflow_max_abs_completed_diff": 0,
+ "cityflow_identical_att": true,
+ "queuesim_max_abs_att_diff": 0.0,
+ "queuesim_max_abs_completed_diff": 0,
+ "queuesim_identical_att": true,
+ "queuesim_control_unchanged": true
+}
+=== end rc=0 wall_s=0.1
