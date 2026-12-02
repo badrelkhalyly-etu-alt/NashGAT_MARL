@@ -122,3 +122,38 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 - `c11`: Jinan timing job added (1 episode) and inference timing (200 forward passes per method): negligible.
 - No other change; totals unchanged within rounding (everything still to run ≈ 510 CPU-h, ≈ 128–207 h at 8 processes; c04 + c06 core ≈ 140 CPU-h, ≈ 35–57 h).
 
+
+## Update v0.6 (2026-12-02, after the technical validation at commit 128ae4c)
+
+**Measured (c02_scaling_repeat, Colab 2026.07, 8 vCPUs AMD EPYC 7B12, NashGAT-MARL, CityFlow deterministic-v1, 4 episodes per process, 3 repeats in random order; medians).** Source: `results/revision/colab/commit_128ae4c022/c02_scaling_repeat/scaling_repeat.json`. Cost measurements, not scientific results.
+
+| Processes | Steady state (episodes/h) | min–max | Parallel efficiency | End to end (episodes/h) |
+|---|---|---|---|---|
+| 1 | 272.2 | 236.0–293.5 | 1.00 | 186.1 |
+| 2 | 524.1 | 498.6–568.5 | 0.96 | 372.7 |
+| 4 | 979.7 | 895.9–1018.8 | 0.90 | 735.7 |
+| 6 | 1197.5 | 1178.5–1277.3 | 0.73 | 939.1 |
+| 8 | **1964.3** | 1941.2–2214.3 | **0.90** | **1379.4** |
+
+- `REVISION_WORKERS = 8` is kept whenever 8 vCPUs are available (highest throughput under both definitions; the k = 4 anomaly of c02_scaling did not recur).
+- The median single-process episode took 13.2 s in this session against 9.3 s in the c01 benchmark (another VM): per-episode cost varies by about ±40 % between Colab machines. Estimates are therefore given in **episodes** and converted with the two measured 8-process rates: **optimistic = 1964 episodes/h** (steady state), **conservative = 1379 episodes/h** (end to end, start-up included; long jobs amortise start-up, so the truth lies between).
+- Episode counts per campaign are those of §3 (CPU-h × 400 episodes for the campaigns given in CPU-h at 9 s per episode). NashGAT-MARL training episodes are among the most expensive; evaluation and IPPO/MAPPO episodes are cheaper, so the figures are mildly conservative.
+
+| Campaign | CityFlow episodes | Wall-clock at 8 processes (optimistic – conservative) |
+|---|---|---|
+| `c04_cityflow_main` (70 runs × (250 training + 91 evaluation episodes, as in §3); QueueSim cross-evaluation negligible) | ≈ 23,900 | **12.2 – 17.3 h** (70 jobs = 9 waves of ≈ 1.4 h: ≈ 12.6 h at best) |
+| `c06_full_br` (70 models × 500 episodes) | 35,000 | 17.8 – 25.4 h |
+| `c05_reward_mixing` | ≈ 18,400 | 9.4 – 13.3 h |
+| `c08_ablations` | ≈ 19,600 | 10.0 – 14.2 h |
+| `c09_conflict` (assumed 1.5 × episode cost) | ≈ 23,200 (equivalent) | 11.8 – 16.8 h |
+| `c10_communication` | ≈ 2,800 | 1.4 – 2.0 h |
+| `c11_scalability` (assumed; `bench_*` measure it first) | ≈ 16,000 | 8.1 – 11.6 h |
+| `c07_br_sensitivity` | ≈ 66,400 | 33.8 – 48.2 h |
+| **Confirmatory core (c04 + c06)** | ≈ 58,900 | **30 – 43 h** (v0.5: 35 – 57 h) |
+| + c05, c08, c09, c10, c11 | ≈ 80,000 | 41 – 58 h |
+| + c07 | ≈ 66,400 | 34 – 48 h |
+| **Everything still to run** | ≈ 205,300 | **≈ 105 – 149 h** (v0.5: 128 – 207 h) |
+
+**Sessions.** c04 needs one long session (≈ 13–18 h) or two; it requires `USE_DRIVE = True` (long campaign) and resumes from Drive checkpoints after a disconnection, which `c02_pilot` showed to be bit-identical at this commit. c06 can start in the same or the next session once all 70 c04 runs are complete (it requires their `DONE.json`).
+
+**Technical-validation session actually used** (commit 128ae4c, 10/10 jobs successful): environment check 12:05 UTC, export 13:12 UTC, CityFlow compiled in 41 s; the four campaigns took ≈ 1.1 h of wall-clock, within the 1.5–2.5 h forecast.

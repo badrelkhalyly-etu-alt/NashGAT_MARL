@@ -628,3 +628,33 @@ def test_message_accounting_separates_attempted_delivered_and_failed():
     r = tr.evaluate(seeds=[5])
     assert r["comm_attempted_per_agent_step"] >= r["comm_per_agent_step"] > 0
     assert r["comm_failed_per_agent_step"] == pytest.approx(r["comm_attempted_per_agent_step"] - r["comm_per_agent_step"])
+
+
+def test_every_generated_notebook_code_cell_is_valid_python():
+    """Regression for the unterminated string of Part 10.4 (an escaped newline written as a real one):
+    the generator is run and every code cell must parse (IPython magics and shell lines excepted)."""
+    import ast, json as _json, subprocess as _sp, sys as _sys
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    _sp.run([_sys.executable, "scripts/build_notebook.py"], cwd=root, check=True, capture_output=True)
+    nb = _json.loads((root / "notebooks/NashGAT_MARL_Research.ipynb").read_text(encoding="utf-8"))
+    errors, n = [], 0
+    for i, cell in enumerate(nb["cells"]):
+        if cell["cell_type"] != "code":
+            continue
+        src = "".join(cell["source"])
+        if src.startswith("%%"):
+            first, _, src = src.partition("\n")
+            if not (first.startswith("%%writefile") and first.endswith(".py")):
+                continue  # non-Python cell magic
+        lines = [(l[:len(l) - len(l.lstrip())] + "pass") if l.lstrip().startswith(("!", "%")) else l
+                 for l in src.split("\n")]
+        try:
+            ast.parse("\n".join(lines))
+            n += 1
+        except SyntaxError as e:
+            errors.append(f"cell {i}: {e}")
+    assert not errors, errors
+    assert n > 40
+    allsrc = "".join("".join(c["source"]) for c in nb["cells"])
+    assert 'print("probe limits:", *dp.get("limits", []), sep="\\n - ")' in allsrc  # corrected Part 10.4

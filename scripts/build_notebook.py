@@ -125,6 +125,10 @@ EXPORT_CHECKPOINTS = True   # include *.pt in the ZIP (needed to resume from it;
 REQUIRED_PYTHON = "3.12"           # major.minor required in REVISION mode (CityFlow wheel, pinned dependencies)
 VALIDATED_PYTHON = "3.12.13"       # exact version of the validated Colab runtime (2026.07); other 3.12.x: warning
 VALIDATED_RUNTIME = "2026.07"      # Colab runtime version used for the revision runs (when available)
+# SHA-256 of the compiled CityFlow module (deterministic-v1) that passed c02_determinism and c02_pilot at commit
+# 128ae4c (Colab 2026.07, Python 3.12.13, g++ 11.4.0). In REVISION mode a different module stops the session
+# before any campaign runs. "" = record the hash without checking it.
+VALIDATED_CITYFLOW_MODULE_SHA256 = "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
 
 REPRODUCE = MODE in ("REPRODUCE_PAPER", "REVISION")   # released runs are downloaded and re-checked
 if REPRODUCE:
@@ -335,9 +339,11 @@ if PREFER_CITYFLOW:
     except ImportError:
         if IN_COLAB or MODE == "REVISION":
             WHEEL_CACHE.mkdir(parents=True, exist_ok=True)
-            # a wheel uploaded to /content (e.g. from an earlier export) is reused instead of rebuilding
+            # a wheel uploaded to /content (e.g. session_logs/ of an earlier export) is reused instead of
+            # rebuilding; install_cityflow.sh looks for it in <cache>/<variant>/
             for w in Path("/content").glob("[Cc]ity[Ff]low-*.whl") if IN_COLAB else []:
-                shutil.copy2(w, WHEEL_CACHE / w.name)
+                (WHEEL_CACHE / "deterministic-v1").mkdir(parents=True, exist_ok=True)
+                shutil.copy2(w, WHEEL_CACHE / "deterministic-v1" / w.name)
             cache = str(WHEEL_CACHE)
             BUILD_LOG = SESSION_LOGS / f"cityflow_build_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.log"
             r = subprocess.run(["bash", "scripts/install_cityflow.sh", cache], capture_output=True, text=True,
@@ -357,6 +363,27 @@ if PREFER_CITYFLOW:
             print("CityFlow not importable outside Colab in this environment.")
 if MODE == "REVISION" and not CITYFLOW_OK:
     raise RuntimeError("REVISION mode requires CityFlow; the build failed (see the log above). No QueueSim fallback.")
+if MODE == "REVISION":
+    # the exact binary is part of every run's identity: record it, keep the wheel with the session's exports,
+    # and refuse a module other than the validated one (a checkpoint of another build would be refused anyway)
+    import cityflow, hashlib
+    CITYFLOW_MODULE_SHA256 = hashlib.sha256(Path(cityflow.__file__).read_bytes()).hexdigest()
+    _wheels = sorted((WHEEL_CACHE / "deterministic-v1").glob("[Cc]ity[Ff]low-*.whl"))
+    for w in _wheels:
+        shutil.copy2(w, SESSION_LOGS / w.name)
+    (SESSION_LOGS / "cityflow_module.json").write_text(json.dumps({
+        "variant": _cityflow_variant(), "module": cityflow.__file__, "module_sha256": CITYFLOW_MODULE_SHA256,
+        "validated_module_sha256": VALIDATED_CITYFLOW_MODULE_SHA256,
+        "wheels": {w.name: hashlib.sha256(w.read_bytes()).hexdigest() for w in _wheels}}, indent=1))
+    print("CityFlow module SHA-256:", CITYFLOW_MODULE_SHA256)
+    if VALIDATED_CITYFLOW_MODULE_SHA256 and CITYFLOW_MODULE_SHA256 != VALIDATED_CITYFLOW_MODULE_SHA256:
+        raise SystemExit(
+            "The CityFlow module built in this session differs from the validated one "
+            f"({VALIDATED_CITYFLOW_MODULE_SHA256[:12]}...). Nothing was run. Either upload the validated wheel "
+            "(session_logs/CityFlow-*.whl of an earlier export) to /content and restart, or validate this build: "
+            "use a new DRIVE_DIR, run c02_determinism and c02_pilot there, then set VALIDATED_CITYFLOW_MODULE_SHA256 "
+            "to the new hash.")
+    print("matches the validated build" if VALIDATED_CITYFLOW_MODULE_SHA256 else "(not checked: no validated hash set)")
 # Parts 6-8 reproduce the paper, whose results come from QueueSim
 BACKEND = "cityflow" if (CITYFLOW_OK and not REPRODUCE) else "queuesim"
 print("CityFlow available:", CITYFLOW_OK, "| SIMULATOR BACKEND for Parts 6-8 =", BACKEND,
@@ -911,7 +938,7 @@ if MODE == "REVISION":
                               for k, t in v["trajectories"].items()]))
         print("aggregate impact (open loop):", json.dumps({k: v for k, v in dp.get("aggregate_impact", {}).items()
                                                           if k != "rows"}, indent=1))
-        print("probe limits:", *dp.get("limits", []), sep="\n  - ")
+        print("probe limits:", *dp.get("limits", []), sep="\\n - ")
     p = R / "c02_determinism/patch_impact.json"
     if p.exists():
         pi = json.loads(p.read_text())
@@ -978,7 +1005,7 @@ md("""
 git fetch origin
 python scripts/revision/import_colab_results.py NashGAT_revision_<commit>_<time>.zip --no-checkpoints
 ```
-For each campaign, the import verifies the SHA-256 of every file, the producing commit and its code fingerprint, a clean checkout, and the execution logs. It then copies the files to `results/revision/colab/<campaign>/`. To **resume** an interrupted campaign without Drive, upload the same ZIP (with checkpoints) to `/content` in a new session, set `RESTORE_ZIP = "/content/<name>.zip"`, and run the notebook again.
+For each campaign, the import verifies the SHA-256 of every file, the producing commit and its code fingerprint, a clean checkout, and the execution logs. It then copies the files to `results/revision/colab/commit_<sha10>/<campaign>/` (one directory per producing commit). To **resume** an interrupted campaign without Drive, upload the same ZIP (with checkpoints) to `/content` in a new session, set `RESTORE_ZIP = "/content/<name>.zip"`, and run the notebook again.
 """)
 
 md("""

@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "revision/reviewers/original_reviewer_comments.txt"
-PEND = "not yet run (implemented, gated on protocol v1.1 and the technical gate)"
+PEND = "not yet run (implemented; protocol v1.1 frozen; technical gate passed at commit 128ae4c)"
 
 # id: (status, corrections completed, existing evidence, experiments required, manuscript changes still required,
 #      remaining limitations, manuscript location)
@@ -62,14 +62,15 @@ A = {
               "Exact games: semi-gradient gap and reward mixing coincide.", f"c04: mix_mappo and mix_gat_mappo (alpha = 1/3) x 10 seeds, confirmatory family F2; c05 alpha sweep ({PEND}).",
               "Report F2 (gap regulariser vs matched mixing) after c04.", "Traffic comparison not available yet (\\revpending in the text).", "Sec. 5; Discussion"),
     "R2-08": ("PARTIALLY RESOLVED", "Simulator section states why QueueSim was used, its limits, and that all current CityFlow results use the stock build; QueueSim validated against CityFlow (Sec. 7.2).",
-              "c03_simulator_validation (Colab, commit 8035f7e, SHA-256 verified).", f"c04_cityflow_main: all 7 methods trained in CityFlow x 10 seeds ({PEND}).",
+              "c03_simulator_validation (Colab, commit 8035f7e, SHA-256 verified). Technical validation of the patched CityFlow build for training (Colab, commit 128ae4c): open-loop determinism probe passed for both builds; two independent CityFlow training runs and an interrupted/resumed run bit-identical (history and weights); 12-agent best-response resume identical (c02_determinism, c02_pilot).", f"c04_cityflow_main: all 7 methods trained in CityFlow x 10 seeds ({PEND}).",
               "Replace QueueSim-trained headline results by CityFlow-trained results after c04.", "All trained results in the current text are QueueSim-trained.", "Intro limitation; Sec. 6 Simulator; Sec. 7.2"),
     "R2-09": ("RESOLVED", "Validation with identical network, demand and controllers: rule-based controllers on 6 demands, 15 frozen policies in both simulators, harmonised metrics (ATT identical to CityFlow's get_average_travel_time).",
-              "Tables 4-6, Fig. 14; results/revision/analysis/c03_analysis.json; analyse_c03.py.", "none (c04 adds CityFlow-trained policies)", "none",
-              "3 training seeds per method; stock CityFlow build; QueueSim optimistic under congestion.", "Sec. 7.2"),
-    "R2-10": ("PARTIALLY RESOLVED", "Travel time, completed trips (throughput), halting vehicles (queues) and entry backlog reported for both simulators; spill-back metric shown non-comparable (lane- vs road-level blocking) and explained.",
-              "Tables 4-6 (new Table: completed trips and halting vehicles); ANALYSIS_C02_C03 spill-back section.", f"c03b_spillback: lane-level blocking, blocked discharge, backlog split ({PEND.replace('gated on protocol v1.1 and the technical gate', 'light, next Colab session')}).",
-              "Add the c03b diagnostics to Sec. 7.2.", "No common spill-back measure exists across the two simulators.", "Sec. 7.2"),
+              "Tables 4-6, Fig. 14; results/revision/analysis/c03_analysis.json; analyse_c03.py. c02_determinism (128ae4c): the 12 rule-based CityFlow runs give identical ATT and completed trips with the stock and the patched build; QueueSim control unchanged.", "none (c04 adds CityFlow-trained policies)", "none",
+              "3 training seeds per method; stock CityFlow build for the frozen-policy re-evaluation (aggregate equality with the patched build shown for rule-based runs only); QueueSim optimistic under congestion.", "Sec. 6 Simulator; Sec. 7.2"),
+    "R2-10": ("RESOLVED", "Travel time, completed trips (throughput), halting vehicles (queues) and entry backlog reported for both simulators; spill-back decomposed into road-level saturation, lane-level blocking, insertion backlog (storage-blocked vs rate-limited bounds) and blocked discharge (Sec. 7.2, 'Lane-level diagnostics').",
+              "Tables 4-6 (completed trips and halting vehicles); c03b_spillback (Colab, commit 128ae4c, 24 runs): road-level saturation 0 in CityFlow, 0.55-0.67% (QueueSim, FixedTime +30%); lane-start blocking 1.37-1.43% of lane-seconds (CityFlow, FixedTime +30%); backlog 0.83-0.88 M veh-s (CityFlow) vs 0.022-0.031 M (QueueSim), storage-blocked share 0-77% (CityFlow, bounds) vs 82-84% (QueueSim); blocked discharge 0 in all runs.",
+              "none (c04 reports throughput, queues and backlog for CityFlow-trained methods with the same accounting)", "none",
+              "Diagnostics cover rule-based controllers on one network; learned controllers not instrumented; CityFlow does not expose the lane of a waiting vehicle (bounds only); blocked discharge never observed, so its effect cannot be assessed in these scenarios.", "Sec. 7.2"),
     "R2-11": ("PARTIALLY RESOLVED", "Not claimed as preserved: Kendall tau = 0.8, exact permutation p = 0.042, matched seed-block bootstrap; the swapped pair is unresolved in both simulators.",
               "c03 re-analysis (analyse_c03.py).", f"c04 + cross-evaluation: confirmatory F4 on 7 CityFlow-trained methods x 10 seeds ({PEND}).",
               "Report F4 after c04.", "Exploratory (3 seeds per method).", "Abstract; Sec. 7.2; Conclusions"),
@@ -104,7 +105,7 @@ A = {
               "Update with CityFlow results after c04.", "QueueSim only so far.", "Sec. 7 Robustness and Transfer; Table 2"),
     "R2-24": ("PARTIALLY RESOLVED", "Plausible explanation stated as untested hypothesis (Jinan-specific queue scales and phase timings).",
               "Table 2 (Hangzhou).", f"c11 (repeated transfer, Hangzhou training, New York fine-tuning) ({PEND}).", "Report after c11.", "Explanation untested.", "Sec. 7 Robustness and Transfer"),
-    "R2-25": ("REMAINING", "Complexity paragraph announces measured training and inference times.", "Jinan training cost measured (c01 benchmark, c02 scaling; COMPUTATIONAL_BUDGET.md); inference timing implemented in benchmark.py.",
+    "R2-25": ("REMAINING", "Complexity paragraph announces measured training and inference times.", "Jinan training cost measured (c01 benchmark; c02_scaling_repeat at 128ae4c: 272 episodes/h with 1 process, 1964 with 8, parallel efficiency 0.90; COMPUTATIONAL_BUDGET.md); inference timing implemented in benchmark.py.",
               f"c11 timing on Jinan, Hangzhou, New York ({PEND}).", "Timing table after c11.", "Depends on c11.", "Sec. 5 Complexity"),
     "R2-26": ("REMAINING", "Text announces the analysis.", "comm_eval.py --traffic-analysis implemented and tested.",
               f"c10 ({PEND}).", "Communication-traffic-decision analysis after c10.", "Associations only, not causal effects.", "Sec. 7 Communication"),
