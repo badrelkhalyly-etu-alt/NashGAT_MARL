@@ -1,0 +1,9 @@
+{
+ "job": "qs_nash_mappo_s0",
+ "rc": 0,
+ "wall_s": 342.38513255119324,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "qs_runs/nash_mappo/seed0/DONE.json",
+ "output_sha256": "102044b710e5864c22dc7de3b718187f4af8b7fc843fc2e4e893e609a6e14a2c",
+ "finished_utc": "2026-12-02T02:14:09Z"
+}

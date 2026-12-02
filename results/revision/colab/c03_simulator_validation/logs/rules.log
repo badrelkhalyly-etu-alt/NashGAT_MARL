@@ -1,0 +1,27 @@
+
+=== start 2026-12-02T01:56:57Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/sim_validation.py rules --out /content/NashGAT_revision_8035f7e/c03_simulator_validation/rules.json
+{"backend": "queuesim", "demand": "real", "controller": "fixed", "avg_travel_time": 384.90293884034946, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 0.84}
+{"backend": "queuesim", "demand": "real", "controller": "maxpressure", "avg_travel_time": 265.0525814138205, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 1.68}
+{"backend": "queuesim", "demand": "flow_2000", "controller": "fixed", "avg_travel_time": 369.60687285223366, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 0.67}
+{"backend": "queuesim", "demand": "flow_2000", "controller": "maxpressure", "avg_travel_time": 267.15715922107677, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 1.27}
+{"backend": "queuesim", "demand": "flow_2500", "controller": "fixed", "avg_travel_time": 362.49799781579907, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 0.81}
+{"backend": "queuesim", "demand": "flow_2500", "controller": "maxpressure", "avg_travel_time": 259.2721150345832, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 1.8}
+{"backend": "queuesim", "demand": "x1.3_j30_s11", "controller": "fixed", "avg_travel_time": 466.98415003024803, "n_entry_backlog": 62, "conservation_ok": true, "wall_s": 1.3}
+{"backend": "queuesim", "demand": "x1.3_j30_s11", "controller": "maxpressure", "avg_travel_time": 280.4728372655777, "n_entry_backlog": 1, "conservation_ok": true, "wall_s": 2.33}
+{"backend": "queuesim", "demand": "x1.3_j30_s12", "controller": "fixed", "avg_travel_time": 462.4792179045745, "n_entry_backlog": 50, "conservation_ok": true, "wall_s": 1.32}
+{"backend": "queuesim", "demand": "x1.3_j30_s12", "controller": "maxpressure", "avg_travel_time": 278.3494835218888, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 2.27}
+{"backend": "queuesim", "demand": "x1.3_j30_s13", "controller": "fixed", "avg_travel_time": 464.93963094219725, "n_entry_backlog": 43, "conservation_ok": true, "wall_s": 0.89}
+{"backend": "queuesim", "demand": "x1.3_j30_s13", "controller": "maxpressure", "avg_travel_time": 279.1248930710009, "n_entry_backlog": 1, "conservation_ok": true, "wall_s": 1.42}
+{"backend": "cityflow", "demand": "real", "controller": "fixed", "avg_travel_time": 477.23574265289915, "n_entry_backlog": 186, "conservation_ok": true, "wall_s": 8.17}
+{"backend": "cityflow", "demand": "real", "controller": "maxpressure", "avg_travel_time": 280.0004765687053, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 8.0}
+{"backend": "cityflow", "demand": "flow_2000", "controller": "fixed", "avg_travel_time": 401.4930126002291, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 7.11}
+{"backend": "cityflow", "demand": "flow_2000", "controller": "maxpressure", "avg_travel_time": 270.2810996563574, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 7.4}
+{"backend": "cityflow", "demand": "flow_2500", "controller": "fixed", "avg_travel_time": 425.73935202038587, "n_entry_backlog": 71, "conservation_ok": true, "wall_s": 9.04}
+{"backend": "cityflow", "demand": "flow_2500", "controller": "maxpressure", "avg_travel_time": 264.9481252275209, "n_entry_backlog": 0, "conservation_ok": true, "wall_s": 8.94}
+{"backend": "cityflow", "demand": "x1.3_j30_s11", "controller": "fixed", "avg_travel_time": 603.3837870538415, "n_entry_backlog": 615, "conservation_ok": true, "wall_s": 13.11}
+{"backend": "cityflow", "demand": "x1.3_j30_s11", "controller": "maxpressure", "avg_travel_time": 347.1652752571083, "n_entry_backlog": 22, "conservation_ok": true, "wall_s": 9.2}
+{"backend": "cityflow", "demand": "x1.3_j30_s12", "controller": "fixed", "avg_travel_time": 602.0185686178062, "n_entry_backlog": 623, "conservation_ok": true, "wall_s": 10.55}
+{"backend": "cityflow", "demand": "x1.3_j30_s12", "controller": "maxpressure", "avg_travel_time": 345.64572060993606, "n_entry_backlog": 1, "conservation_ok": true, "wall_s": 9.15}
+{"backend": "cityflow", "demand": "x1.3_j30_s13", "controller": "fixed", "avg_travel_time": 610.8660637907858, "n_entry_backlog": 590, "conservation_ok": true, "wall_s": 11.07}
+{"backend": "cityflow", "demand": "x1.3_j30_s13", "controller": "maxpressure", "avg_travel_time": 343.11291702309666, "n_entry_backlog": 2, "conservation_ok": true, "wall_s": 9.7}
+=== end rc=0 wall_s=128.3

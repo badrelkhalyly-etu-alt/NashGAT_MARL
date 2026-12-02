@@ -25,6 +25,22 @@ from .accounting import Accumulators, jam_storage, route_free_flow_time, summari
 from .roadnet import RoadNet, load_flows
 
 
+REQUIRED_VARIANT = "deterministic-v1"
+
+
+def simulator_build() -> dict:
+    """Identity of the installed CityFlow build: variant from the marker written by
+    scripts/install_cityflow.sh (unknown if absent) and SHA-256 of the compiled module."""
+    import hashlib
+
+    import cityflow
+
+    f = Path(cityflow.__file__)
+    marker = f.with_name("cityflow_build.json")
+    variant = json.loads(marker.read_text()).get("variant", "unknown") if marker.exists() else "unknown"
+    return {"cityflow_variant": variant, "cityflow_module_sha256": hashlib.sha256(f.read_bytes()).hexdigest()}
+
+
 class CityFlowBackend:
     def __init__(self, net: RoadNet, cfg, departures: list[tuple[int, list[str]]] | None = None):
         import cityflow  # noqa: F401  (ImportError is the signal that the backend is unavailable)

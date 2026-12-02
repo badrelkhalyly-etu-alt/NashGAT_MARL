@@ -39,6 +39,13 @@ def verify_run(run: Path) -> dict:
     if made_by is not None and made_by != git_commit():
         raise RuntimeError(f"{run} was produced by commit {made_by}, the code here is {git_commit()}: "
                            "results of different commits are not combined")
+    sim = (done.get("identity") or {}).get("simulator")
+    if sim is not None:  # CityFlow-trained policy: evaluate it with the same simulator build only
+        from nashgat.envs.cityflow_backend import simulator_build
+
+        if simulator_build() != sim:
+            raise RuntimeError(f"{run} was produced with CityFlow build {sim}, the installed build is "
+                               f"{simulator_build()}: results of different simulator builds are not combined")
     return done
 
 

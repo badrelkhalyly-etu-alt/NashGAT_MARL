@@ -1,0 +1,9 @@
+{
+ "job": "pilot_ippo",
+ "rc": 0,
+ "wall_s": 647.8953876495361,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "runs/ippo/seed0/DONE.json",
+ "output_sha256": "6a32e64bff2002a5dd9e7e7f5806424407a0e79224e38fca2d0640d977af2af0",
+ "finished_utc": "2026-12-02T01:55:54Z"
+}

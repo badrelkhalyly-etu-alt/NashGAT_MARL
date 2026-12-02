@@ -1,0 +1,8 @@
+{
+ "protocol_sha256": "50204e0fb63a09f57646634360b67fa79d167357d7d2477f97827ee7656441d2",
+ "version": "v1.0",
+ "date": "2026-12-02",
+ "worker_count": 8,
+ "based_on": "Colab results of commit 8035f7e26559037f42c0e45f2a1988e080833440 (c02_scaling, c02_pilot, c03_simulator_validation); revision/ANALYSIS_C02_C03.md",
+ "technical_gate": "c02_determinism and c02_pilot must pass at the executing commit before any long campaign (run_campaign.technical_validation)"
+}

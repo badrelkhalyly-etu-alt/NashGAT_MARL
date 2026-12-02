@@ -58,20 +58,26 @@ CAMPAIGNS = {
     "c01_reproduction_seed0": ("light", "ready", "Retrain seed 0 of the 5 main methods with the submitted protocol (QueueSim) "
                                                  "and compare with the released evaluations"),
     "c02_scaling": ("light", "ready", "Throughput with 1, 2, 4, 8 concurrent CityFlow training processes"),
+    "c02_scaling_repeat": ("light", "ready", "Repeated scaling benchmark: 1/2/4/6/8 processes x 4 episodes x 3 repeats "
+                                             "in random order; steady-state and end-to-end throughput"),
+    "c02_determinism": ("light", "ready", "CityFlow determinism probe: stock vs deterministic-v1 build, open-loop "
+                                          "episodes across processes and heap layouts"),
     "c02_pilot": ("light", "ready", "TECHNICAL VALIDATION: short CityFlow training, checkpoint/resume across processes, "
                                     "evaluation suite, 12-agent best response, artefacts, markers, export"),
     "c03_simulator_validation": ("light", "ready", "QueueSim vs CityFlow: harmonised-metric validation, rule-based "
                                                    "controllers on 6 demands, frozen policies on both simulators"),
+    "c03b_spillback": ("light", "ready", "Spill-back diagnostics: road- and lane-level blocking, blocked discharge, "
+                                         "entry backlog decomposed (rule controllers, 6 demands, both simulators)"),
     "c04_cityflow_main": ("long", "gated", "CONFIRMATORY main comparison in CityFlow: 5 original methods + 2 reward-"
                                            "mixing controls x 10 seeds, 250 episodes, 20 paired evaluation episodes"),
     "c05_reward_mixing": ("long", "gated", "EXPLORATORY mechanism study: mixing coefficient a in {0.1, 0.5} "
                                            "(1/3 is in c04), IPPO with a centralised critic, training budget "
                                            "250 -> 1000 episodes continued from c04 checkpoints"),
     "c06_full_br": ("long", "gated", "CONFIRMATORY network-wide best response (12 agents) for the c04 models"),
-    "c07_br_sensitivity": ("long", "gated", "Best-response budget 50/100/200 (and 20 with a second "
-                                            "initialisation) for 3 methods x 3 c04 seeds, 12 agents"),
+    "c07_br_sensitivity": ("long", "gated", "Best-response budget 50/100 (2 initialisations), 200 (1) and 20 "
+                                            "(second initialisation) for 3 methods x 3 c04 seeds, all 12 agents"),
     "c08_ablations": ("long", "gated", "5 NashGAT ablations x 10 seeds; lambda and mu sweeps x 5 seeds"),
-    "c09_conflict": ("long", "gated", "EXPLORATORY demand-stress scenario (x1.5, spill-back dominant): "
+    "c09_conflict": ("long", "gated", "EXPLORATORY demand-stress scenario (x1.5, +-30 s jitter): "
                                       "4 methods x 5 seeds + 12-agent best response"),
     "c10_communication": ("long", "gated", "Message-loss interventions on frozen c04 graph policies (10 seeds); "
                                            "NashGAT trained with 30% message loss x 5 seeds"),
@@ -125,12 +131,41 @@ def protocol_frozen() -> tuple[bool, str]:
     return True, "frozen"
 
 
+def technical_validation(root: Path) -> tuple[bool, str]:
+    """Long campaigns need, under the same results root (one root per commit) and from the current
+    commit: a passed c02_pilot (incl. bit-identical repeat and resume) and a passed determinism probe."""
+    for camp, job, out, test in (
+            ("c02_pilot", "pilot_check", "pilot_report.json",
+             lambda r: r.get("passed") is True and r.get("resume", {}).get("training_history_identical") is True
+             and r.get("resume", {}).get("repeat_history_identical") is True),
+            ("c02_determinism", "determinism_probe", "determinism_probe.json",
+             lambda r: r.get("failures") == [] and r.get("installed_variant") == "deterministic-v1")):
+        cdir = root / camp
+        jobs = [j for j in campaign_jobs(camp, root) if j["name"] == job]
+        if not jobs or not is_complete(cdir, jobs[0], root):
+            return False, f"{camp}/{job} has not completed at this commit under {root}"
+        if not test(json.loads((cdir / out).read_text())):
+            return False, f"{camp}/{out} reports a failure"
+    return True, "technical validation passed"
+
+
+def gate(name: str, root: Path) -> None:
+    ok, why = protocol_frozen()
+    if not ok:
+        raise PermissionError(f"{name} is gated until the protocol is frozen: {why}")
+    ok, why = technical_validation(root)
+    if not ok:
+        raise PermissionError(f"{name} is gated until the technical validation has passed: {why}")
+
+
 def campaign_jobs(name: str, root: Path) -> list[dict]:
     out = str(root / name)
     o = Path(out)
     status = CAMPAIGNS.get(name, ("", "", ""))[1]
     if status == "pending":
         raise KeyError(f"campaign {name} is announced but not implemented yet (see revision/REVISION_PLAN.md)")
+    if status == "gated":
+        gate(name, root)
     if name == "c00_cityflow_smoke":
         return [{"name": "cityflow_smoke", "cmd": [PY, "scripts/revision/cityflow_smoke.py", f"{out}/cityflow_smoke.json"],
                  "done": o / "cityflow_smoke.json", "after": []}]
@@ -146,6 +181,14 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
                  "cmd": [PY, "scripts/revision/scaling.py", "--workers", "1,2,4,8", "--method", "nashgat",
                          "--backend", "cityflow", "--episodes", "3", "--out", f"{out}/scaling.json"],
                  "done": o / "scaling.json", "after": [], "exclusive": True}]
+    if name == "c02_scaling_repeat":
+        return [{"name": "scaling_repeat", "cmd": [PY, "scripts/revision/scaling.py", "--workers", "1,2,4,6,8",
+                                                   "--method", "nashgat", "--backend", "cityflow", "--episodes", "4",
+                                                   "--repeats", "3", "--out", f"{out}/scaling_repeat.json"],
+                 "done": o / "scaling_repeat.json", "after": [], "exclusive": True}]
+    if name == "c02_determinism":
+        return [{"name": "determinism_probe", "cmd": [PY, "scripts/revision/determinism_probe.py", "--out", out],
+                 "done": o / "determinism_probe.json", "after": [], "exclusive": True}]
     if name == "c02_pilot":
         pilot = ["--episodes", "6", "--checkpoint-every", "2", "--eval-protocol", "crn", "--eval-episodes", "2",
                  "--br-agents", "all", "--br-episodes", "1", "--br-eval-episodes", "2"]
@@ -177,10 +220,11 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
         jobs.append({"name": "summary", "cmd": [PY, "scripts/revision/sim_validation.py", "summarise", out],
                      "done": o / "summary.json", "after": [j["name"] for j in jobs]})
         return jobs
+    if name == "c03b_spillback":
+        return [{"name": "spillback", "cmd": [PY, "scripts/revision/spillback_diagnostics.py",
+                                              "--out", f"{out}/spillback.json"],
+                 "done": o / "spillback.json", "after": []}]
     if name == "c04_cityflow_main":
-        ok, why = protocol_frozen()
-        if not ok:
-            raise PermissionError(f"{name} is confirmatory and gated: {why}")
         main = ["--episodes", "250", "--eval-protocol", "crn", "--eval-episodes", "20", "--robust-eval-episodes", "10",
                 "--skip-br"]
         jobs = [_traffic(m, s, f"{out}/runs", "cityflow", main, name=f"cf_{m}_s{s}") for m in MAIN5 + MIXING for s in SEEDS10]
@@ -192,20 +236,12 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
                          "done": o / f"cross_{m}.json"})
         return jobs
     if name == "c06_full_br":
-        ok, why = protocol_frozen()
-        if not ok:
-            raise PermissionError(f"{name} is confirmatory and gated: {why}")
         src = root / "c04_cityflow_main/runs"
         return [{"name": f"br_{m}_s{s}", "cmd": [PY, "scripts/revision/run_br.py", str(src / m / f"seed{s}"),
                                                 "--out", f"{out}/{m}/seed{s}", "--agents", "all", "--episodes", "20",
                                                 "--eval-episodes", "20"],
                  "done": o / m / f"seed{s}" / "DONE.json", "after": [], "requires": src / m / f"seed{s}" / "DONE.json"}
                 for m in MAIN5 + MIXING for s in SEEDS10]
-    if name in ("c05_reward_mixing", "c07_br_sensitivity", "c08_ablations", "c09_conflict", "c10_communication",
-                "c11_scalability"):
-        ok, why = protocol_frozen()
-        if not ok:
-            raise PermissionError(f"{name} is gated until the protocol is frozen: {why}")
     c04 = root / "c04_cityflow_main/runs"
     if name == "c05_reward_mixing":
         jobs = []
@@ -226,7 +262,7 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
         jobs = []
         for m in ("ippo", "mappo", "nashgat"):
             for s in (0, 1, 2):
-                for b, off in ((20, 1), (50, 0), (50, 1), (100, 0), (100, 1), (200, 0), (200, 1)):
+                for b, off in ((20, 1), (50, 0), (50, 1), (100, 0), (100, 1), (200, 0)):  # protocol v1.0 §4
                     jobs.append(_br(c04 / m / f"seed{s}", f"{out}/{m}/seed{s}/b{b}_init{off}", b, off,
                                     name=f"br_{m}_s{s}_b{b}_i{off}", agents=C07_AGENTS))
         return jobs

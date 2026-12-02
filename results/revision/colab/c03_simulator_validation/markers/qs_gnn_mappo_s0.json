@@ -1,0 +1,9 @@
+{
+ "job": "qs_gnn_mappo_s0",
+ "rc": 0,
+ "wall_s": 526.036479473114,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "qs_runs/gnn_mappo/seed0/DONE.json",
+ "output_sha256": "3c6f54c1338e8ab565f6e30c0cef485a55438d1a3824d93b4491549bba858127",
+ "finished_utc": "2026-12-02T02:12:07Z"
+}

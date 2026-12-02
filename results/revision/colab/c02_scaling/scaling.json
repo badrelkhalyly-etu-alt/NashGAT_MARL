@@ -1,0 +1,48 @@
+{
+  "method": "nashgat",
+  "backend": "cityflow",
+  "episodes_per_process": 3,
+  "cpu_count": 8,
+  "affinity": 8,
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "python": "3.12.13",
+  "levels": [
+    {
+      "k": 1,
+      "total_wall_s": 43.964128581000296,
+      "median_episode_wall_s": 9.67339563369751,
+      "max_episode_wall_s": 9.67339563369751,
+      "median_episode_sim_s": 7.89342200900046,
+      "episodes_per_hour": 372.1547361775747,
+      "parallel_efficiency": 1.0
+    },
+    {
+      "k": 2,
+      "total_wall_s": 44.67714183699991,
+      "median_episode_wall_s": 11.127196311950684,
+      "max_episode_wall_s": 11.127196311950684,
+      "median_episode_sim_s": 9.254336754999713,
+      "episodes_per_hour": 652.7801871245857,
+      "parallel_efficiency": 0.8770279183187794
+    },
+    {
+      "k": 4,
+      "total_wall_s": 93.67386457599969,
+      "median_episode_wall_s": 27.437575101852417,
+      "max_episode_wall_s": 27.618751764297485,
+      "median_episode_sim_s": 23.74090725899896,
+      "episodes_per_hour": 531.1175988313939,
+      "parallel_efficiency": 0.3567854626052439
+    },
+    {
+      "k": 8,
+      "total_wall_s": 87.9942674469994,
+      "median_episode_wall_s": 18.220256567001343,
+      "max_episode_wall_s": 18.467263221740723,
+      "median_episode_sim_s": 14.605864984980144,
+      "episodes_per_hour": 1591.3965109245419,
+      "parallel_efficiency": 0.5345211132034345
+    }
+  ],
+  "recommended_workers": 8
+}

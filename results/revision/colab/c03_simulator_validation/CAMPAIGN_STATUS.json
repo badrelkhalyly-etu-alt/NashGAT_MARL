@@ -1,0 +1,15 @@
+{
+ "campaign": "c03_simulator_validation",
+ "updated_utc": "2026-12-02T02:33:41Z",
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "counts": {
+  "jobs": 23,
+  "complete": 23,
+  "failed": 0,
+  "blocked": 0,
+  "pending": 0
+ },
+ "complete": true,
+ "failed": [],
+ "blocked": []
+}

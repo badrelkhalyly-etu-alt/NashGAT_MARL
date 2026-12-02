@@ -114,8 +114,8 @@ REPO_URL = "https://github.com/badrelkhalyly-etu-alt/NashGAT_MARL.git"
 REPO_REF = "major-revision-mathematics-4691211"   # branch the revision code is fetched from
 # ---- REVISION (Part 10)
 REPO_COMMIT = ""            # full 40-character SHA to run; "" = the current head of REPO_REF (resolved and recorded)
-REVISION_CAMPAIGNS = ["c02_scaling", "c02_pilot", "c03_simulator_validation"]   # campaign table in Part 10
-REVISION_WORKERS = None     # parallel processes; None = one per vCPU (set it from the c02_scaling result)
+REVISION_CAMPAIGNS = ["c02_determinism", "c02_pilot", "c02_scaling_repeat", "c03b_spillback"]  # Part 10 table
+REVISION_WORKERS = 8        # parallel processes (operational only: c02_scaling, 8 vCPUs, best throughput)
 DRIVE_DIR = "/content/drive/MyDrive/NashGAT_revision"   # campaign root when USE_DRIVE = True
 LOCAL_DIR = "/content/NashGAT_revision"                 # campaign root otherwise (lost when the runtime is recycled)
 ALLOW_EPHEMERAL_LONG_RUNS = False   # True: allow 'long' campaigns without Drive; recovery then relies on the ZIPs
@@ -265,12 +265,27 @@ md("""
 **CityFlow build.** There is no PyPI wheel, so CityFlow is built from the official sources at a pinned commit. Its bundled 2019 `pybind11` does not compile with Python ≥ 3.11, which is the Python of current Colab runtimes. The original notebook's build therefore failed on Colab and fell back to QueueSim. `scripts/install_cityflow.sh` replaces only that header-only binding library with pybind11 v2.13.6; the simulator code is unchanged. Full Jinan episodes were checked to give identical metrics with both bindings. With Drive mounted, the compiled wheel is cached and later sessions reinstall it in seconds.
 """)
 code("%%writefile scripts/install_cityflow.sh\n" + (ROOT / "scripts/install_cityflow.sh").read_text(encoding="utf-8").replace("\r\n", "\n"))
+code("%%writefile scripts/patch_cityflow_determinism.py\n" + (ROOT / "scripts/patch_cityflow_determinism.py").read_text(encoding="utf-8").replace("\r\n", "\n"))
 code("""
 # CityFlow: pinned build (see the note above). REVISION requires it; the other modes fall back to QueueSim, loudly.
 CITYFLOW_OK = False
+
+
+def _cityflow_variant():
+    try:
+        import cityflow
+        m = Path(cityflow.__file__).with_name("cityflow_build.json")
+        return json.loads(m.read_text())["variant"] if m.exists() else "unknown"
+    except ImportError:
+        return None
+
+
 if PREFER_CITYFLOW:
     try:
         import cityflow  # noqa
+        # REVISION requires the deterministic-v1 build (protocol v1.0, section 2a); another build is replaced
+        if MODE == "REVISION" and _cityflow_variant() != "deterministic-v1":
+            raise ImportError(f"installed CityFlow build is {_cityflow_variant()}, deterministic-v1 required")
         CITYFLOW_OK = True
     except ImportError:
         if IN_COLAB or MODE == "REVISION":
@@ -285,7 +300,10 @@ if PREFER_CITYFLOW:
             import importlib; importlib.invalidate_caches()
             try:
                 import cityflow  # noqa
-                CITYFLOW_OK = True
+                CITYFLOW_OK = MODE != "REVISION" or _cityflow_variant() == "deterministic-v1"
+                if not CITYFLOW_OK:
+                    print("CityFlow build is", _cityflow_variant(), "- deterministic-v1 required in REVISION mode;"
+                          " restart the runtime (Runtime > Restart) and run this cell again")
             except ImportError as e:
                 print("CityFlow build failed:", e)
         else:
@@ -737,18 +755,26 @@ Manuscript mathematics-4691211. This part runs **only in `REVISION` mode** and n
 * **Provenance.** The campaigns do **not** run the code written by the `%%writefile` cells above. They run from a `git` checkout of one immutable commit of `REPO_URL`: `REPO_COMMIT` if set, otherwise the head of `REPO_REF`, resolved to its SHA once and printed. The checkout must be clean, and every campaign manifest records the commit. `scripts/revision/import_colab_results.py` refuses results whose commit is unknown to the repository, whose code fingerprint does not match that commit, or that come from a modified checkout.
 * **Selective execution.** The campaigns listed in `REVISION_CAMPAIGNS` are run, in that order. A job is complete only when its marker `markers/<job>.json` exists. The runner writes the marker atomically after the job succeeded and produced its output. Interrupted jobs are resumed (training from `training_state.pt`; the 12-agent best response at the next agent). Completed jobs are never repeated.
 * **Storage.** With `USE_DRIVE = True`, results go to `DRIVE_DIR` and survive disconnections. Without Drive, they go to `LOCAL_DIR`, which is lost when the runtime is recycled. Every session therefore ends with a ZIP export (`EXPORT_ZIP`), which is downloaded automatically. Uploading that ZIP and setting `RESTORE_ZIP` resumes the campaigns in a later session. `light` campaigns (≤ about 1 h) may run on local storage. `long` campaigns need Drive or `ALLOW_EPHEMERAL_LONG_RUNS = True`.
-* **Classes.** `gated` campaigns (confirmatory c04/c06 and exploratory c05, c07–c11) run only from a commit that contains `revision/PROTOCOL_FROZEN.json`, i.e. after the experimental protocol has been frozen, which happens only after the c02/c03 results have been analysed.
+* **Classes.** `gated` campaigns (confirmatory c04/c06 and exploratory c05, c07–c11) run only if two conditions hold:
+  1. the commit contains `revision/PROTOCOL_FROZEN.json` matching `revision/EXPERIMENTAL_PROTOCOL.md` (frozen v1.0, after the c02/c03 analysis);
+  2. the **technical gate** passed at the same commit, in the same results directory: `c02_determinism` (deterministic CityFlow build) and `c02_pilot` (bit-identical repeat and resume).
+
+  Put the gate campaigns first in `REVISION_CAMPAIGNS`. If they fail, the gated campaigns are refused with an explicit message.
+* **CityFlow build.** REVISION mode installs the `deterministic-v1` build. Without the patch, CityFlow breaks ties between vehicles entering a lane by memory address, which made a resumed run diverge (`revision/ANALYSIS_C02_C03.md` §1). Every run records the build, and runs of different builds are never combined.
 * **Integrity.** Each code commit gets its own results directory (`.../commit_<sha12>`). A job is skipped only if its marker, output hash, commit and command all match; a checkpoint is restored only if its hash and identity match; a ZIP is restored only if it was produced by the same commit. Any mismatch stops with an explicit message instead of mixing results.
 * **Use a CPU runtime**, with Python 3.12, which is the version validated for the CityFlow build. Training is simulator-bound.
 
 | Campaign | Class | What it establishes | Expected cost (8 vCPUs) |
 |---|---|---|---|
-| `c02_scaling` | light | throughput with 1/2/4/8 concurrent CityFlow processes → choose `REVISION_WORKERS` | ≈ 5 min |
-| `c02_pilot` | light | **technical validation only**: CityFlow training, checkpoint and resume across processes, evaluation suite, 12-agent best response, markers, export/restore | ≈ 15–25 min |
-| `c03_simulator_validation` | light | harmonised-metric validation, FixedTime/MaxPressure on 6 demands in both simulators, frozen QueueSim-trained policies evaluated in both simulators | ≈ 30–60 min |
+| `c02_scaling` | light | throughput with 1/2/4/8 concurrent CityFlow processes (**done** at 8035f7e) | ≈ 5 min |
+| `c02_scaling_repeat` | light | 1/2/4/6/8 processes × 4 episodes × 3 repeats, random order; steady-state and end-to-end throughput | ≈ 25–40 min |
+| `c02_determinism` | light | **technical gate**: builds the stock CityFlow privately and replays an open-loop episode with the stock and the installed `deterministic-v1` build across processes and heap layouts | ≈ 15–25 min |
+| `c02_pilot` | light | **technical gate**: CityFlow training, two independent runs and an interrupted/resumed run must be bit-identical (6 episodes), evaluation suite, 12-agent best response, markers, export/restore | ≈ 20–35 min |
+| `c03_simulator_validation` | light | harmonised-metric validation, FixedTime/MaxPressure on 6 demands in both simulators, frozen QueueSim-trained policies evaluated in both simulators (**done** at 8035f7e) | ≈ 30–60 min |
+| `c03b_spillback` | light | spill-back diagnostics: road- and lane-level blocking, blocked discharge, entry backlog split into storage-blocked / rate-limited | ≈ 10–20 min |
 | `c04_cityflow_main` | long, gated | confirmatory CityFlow comparison (5 methods + 2 reward-mixing controls × 10 seeds) | see `revision/COMPUTATIONAL_BUDGET.md` |
 | `c06_full_br` | long, gated | 12-agent best response of every c04 model | see the budget |
-| `c05_reward_mixing`, `c07_br_sensitivity`, `c08_ablations`, `c09_conflict`, `c10_communication`, `c11_scalability` | long, gated | exploratory mechanism, best-response budget, ablation, conflict, communication and scalability studies | see the budget (≈ 420–565 CPU-h in total) |
+| `c05_reward_mixing`, `c07_br_sensitivity`, `c08_ablations`, `c09_conflict`, `c10_communication`, `c11_scalability` | long, gated | exploratory mechanism, best-response budget, ablation, conflict, communication and scalability studies | see the budget (≈ 510 CPU-h remaining, ≈ 128–207 h at 8 processes) |
 """)
 code("""
 # ---- 10.1 fetch the code to run: one immutable commit, verified
@@ -824,6 +850,24 @@ if MODE == "REVISION":
         sc = json.loads(p.read_text())
         print("parallel scaling:", sc["cpu_count"], "vCPUs,", sc["cpu_model"], "| recommended REVISION_WORKERS =", sc.get("recommended_workers"))
         display(pd.DataFrame(sc["levels"]).round(3))
+    p = R / "c02_scaling_repeat/scaling_repeat.json"
+    if p.exists():
+        sc = json.loads(p.read_text())
+        print("repeated scaling (medians over repeats) | recommended REVISION_WORKERS =", sc.get("recommended_workers"))
+        display(pd.DataFrame(sc["levels"]).round(3))
+    p = R / "c02_determinism/determinism_probe.json"
+    if p.exists():
+        dp = json.loads(p.read_text())
+        print("DETERMINISM PROBE (technical gate):", "PASSED" if not dp["failures"] else "FAILED", dp["failures"])
+        display(pd.DataFrame([{"build": b, **t, "trajectory": k} for b, v in dp["builds"].items()
+                              for k, t in v["trajectories"].items()]))
+    p = R / "c02_pilot/resume/resume_report.json"
+    if p.exists():
+        rr = json.loads(p.read_text())
+        print("resume / repeat checks:", rr["checks"], {k: v for k, v in rr.items() if k.startswith("first_divergence")})
+    p = R / "c03b_spillback/spillback.json"
+    if p.exists():
+        display(pd.DataFrame(json.loads(p.read_text())["rows"]).round(4))
     p = R / "c02_pilot/pilot_report.json"
     if p.exists():
         pr = json.loads(p.read_text())

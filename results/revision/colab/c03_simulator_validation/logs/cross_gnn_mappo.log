@@ -1,0 +1,15 @@
+
+=== start 2026-12-02T02:24:42Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/sim_validation.py cross --episodes 10 --out /content/NashGAT_revision_8035f7e/c03_simulator_validation/cross_gnn_mappo.json --runs /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/gnn_mappo/seed0 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/gnn_mappo/seed1 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/gnn_mappo/seed2
+{"method": "gnn_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 354.905162827641, "wall_s": 1.34}
+{"method": "gnn_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 297.6827640984909, "wall_s": 14.22}
+{"method": "gnn_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 415.9938046068308, "wall_s": 9.57}
+{"method": "gnn_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 323.3643208895949, "wall_s": 87.39}
+{"method": "gnn_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 402.2457505957109, "wall_s": 1.31}
+{"method": "gnn_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 298.9267037331216, "wall_s": 14.18}
+{"method": "gnn_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 412.7830023828435, "wall_s": 9.38}
+{"method": "gnn_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 320.63995234312944, "wall_s": 91.63}
+{"method": "gnn_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 404.4851469420175, "wall_s": 1.48}
+{"method": "gnn_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 297.79274027005556, "wall_s": 14.98}
+{"method": "gnn_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 428.1277204130262, "wall_s": 10.03}
+{"method": "gnn_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 324.36714853057987, "wall_s": 81.72}
+=== end rc=0 wall_s=350.2

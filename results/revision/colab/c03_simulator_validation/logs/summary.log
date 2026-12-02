@@ -1,0 +1,34 @@
+
+=== start 2026-12-02T02:33:35Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/sim_validation.py summarise /content/NashGAT_revision_8035f7e/c03_simulator_validation
+{
+ "trained_on_queuesim": {
+  "methods": [
+   "gnn_mappo",
+   "ippo",
+   "mappo",
+   "nash_mappo",
+   "nashgat"
+  ],
+  "att_queuesim": [
+   298.1340693672227,
+   268.77278263171826,
+   290.668864177919,
+   287.3950066190098,
+   284.7950225046333
+  ],
+  "att_cityflow": [
+   322.7904739211014,
+   287.06249933809903,
+   313.21552025417,
+   309.48151442944135,
+   311.1210007942812
+  ],
+  "kendall_tau": 0.7999999999999999,
+  "kendall_tau_bootstrap_95": [
+   0.6,
+   0.9999999999999999
+  ],
+  "note": "ATT means over seeds; bootstrap resamples seeds within methods (2000 resamples)"
+ }
+}
+=== end rc=0 wall_s=6.4

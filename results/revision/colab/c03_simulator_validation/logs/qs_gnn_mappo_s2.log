@@ -1,0 +1,4 @@
+
+=== start 2026-12-02T02:08:20Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/run_traffic.py --method gnn_mappo --seed 2 --backend queuesim --out /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs --episodes 250 --eval-protocol crn --eval-episodes 5 --skip-robustness --skip-br
+{"label": "gnn_mappo", "seed": 2, "train_time_s": 503, "att": 299.0573471008737}
+=== end rc=0 wall_s=530.2

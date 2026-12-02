@@ -82,7 +82,12 @@ def run_identity(cfg, env_cfg, args) -> dict:
     conf["env"]["roadnet_file"] = Path(env_cfg.roadnet).name
     conf["env"]["flow_file"] = Path(env_cfg.flow).name
     blob = json.dumps(conf, sort_keys=True, default=str).encode()
-    return {"commit": git_commit(), "dirty": git_dirty(), "config_sha256": hashlib.sha256(blob).hexdigest()}
+    ident = {"commit": git_commit(), "dirty": git_dirty(), "config_sha256": hashlib.sha256(blob).hexdigest()}
+    if env_cfg.backend == "cityflow":  # the simulator build is part of what the outputs depend on
+        from nashgat.envs.cityflow_backend import simulator_build
+
+        ident["simulator"] = simulator_build()
+    return ident
 
 
 def refuse(msg: str) -> None:
@@ -227,6 +232,12 @@ def main() -> None:
         refuse("the robustness suite (Jinan flow variants, transfer to Hangzhou) is defined for Jinan only; "
                "use --skip-robustness with --city " + args.city)
     ident = run_identity(cfg, env.cfg, args)
+    if args.backend == "cityflow":
+        from nashgat.envs.cityflow_backend import REQUIRED_VARIANT
+
+        if ident["simulator"]["cityflow_variant"] != REQUIRED_VARIANT:
+            refuse(f"CityFlow build is {ident['simulator']['cityflow_variant']}, {REQUIRED_VARIANT} is required "
+                   "(heap-address-dependent vehicle ordering breaks resume; scripts/install_cityflow.sh)")
     for src_arg in ("init_state", "init_actor"):  # the source file is part of the run's identity
         if getattr(args, src_arg):
             src = Path(getattr(args, src_arg))

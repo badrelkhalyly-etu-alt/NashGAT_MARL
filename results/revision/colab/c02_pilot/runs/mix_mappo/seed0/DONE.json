@@ -1,0 +1,22 @@
+{
+  "label": "mix_mappo",
+  "seed": 0,
+  "backend": "cityflow",
+  "episodes": 6,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 71.57782554626465,
+    "eval_s": 177.2100703716278,
+    "br_s": 378.9203169889988
+  },
+  "finished_utc": "2026-12-02T01:55:50Z",
+  "outputs": {
+    "config.json": "b8fee42e3ce2b54986e1c46c2fbf6b35d480eda2dc1150706f01ce4114095dc4",
+    "history.csv": "c6ea4b2dffc769d4a8e2544126cd3fad1a88dbbce1f5f2d35b11e9a5e349ad68",
+    "model.pt": "363a58bacf462a14130edccb1820db29cb0331152db2fd983eab30191121143e",
+    "training_state.pt": "b0b940de3a6fc68eb17d8403407315c75f42d39bbb483384207b722e424920a0",
+    "eval.json": "60c8d49358d7eb18e9d65e1686484c10bea93e193c0927e35efe1133746805b2",
+    "nashconv.json": "927b569e6f0a53d62b7e1e1eadd86577a3a3ac25d0f55cd6b7b5b46516b357ef",
+    "br_state.json": "12cea25b4c018202f0e42135b92a6e32305a0355e9fdc03072610dcb9b40d2ea"
+  }
+}

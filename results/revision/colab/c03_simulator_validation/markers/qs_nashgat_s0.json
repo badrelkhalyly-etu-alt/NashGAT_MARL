@@ -1,0 +1,9 @@
+{
+ "job": "qs_nashgat_s0",
+ "rc": 0,
+ "wall_s": 589.8870565891266,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "qs_runs/nashgat/seed0/DONE.json",
+ "output_sha256": "22e40f5ce7f7403a6764b986cafafc5665004af2522af3092c606959ce783c23",
+ "finished_utc": "2026-12-02T02:23:59Z"
+}

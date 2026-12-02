@@ -1,0 +1,4 @@
+
+=== start 2026-12-02T01:45:06Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/run_traffic.py --method mix_mappo --seed 0 --backend cityflow --out /content/NashGAT_revision_8035f7e/c02_pilot/runs --episodes 6 --checkpoint-every 2 --eval-protocol crn --eval-episodes 2 --br-agents all --br-episodes 1 --br-eval-episodes 2
+{"label": "mix_mappo", "seed": 0, "train_time_s": 72, "att": 514.5642573471009}
+=== end rc=0 wall_s=644.3

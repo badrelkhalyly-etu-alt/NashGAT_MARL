@@ -1,0 +1,19 @@
+{
+ "campaign": "c02_pilot",
+ "updated_utc": "2026-12-02T01:56:56Z",
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "counts": {
+  "jobs": 5,
+  "complete": 3,
+  "failed": 1,
+  "blocked": 1,
+  "pending": 0
+ },
+ "complete": false,
+ "failed": [
+  "pilot_resume"
+ ],
+ "blocked": [
+  "pilot_check"
+ ]
+}

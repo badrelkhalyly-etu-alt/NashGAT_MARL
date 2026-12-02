@@ -1,0 +1,20 @@
+{
+  "label": "nashgat",
+  "seed": 0,
+  "backend": "queuesim",
+  "episodes": 250,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 566.8903748989105,
+    "eval_s": 9.093363285064697
+  },
+  "finished_utc": "2026-12-02T02:23:58Z",
+  "outputs": {
+    "config.json": "56a47461bbec9cb36c9a3f5f3108dee77ad86ac99fde1a9993bdf350ec55b438",
+    "history.csv": "640bfff75a1e21463c4521f33d61204e62f236e00a1f01442c518f57aee24e9a",
+    "model.pt": "571642b472adab33d794e1724851d08651e17acb99f5a9318d1e0c567799283a",
+    "training_state.pt": "d4b3e841deabe3478b8de23f67bd82fb0472acd1201520a521f060d880f0a9ef",
+    "eval.json": "141ea8446ce3eeb0bdae6148e64381df5dc39d2cb80d7478d191640b4bfdfc4a",
+    "attention.npz": "289da90d38032befcb340cc185bdfcd8739f795e1718be428e9a232cb51befb1"
+  }
+}

@@ -1,0 +1,403 @@
+{
+ "scope": "frozen QueueSim-trained policies evaluated in both simulators (not CityFlow training)",
+ "metric": "avg_travel_time (s), all generated vehicles, 10 stochastic evaluation episodes per policy",
+ "n_methods": 5,
+ "n_training_seeds": 3,
+ "methods": [
+  "ippo",
+  "mappo",
+  "gnn_mappo",
+  "nash_mappo",
+  "nashgat"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "per_method": [
+  {
+   "method": "ippo",
+   "queuesim_mean": 268.77278263171826,
+   "queuesim_sd": 0.24964539644272282,
+   "cityflow_mean": 287.06249933809903,
+   "cityflow_sd": 0.8209609468290805,
+   "offset_mean": 18.289716706380755,
+   "offset_sd": 0.5778336658823935,
+   "rank_queuesim": 1,
+   "rank_cityflow": 1,
+   "queuesim_per_seed": [
+    268.51861795075456,
+    268.78208101667985,
+    269.0176489277204
+   ],
+   "cityflow_per_seed": [
+    286.1568387609214,
+    287.2728196981731,
+    287.75783955520257
+   ]
+  },
+  {
+   "method": "mappo",
+   "queuesim_mean": 290.668864177919,
+   "queuesim_sd": 1.4228950720116074,
+   "cityflow_mean": 313.21552025417,
+   "cityflow_sd": 0.8941120436128784,
+   "offset_mean": 22.546656076250997,
+   "offset_sd": 2.2557570287725137,
+   "rank_queuesim": 4,
+   "rank_cityflow": 4,
+   "queuesim_per_seed": [
+    290.94705321683875,
+    291.93212073073863,
+    289.12741858617954
+   ],
+   "cityflow_per_seed": [
+    312.59585385226376,
+    312.8101985702939,
+    314.24050833995227
+   ]
+  },
+  {
+   "method": "gnn_mappo",
+   "queuesim_mean": 298.1340693672227,
+   "queuesim_sd": 0.6886404127561642,
+   "cityflow_mean": 322.7904739211014,
+   "cityflow_sd": 1.9287231818934396,
+   "offset_mean": 24.65640455387872,
+   "offset_sd": 2.58764779656513,
+   "rank_queuesim": 5,
+   "rank_cityflow": 5,
+   "queuesim_per_seed": [
+    297.6827640984909,
+    298.9267037331216,
+    297.79274027005556
+   ],
+   "cityflow_per_seed": [
+    323.3643208895949,
+    320.63995234312944,
+    324.36714853057987
+   ]
+  },
+  {
+   "method": "nash_mappo",
+   "queuesim_mean": 287.3950066190098,
+   "queuesim_sd": 2.9074530349012684,
+   "cityflow_mean": 309.48151442944135,
+   "cityflow_sd": 2.2541651544113575,
+   "offset_mean": 22.086507810431556,
+   "offset_sd": 1.376907468243283,
+   "rank_queuesim": 3,
+   "rank_cityflow": 2,
+   "queuesim_per_seed": [
+    284.2275774424146,
+    288.0149642573471,
+    289.94247815726766
+   ],
+   "cityflow_per_seed": [
+    307.69790309769655,
+    308.73158061953933,
+    312.01505957108816
+   ]
+  },
+  {
+   "method": "nashgat",
+   "queuesim_mean": 284.7950225046333,
+   "queuesim_sd": 1.9954597814768935,
+   "cityflow_mean": 311.1210007942812,
+   "cityflow_sd": 2.636352039636783,
+   "offset_mean": 26.32597828964786,
+   "offset_sd": 1.0676561321777782,
+   "rank_queuesim": 2,
+   "rank_cityflow": 3,
+   "queuesim_per_seed": [
+    283.0452899126291,
+    284.37154884829226,
+    286.9682287529786
+   ],
+   "cityflow_per_seed": [
+    309.6940111199364,
+    309.5057347100874,
+    314.1632565528197
+   ]
+  }
+ ],
+ "kendall_tau_method_means": 0.7999999999999999,
+ "exact_permutation_p_one_sided": 0.041666666666666664,
+ "n_discordant_pairs": 1,
+ "resampling_A_original_independent": {
+  "values": [
+   0.6,
+   0.8,
+   1.0
+  ],
+  "probabilities": [
+   0.0425,
+   0.7695,
+   0.188
+  ],
+  "p2.5_p97.5": [
+   0.6,
+   1.0
+  ],
+  "P(tau=1)": 0.188
+ },
+ "resampling_B_matched_seed_blocks_exact": {
+  "values": [
+   0.6,
+   0.8
+  ],
+  "probabilities": [
+   0.037037037037037035,
+   0.9629629629629629
+  ],
+  "p2.5_p97.5": [
+   0.73,
+   0.8
+  ],
+  "P(tau=1)": 0.0,
+  "n_resamples": 27
+ },
+ "resampling_C_independent_mc20000": {
+  "values": [
+   0.4,
+   0.6,
+   0.8,
+   1.0
+  ],
+  "probabilities": [
+   0.00015,
+   0.0462,
+   0.7831,
+   0.17055
+  ],
+  "p2.5_p97.5": [
+   0.6,
+   1.0
+  ],
+  "P(tau=1)": 0.17055
+ },
+ "policy_level": {
+  "n_policies": 15,
+  "kendall_tau": 0.7523809523809525,
+  "spearman_rho": 0.8892857142857141,
+  "pearson_r": 0.978360022525676
+ },
+ "pairwise": [
+  {
+   "a": "ippo",
+   "b": "mappo",
+   "queuesim": {
+    "diff_a_minus_b": -21.89608154620072,
+    "welch_ci95": [
+     -25.292659138708597,
+     -18.49950395369284
+    ],
+    "p": 0.0010518486990410691
+   },
+   "cityflow": {
+    "diff_a_minus_b": -26.153020916070943,
+    "welch_ci95": [
+     -28.104363866482565,
+     -24.20167796565932
+    ],
+    "p": 3.3125772384950404e-06
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "ippo",
+   "b": "gnn_mappo",
+   "queuesim": {
+    "diff_a_minus_b": -29.36128673550445,
+    "welch_ci95": [
+     -30.865853049780963,
+     -27.856720421227937
+    ],
+    "p": 3.3795778410916526e-05
+   },
+   "cityflow": {
+    "diff_a_minus_b": -35.72797458300238,
+    "welch_ci95": [
+     -39.83159358342371,
+     -31.624355582581046
+    ],
+    "p": 0.0001805216150878308
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "ippo",
+   "b": "nash_mappo",
+   "queuesim": {
+    "diff_a_minus_b": -18.622223987291534,
+    "welch_ci95": [
+     -25.77130543375447,
+     -11.473142540828595
+    ],
+    "p": 0.007677617170107664
+   },
+   "cityflow": {
+    "diff_a_minus_b": -22.419015091342317,
+    "welch_ci95": [
+     -27.340237333548455,
+     -17.49779284913618
+    ],
+    "p": 0.0012958967330586216
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "ippo",
+   "b": "nashgat",
+   "queuesim": {
+    "diff_a_minus_b": -16.022239872915065,
+    "welch_ci95": [
+     -20.8753795144117,
+     -11.16910023141843
+    ],
+    "p": 0.004605867761411172
+   },
+   "cityflow": {
+    "diff_a_minus_b": -24.05850145618217,
+    "welch_ci95": [
+     -29.960046220664793,
+     -18.15695669169955
+    ],
+    "p": 0.0020144329842807997
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "mappo",
+   "b": "gnn_mappo",
+   "queuesim": {
+    "diff_a_minus_b": -7.465205189303731,
+    "welch_ci95": [
+     -10.434364680844908,
+     -4.496045697762555
+    ],
+    "p": 0.004391786592068087
+   },
+   "cityflow": {
+    "diff_a_minus_b": -9.574953666931435,
+    "welch_ci95": [
+     -13.624476625000568,
+     -5.525430708862302
+    ],
+    "p": 0.0054337664229422095
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "mappo",
+   "b": "nash_mappo",
+   "queuesim": {
+    "diff_a_minus_b": 3.273857558909185,
+    "welch_ci95": [
+     -2.7839498094641018,
+     9.331664927282471
+    ],
+    "p": 0.18105827427219712
+   },
+   "cityflow": {
+    "diff_a_minus_b": 3.7340058247286265,
+    "welch_ci95": [
+     -1.1178991562591696,
+     8.585910805716424
+    ],
+    "p": 0.08786700353530069
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "mappo",
+   "b": "nashgat",
+   "queuesim": {
+    "diff_a_minus_b": 5.8738416732856535,
+    "welch_ci95": [
+     1.775123902529594,
+     9.972559444041714
+    ],
+    "p": 0.017523394923204365
+   },
+   "cityflow": {
+    "diff_a_minus_b": 2.0945194598887724,
+    "welch_ci95": [
+     -3.728513120950433,
+     7.917552040727978
+    ],
+    "p": 0.30131837790335325
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "gnn_mappo",
+   "b": "nash_mappo",
+   "queuesim": {
+    "diff_a_minus_b": 10.739062748212916,
+    "welch_ci95": [
+     3.9882641027499997,
+     17.48986139367583
+    ],
+    "p": 0.019066372916843582
+   },
+   "cityflow": {
+    "diff_a_minus_b": 13.308959491660062,
+    "welch_ci95": [
+     8.508210257679222,
+     18.1097087256409
+    ],
+    "p": 0.0016282109440900843
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "gnn_mappo",
+   "b": "nashgat",
+   "queuesim": {
+    "diff_a_minus_b": 13.339046862589385,
+    "welch_ci95": [
+     8.943971095188514,
+     17.734122629990253
+    ],
+    "p": 0.003736740982355124
+   },
+   "cityflow": {
+    "diff_a_minus_b": 11.669473126820208,
+    "welch_ci95": [
+     6.238448566922686,
+     17.10049768671773
+    ],
+    "p": 0.004609256271588984
+   },
+   "sign_preserved": true
+  },
+  {
+   "a": "nash_mappo",
+   "b": "nashgat",
+   "queuesim": {
+    "diff_a_minus_b": 2.5999841143764684,
+    "welch_ci95": [
+     -3.3529348559468364,
+     8.552903084699773
+    ],
+    "p": 0.27887196452077756
+   },
+   "cityflow": {
+    "diff_a_minus_b": -1.639486364839854,
+    "welch_ci95": [
+     -7.253007784050611,
+     3.974035054370903
+    ],
+    "p": 0.4599820375656698
+   },
+   "sign_preserved": false
+  }
+ ],
+ "offset_anova": {
+  "F": 9.104733612279908,
+  "p": 0.00228423648048885,
+  "offset_mean_all": 22.781052687317978
+ }
+}

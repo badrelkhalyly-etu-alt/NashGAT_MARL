@@ -1,15 +1,15 @@
 # Experimental protocol and statistical analysis plan
 
-**Status: DRAFT v0.3 (2026-12-02) — NOT FROZEN.** v0.3 adds the exploratory campaigns c05, c07–c11 (§9), the integrity rules (§10) and the open decisions to settle at the freeze (§11). Changes from v0 in v0.2: the main comparison is now defined, the gradient-matched control is re-classified as a verification (§5), the metrics are harmonised (§3), the paired evaluation design is fixed (§2, §4), and a freeze mechanism is added (§8).
+**Status: FROZEN v1.0 (2026-12-02).** Frozen after the analysis of the Colab results of `c02_scaling`, `c02_pilot` and `c03_simulator_validation` (commit 8035f7e; `revision/ANALYSIS_C02_C03.md`). `revision/PROTOCOL_FROZEN.json` holds the SHA-256 of this file. Every long campaign (`c04`–`c11`) refuses to run from a commit where the hash does not match, **and** until the technical validation of §8 has passed at that same commit (`scripts/revision/run_campaign.py`, `technical_validation`). Anything run before is *exploratory* or *technical validation*. The confirmatory content (§1–§6) was fixed from technical results only (resume failure, scaling, simulator agreement, spill-back diagnosis). No c03 method result was used to choose a configuration, a metric or a comparison; the original five methods and both reward-mixing controls are kept.
 
-The protocol is frozen after the `c02`/`c03` results (worker count, metric validation) have been analysed and the full reviewer reports have been integrated. Freezing means committing `revision/PROTOCOL_FROZEN.json` containing the SHA-256 of this file; the confirmatory campaigns `c04` and `c06` refuse to run from any commit without it (`scripts/revision/run_campaign.py`). Anything run before the freeze is labelled *exploratory* or *technical validation*.
+Changes in v1.0 (from draft v0.3): RQ4 and F4 now use a matched seed-block bootstrap and an exact permutation test (§6), because c03 showed that with few seeds the original independent bootstrap is coarse; the c03 result itself is reported as exploratory (n = 3 policies per method); the CityFlow build is fixed to `deterministic-v1` (§2a); the spill-back metric is kept unchanged and its limits are stated, with lane-level diagnostics added as exploratory (§3); the c07 design is fixed (§4); the worker count is declared operational (§8); §11 records how the open decisions were settled.
 
 ## 1. Research questions
 - **RQ1 (primary, confirmatory).** On Jinan 3×4 in CityFlow, under equal budgets, how do IPPO, MAPPO, GNN-MAPPO, Nash-MAPPO, NashGAT-MARL and the two explicit reward-mixing controls compare in average travel time (ATT)?
 - **RQ2 (confirmatory).** Does the detached-critic gap regulariser differ from plain reward mixing with the matched coefficient α = λ/(1+λ) = 1/3, in the MLP version (Nash-MAPPO vs `mix_mappo`) and in the gated-GAT version (NashGAT-MARL vs `mix_gat_mappo`)?
 - **RQ3 (confirmatory).** Network-wide exploitability (all 12 agents) of the methods in RQ1, and its relation to welfare.
-- **RQ4 (confirmatory).** Do QueueSim and CityFlow agree on (i) the ranking of methods (Kendall τ, bootstrap over seeds) and (ii) the harmonised metrics of rule-based and frozen policies under identical demand?
-- **Exploratory.** Mechanisms behind the IPPO result (training budget 500/1000, critic, attention, gates), mixing-coefficient sweep α ∈ {0.1, 0.3, 0.5}, communication analysis, conflict scenarios, scalability.
+- **RQ4 (confirmatory).** Do the two simulators rank the seven CityFlow-trained methods of c04 the same way when the same frozen policies are also evaluated in QueueSim (Kendall τ between method means, F4)? The harmonised metrics of rule-based and frozen QueueSim-trained policies under identical demand (c03, completed) are reported descriptively.
+- **Exploratory.** Mechanisms behind the IPPO result (training budget 1000, critic, attention, gates), mixing-coefficient sweep α ∈ {0.1, 0.5} (1/3 in c04), communication analysis, demand stress, scalability, spill-back diagnostics (c03b), and the c03 frozen-policy transfer (3 seeds per method).
 
 ## 2. Units and sample sizes
 - Experimental unit = **one independent training run (seed)**. Evaluation episodes, agents and decisions are sub-samples. They are averaged within a run and never treated as independent replicates.
@@ -17,6 +17,15 @@ The protocol is frozen after the `c02`/`c03` results (worker count, metric valid
 - Evaluation of each trained model (`--eval-protocol crn`): **20 stochastic episodes plus 1 greedy episode** in the nominal condition; 10 episodes per robustness or transfer condition. Episode e of condition c runs under the seed 20000 + 1000c + e for every method. This gives **common random numbers**: the action sampling, gates, link failures and observation noise of episode e are driven by the same random stream in every method.
 - Cross-simulator evaluation: every c04 (CityFlow-trained) and c03 (QueueSim-trained) model is also evaluated in the other simulator, on 10 paired episodes plus 1 greedy episode.
 - Ablations: 10 seeds. Mechanism studies: 5 seeds (exploratory).
+
+## 2a. Simulator build and reproducibility guarantee
+- All CityFlow results of v1.0 use CityFlow 81ee0f4 with pybind11 v2.13.6 and the `deterministic-v1` patch (`scripts/patch_cityflow_determinism.py`). Two sorts whose ties were broken by heap addresses are made total orders by the seeded vehicle priority: vehicles entering a lane in the same second at equal distance, and lane-change signals. This is the identified cause of the cross-process resume divergence of `c02_pilot` at 8035f7e: episodes 0–2 were identical and episode 3 diverged, although every Python, NumPy and PyTorch random stream, the optimiser state and the environment state are restored, and PyTorch runs single-threaded. Run identities include the build variant and the SHA-256 of the compiled module, and results of different builds are never combined.
+- Guarantee required before any long campaign (§8), on the Colab runtime:
+  1. The patched simulator replays an open-loop episode bit-identically across processes and heap layouts (`c02_determinism`).
+  2. Two independent uninterrupted training runs, and one interrupted and resumed run, have bit-identical histories and final weights (`c02_pilot`, 6 episodes, interruption after 3).
+
+  If either check fails, no long campaign runs and this protocol is revised to v1.1. Runs must then complete in one process or restart from scratch, and the reproducibility guarantee is stated as distributional only.
+- The CityFlow results of c03 (commit 8035f7e) used the unpatched build. They are a separate, completed campaign and are not pooled with v1.0 results.
 
 ## 3. Metrics (harmonised; `nashgat/envs/accounting.py`, validated by `scripts/revision/validate_metrics.py`)
 - **Primary: ATT** over all vehicles generated before the horizon (3600 s). A completed trip counts arrival minus scheduled departure. Vehicles still in the network, or still waiting to be inserted, count the horizon minus scheduled departure (censored). This is exactly CityFlow's `get_average_travel_time`, checked to 1e-6, and the definition used by QueueSim.
@@ -26,16 +35,36 @@ The protocol is frozen after the `c02`/`c03` results (worker count, metric valid
   - ATT of completed trips, reported only together with the completion count;
   - completed, in-network and entry-backlog vehicles, with the conservation identity checked in every episode;
   - mean halting vehicles and mean entry backlog;
-  - spill-back: share of road-seconds at ≥ 90 % of jam storage, plus the maximum occupancy;
+  - spill-back: share of road-seconds at ≥ 90 % of jam storage, plus the maximum occupancy (definition unchanged; see the limitation below);
   - final movement queue;
   - Σ_i J_i;
   - delivered messages per agent per decision;
   - the best-response gains of §4.
+- **Spill-back limitation (from c03).**
+  - *Observation.* The road-level spill-back share is 0 in every CityFlow configuration. This includes FixedTime at +30 % demand, where CityFlow's entry backlog reaches 590–623 vehicles (QueueSim: 43–62).
+  - *Why this is not evidence of no blocking.* CityFlow blocks per lane, while QueueSim has no lanes and blocks per road:
+    - each Jinan lane serves one turning movement;
+    - a lane accepts a vehicle only when its last vehicle is more than 10 m from the lane start or moving at ≥ 2 m/s;
+    - the boundary inserts at most one vehicle per lane per second, and only when the last vehicle is more than 7.5 m away.
+
+    A lane can therefore block while its road stays below 90 % of the road's storage; CityFlow's maximum road occupancy was 0.41.
+  - *Consequence.* The metric is not comparable across simulators and is not used to compare them. It is kept, unmodified, as a QueueSim-model quantity.
+  - *Diagnostics.* `c03b_spillback` (exploratory) measures:
+    - lane-level start blocking;
+    - blocked discharge on green, with a common definition;
+    - the entry backlog split into storage-blocked and rate-limited vehicle-seconds.
+  - *Reporting.* End-of-episode entry backlog is reported together with the time-averaged backlog. The ±30 s jittered demands clip departures to [0, 3599] s, which places 10–21 vehicles at t = 3599 s (seeds 11–13) in both simulators.
 - The two simulators define "halted" differently. In CityFlow it means speed < 0.1 m/s on a road lane; in QueueSim, being in a point queue. Waiting times are therefore compared as *harmonised but not identical* quantities, and ATT, delay and vehicle counts are the primary cross-simulator metrics.
 
 ## 4. Exploitability estimation (`network_best_response`, `scripts/revision/run_br.py`; campaign `c06`)
 - All 12 agents. The deviation is a PPO fine-tuning of a copy of the shared actor, used by agent k only (same information, same action space including the gate), while π_{−k} is frozen.
-- Budget: 20 training episodes (all models). Budgets 50/100/200 run on a pre-specified subset (IPPO, MAPPO, NashGAT-MARL × c04 seeds 0, 1, 2), with 2 independent initialisations each (deviation-training streams `--dev-seed-offset` 0 and 1), plus a second initialisation at budget 20 (`c07`). Agent set of c07: **open decision** (§11).
+- Budget: 20 training episodes for all models (`c06`).
+- Sensitivity analysis (`c07`, exploratory, 54 jobs) on a pre-specified subset:
+  - methods and seeds: IPPO, MAPPO and NashGAT-MARL × c04 seeds 0, 1, 2;
+  - agents: **all 12** (no agent selection);
+  - budgets 50 and 100: 2 independent initialisations each (deviation-training streams `--dev-seed-offset` 0 and 1);
+  - budget 200: 1 initialisation;
+  - budget 20: a second initialisation.
 - **Separate random streams.** Deviation training uses its own stream (seed 10,000,000 + 1000·seed + k). Evaluation uses 20 fresh seeds (50,000 + e), shared by the baseline and every deviation, so the evaluation is paired. There is no model selection: the last iterate is evaluated.
 - Reported:
   - per-agent paired gains δ̂_k, each with a t-interval over evaluation episodes;
@@ -57,7 +86,12 @@ The protocol is frozen after the `c02`/`c03` results (worker count, metric valid
   - (F1) NashGAT-MARL vs each other learned method on ATT;
   - (F2) gap regulariser vs matched plain mixing (2 comparisons) on ATT and on Σ_k δ̂_k;
   - (F3) exploitability (Σ_k δ̂_k) between the methods of RQ1;
-  - (F4) cross-simulator ranking agreement (Kendall τ with a bootstrap CI; one test).
+  - (F4) cross-simulator ranking agreement of the 7 c04 methods (one test):
+    - *Statistic:* Kendall τ between the method means of ATT in CityFlow and in QueueSim (same frozen policies).
+    - *Test:* one-sided exact permutation test of H0 "random ranking", over all 5040 orderings.
+    - *Uncertainty:* a **matched seed-block bootstrap** (the same resampled seeds for every method; 10,000 resamples, seed 0). It is reported as the distribution of τ and its 2.5–97.5 % percentiles.
+    - *Sensitivity analysis:* the independent-within-method bootstrap of c03.
+    - *Reporting rule:* "ranking preserved" is claimed only for τ = 1. Pairs that swap are listed with their within-simulator Welch intervals.
 - Comparisons between methods use Welch t-tests on per-seed means, with Mann–Whitney tests as a sensitivity analysis. Effect sizes are Hedges' g with bootstrap CIs.
 - Confidence intervals: Student-t, plus a percentile bootstrap over seeds (10,000 resamples) when t-intervals cross physical bounds.
 - Equivalence is claimed only through TOST, with margins fixed in advance: ATT ±5 s; Σ_k δ̂_k per agent ±0.5.
@@ -70,18 +104,20 @@ The protocol is frozen after the `c02`/`c03` results (worker count, metric valid
 ## 7. Reference conditions preserved
 All original hyper-parameters (Section 6 of the submitted manuscript) and the original QueueSim results (tag `submitted-mathematics-4691211`) are kept unchanged as the reference condition. The submitted best-response protocol (agents 0, 1, 5; unpaired) remains available as `--eval-protocol legacy` for reproduction (`c01_reproduction_seed0`).
 
-## 8. Freeze procedure
-1. Analyse c02 (worker count) and c03 (metric validation, rule-based and frozen-policy agreement). Integrate the full reviewer reports.
-2. Update this file. Set the status line to `FROZEN v1`.
-3. Write `revision/PROTOCOL_FROZEN.json` = {"protocol_sha256": SHA-256 of this file with LF line endings, "date": ..., "worker_count": ...}. Commit and tag the commit `protocol-frozen-v1`.
-4. Run c04 and c06 from that commit (`REPO_COMMIT`). Any later change to this file invalidates the freeze, and the runner then refuses to run the gated campaigns.
+## 8. Freeze procedure and technical gate
+1. **Done.** c02 and c03 analysed (`revision/ANALYSIS_C02_C03.md`). This file is set to FROZEN v1.0, and `revision/PROTOCOL_FROZEN.json` is committed. It contains "protocol_sha256" (SHA-256 of this file with LF line endings), "date" and "worker_count".
+2. **Technical gate (code-enforced).** Two campaigns must be complete at the current commit, in that commit's results root, before `c04`–`c11` start:
+   - `c02_determinism`: the installed build is deterministic in all conditions;
+   - `c02_pilot`: pilot_check passed, including a bit-identical repeat and resume.
+3. Run c04, then c06, from the frozen commit (`REPO_COMMIT`). Any later change to this file invalidates the freeze, and the runner then refuses the gated campaigns.
+4. **Worker count.** It is operational, not scientific: with deterministic execution, results do not depend on it. 8 processes gave the highest throughput in c02 under both definitions. `c02_scaling_repeat` may change the setting for later sessions without affecting the freeze.
 
 ## 9. Exploratory campaigns (defined in `scripts/revision/run_campaign.py`, gated on the freeze)
 All use CityFlow, Jinan real demand, 250 training episodes unless stated, CRN evaluation with 20 episodes, no robustness suite, and are **exploratory**: no confirmatory test, no Holm family; results are reported with CIs only.
 - `c05_reward_mixing`: α sweep (§5); IPPO with a centralised critic (individual reward, `critic=central`) × 5 seeds, to separate reward from critic; training budget: IPPO, MAPPO, NashGAT-MARL × seeds 0–4 continued from the c04 checkpoints to 1000 episodes (`--init-state`; continuation is bit-exact with a single longer run, regression test `test_init_state_continuation_equals_a_longer_run_and_is_verified`).
 - `c07_br_sensitivity`: §4.
 - `c08_ablations`: the 5 NashGAT-MARL ablations of the submitted paper × 10 seeds; sweeps λ ∈ {0.25, 1.0} and μ ∈ {0.01, 0.2} × 5 seeds.
-- `c09_conflict`: demand × 1.5 with ±30 s jitter (spill-back dominant), IPPO, MAPPO, NashGAT-MARL, mix_mappo × 5 seeds, each followed by the 12-agent best response at budget 20. Question: does the welfare–stability tension appear when spill-back dominates?
+- `c09_conflict`: demand × 1.5 with ±30 s jitter, IPPO, MAPPO, NashGAT-MARL, mix_mappo × 5 seeds, each followed by the 12-agent best response at budget 20. Question: does the welfare–stability tension change under heavy congestion? Whether the blocking is lane-level spill-back or insertion-limited is described with the c03b diagnostics, not assumed.
 - `c10_communication`: message-loss probability p ∈ {0, 0.1, 0.3, 0.5, 1} (p = 1: no messages) on the frozen c04 policies of GNN-MAPPO, NashGAT-MARL and mix_gat_mappo (10 seeds, 10 episodes, same seeds for all p); NashGAT-MARL trained with p = 0.3 × 5 seeds. Replaces the single-seed communication figures.
 - `c11_scalability`: per-episode timing on Hangzhou 4×4 and New York 28×7 first; Hangzhou training of the 5 original methods × 5 seeds; zero-shot transfer of the c04 actors (IPPO, MAPPO, NashGAT-MARL, 10 seeds) to both cities; New York fine-tuning of IPPO and NashGAT-MARL (seeds 0–2, 50 episodes, `--init-actor`).
 
@@ -91,10 +127,17 @@ All use CityFlow, Jinan real demand, 250 training episodes unless stated, CRN ev
 - A training checkpoint is restored only if its SHA-256 matches `training_state.sha256` and the identity stored inside it matches the run.
 - The campaign runner skips a job only if its marker, its output hash, the producing commit and the job command all match; any mismatch stops the whole campaign before anything runs (exit 3). `CAMPAIGN_IDENTITY.json` binds a campaign directory to one commit, and the notebook uses one results directory per commit.
 - A ZIP is restored only into a staging directory, after manifest verification, if it was produced by the current commit and does not conflict with existing files.
-- Frozen policies (best response, cross-simulator, communication and transfer evaluations, continuations, fine-tuning) are loaded only from complete runs of the same commit whose `config.json` and `model.pt` match their `DONE.json`.
+- Frozen policies (best response, cross-simulator, communication and transfer evaluations, continuations, fine-tuning) are loaded only from complete runs of the same commit whose `config.json` and `model.pt` match their `DONE.json`, and, for CityFlow-trained policies, only with the same CityFlow build (variant and module SHA-256).
+- CityFlow training refuses any build other than `deterministic-v1` (exit 4). The CityFlow build installed by the notebook carries a `cityflow_build.json` marker, and the wheel cache is kept per variant.
 
-## 11. Open decisions to settle at the freeze (after the c02/c03 analysis)
-1. Worker count (from `c02_scaling`).
-2. Agent set of c07: all 12 agents (≈ 222 CPU-h) or agents {0, 1, 5, 6} (≈ 76 CPU-h).
-3. Whether c03's simulator-validation results require any change to the metrics or the main comparison.
-4. Integration of the verbatim reviewer reports (still missing).
+## 11. Decisions taken at the freeze
+1. **Worker count:** operational, 8 (§8.4).
+2. **c07:** all 12 agents, with the reduced design of §4 (≈ 166 CPU-h instead of ≈ 222). There is no agent subset, so no selection can depend on the methods.
+3. **c03 consequences:**
+   - no change to the primary metric (ATT, validated against CityFlow's own computation) or to the main comparison;
+   - RQ4/F4 analysis method revised (§6);
+   - spill-back limitation stated and diagnosed (§3, c03b);
+   - simulator build fixed (§2a).
+4. **Verbatim reviewer reports:** still not available locally.
+   - If they require a change to §1–§6 before c04 starts, the protocol is re-frozen as v1.1 (new hash) and the change is recorded here.
+   - After c04 has started, reviewer requests can only add exploratory analyses.

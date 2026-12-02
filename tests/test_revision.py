@@ -1,6 +1,8 @@
 """Regression tests added for the major revision (mathematics-4691211)."""
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -342,6 +344,9 @@ def test_gated_campaigns_refuse_before_freeze_and_have_unique_outputs(tmp_path, 
         with pytest.raises(PermissionError):
             rc.campaign_jobs(name, tmp_path)
     monkeypatch.setattr(rc, "protocol_frozen", lambda: (True, "test"))
+    with pytest.raises(PermissionError, match="technical validation"):  # frozen but not validated
+        rc.campaign_jobs(name, tmp_path)
+    monkeypatch.setattr(rc, "technical_validation", lambda root: (True, "test"))
     jobs = rc.campaign_jobs(name, tmp_path)
     assert len({j["name"] for j in jobs}) == len(jobs)
     assert len({str(j["done"]) for j in jobs}) == len(jobs)
@@ -364,3 +369,109 @@ def test_init_state_continuation_equals_a_longer_run_and_is_verified(tmp_path):
     # a modified source checkpoint is refused
     src.write_bytes(src.read_bytes() + b"x")
     assert _run_traffic(tmp_path / "cont2", "--episodes", "3", "--skip-eval", "--init-state", str(src)) == 4
+
+
+def test_technical_validation_requires_passed_pilot_and_probe_of_this_commit(tmp_path, monkeypatch):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    import run_campaign as rc
+
+    root = tmp_path / "root"
+
+    def complete(camp, job, out, payload, commit=None):
+        cdir = root / camp
+        cdir.mkdir(parents=True, exist_ok=True)
+        (cdir / out).write_text(json.dumps(payload))
+        j = [x for x in rc.campaign_jobs(camp, root) if x["name"] == job][0]
+        mk = rc.marker_path(cdir, j)
+        mk.parent.mkdir(parents=True, exist_ok=True)
+        mk.write_text(json.dumps({"commit": commit or rc.git_commit(), "cmd_sha256": rc.cmd_sha256(j, root),
+                                  "output_sha256": hashlib.sha256((cdir / out).read_bytes()).hexdigest()}))
+
+    ok, why = rc.technical_validation(root)
+    assert not ok and "c02_pilot" in why
+    good_pilot = {"passed": True, "resume": {"training_history_identical": True, "repeat_history_identical": True}}
+    complete("c02_pilot", "pilot_check", "pilot_report.json", good_pilot)
+    ok, why = rc.technical_validation(root)
+    assert not ok and "c02_determinism" in why
+    complete("c02_determinism", "determinism_probe", "determinism_probe.json",
+             {"failures": ["installed CityFlow build is not deterministic"], "installed_variant": "deterministic-v1"})
+    assert rc.technical_validation(root) == (False, "c02_determinism/determinism_probe.json reports a failure")
+    complete("c02_determinism", "determinism_probe", "determinism_probe.json",
+             {"failures": [], "installed_variant": "deterministic-v1"})
+    assert rc.technical_validation(root)[0]
+    # a pilot whose resume diverged, or a pilot produced by another commit, does not validate
+    complete("c02_pilot", "pilot_check", "pilot_report.json",
+             {**good_pilot, "resume": {"training_history_identical": False, "repeat_history_identical": True}})
+    assert not rc.technical_validation(root)[0]
+    complete("c02_pilot", "pilot_check", "pilot_report.json", good_pilot, commit="0" * 40)
+    assert not rc.technical_validation(root)[0]
+
+
+def test_cityflow_determinism_patch_is_exact_and_refuses_other_sources(tmp_path):
+    import subprocess
+    import sys
+
+    src = tmp_path / "cf/src/engine"
+    src.mkdir(parents=True)
+    body = (b"    void Engine::updateLocation() {\r\n"
+            b"        std::sort(pushBuffer.begin(), pushBuffer.end(), vehicleCmp);\r\n    }\r\n"
+            b"        std::sort(laneChangeNotifyBuffer.begin(), laneChangeNotifyBuffer.end(),\r\n"
+            b"                [](Vehicle *a, Vehicle *b){return a->laneChangeUrgency() > b->laneChangeUrgency();});\r\n")
+    (src / "engine.cpp").write_bytes(body)
+    script = str(ROOT / "scripts/patch_cityflow_determinism.py")
+    assert subprocess.run([sys.executable, script, str(tmp_path / "cf")]).returncode == 0
+    s = (src / "engine.cpp").read_bytes()
+    assert b"vehicleCmp);" not in s and s.count(b"getPriority() > b") == 2 and s.count(b"deterministic-v1") == 2
+    # applying it twice (or to other sources) fails loudly instead of silently building another simulator
+    assert subprocess.run([sys.executable, script, str(tmp_path / "cf")]).returncode != 0
+
+
+def test_history_comparison_reports_first_divergent_episode(tmp_path):
+    import sys
+
+    import pandas as pd
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    from pilot_resume import compare_histories
+
+    a = pd.DataFrame({"episode": [0, 1, 2], "x": [1.0, 2.0, 3.0], "wall_s": [1, 2, 3]})
+    a.to_csv(tmp_path / "a.csv", index=False)
+    a.assign(wall_s=[9, 9, 9]).to_csv(tmp_path / "same.csv", index=False)  # timing ignored
+    a.assign(x=[1.0, 2.0, 3.0000000001]).to_csv(tmp_path / "b.csv", index=False)
+    assert compare_histories(tmp_path / "a.csv", tmp_path / "same.csv", 3) == (True, None)
+    assert compare_histories(tmp_path / "a.csv", tmp_path / "b.csv", 3) == (False, {"episode": 2, "columns": ["x"]})
+    assert compare_histories(tmp_path / "a.csv", tmp_path / "a.csv", 4)[0] is False
+
+
+def test_spillback_diagnostics_backlog_matches_harmonised_accounting(tmp_path):
+    import subprocess
+    import sys
+
+    out = tmp_path / "sb.json"
+    assert subprocess.run([sys.executable, str(ROOT / "scripts/revision/spillback_diagnostics.py"), "--out", str(out),
+                           "--backends", "queuesim", "--demands", "x1.3_j30_s11", "--controllers", "fixed",
+                           "--horizon", "900"], cwd=ROOT).returncode == 0
+    r = json.loads(out.read_text())["rows"][0]
+    assert abs(r["backlog_vs"] - r["mean_backlog"] * r["seconds"]) < 1e-6  # same quantity, counted independently
+    assert r["backlog_vs_storage_blocked_lower"] <= r["backlog_vs_storage_blocked_upper"] <= r["backlog_vs"]
+    assert abs(r["road_full_frac"] - r["spillback_frac"]) < 1e-12
+    assert r["lane_start_blocked_frac"] is None  # QueueSim has no lanes
+
+
+def test_c03_reanalysis_reproduces_the_reported_ranking_statistics(tmp_path):
+    import subprocess
+    import sys
+
+    camp = ROOT / "results/revision/colab/c03_simulator_validation"
+    if not camp.exists():
+        pytest.skip("c03 results not imported")
+    assert subprocess.run([sys.executable, str(ROOT / "scripts/revision/analyse_c03.py"), "--out", str(tmp_path),
+                           "--fig", str(tmp_path / "fig")], cwd=ROOT, capture_output=True).returncode == 0
+    r = json.loads((tmp_path / "c03_analysis.json").read_text())
+    s = json.loads((camp / "summary.json").read_text())["ranking"]["trained_on_queuesim"]
+    assert abs(r["kendall_tau_method_means"] - s["kendall_tau"]) < 1e-12
+    assert r["resampling_A_original_independent"]["p2.5_p97.5"] == pytest.approx(s["kendall_tau_bootstrap_95"])
+    means = {p["method"]: p["queuesim_mean"] for p in r["per_method"]}
+    assert means == pytest.approx(dict(zip(s["methods"], s["att_queuesim"])))

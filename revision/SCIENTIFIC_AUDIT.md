@@ -122,3 +122,14 @@ Evidence: `results/revision/colab/c00_cityflow_smoke/`, `results/revision/colab/
 | G8 | c05, c07–c11 not implemented | defined and gated on the freeze; new options `--city`, `--env-set`, `--init-state` (bit-exact continuation), `--init-actor`, `--dev-seed-offset`; new scripts `comm_eval.py`, `transfer_eval.py`; nothing executed | `test_gated_campaigns_refuse_before_freeze_and_have_unique_outputs`, `test_init_state_continuation_equals_a_longer_run_and_is_verified` |
 
 Still blocked: the verbatim reviewer reports (not on this machine). Not implemented: heterogeneous-priority conflict scenario.
+
+## H. Findings from the first Colab results (commit 8035f7e; revision v4)
+
+| Id | Finding | Evidence | Action | Status |
+|---|---|---|---|---|
+| H1 | Cross-process resume on CityFlow diverged at episode 3. Episodes 0–2 were identical and the BR resume was identical. | `results/revision/colab/c02_pilot/resume/` | Root cause in CityFlow: an unstable sort of `pushBuffer` by distance only, fed in heap-address order (`std::set<Vehicle*>`), so ties are broken by memory layout. Fix: `deterministic-v1` patch, build provenance in run identities, repeat+resume pilot, determinism probe, technical gate (ANALYSIS_C02_C03 §1). | fixed in code; **Colab verification pending** (c02_determinism, c02_pilot) |
+| H2 | Road-level spill-back is 0 in CityFlow, while the entry backlog reaches 590–623 vehicles. | c03 rules | The metric is road-level; CityFlow blocks per lane. The metric is kept unchanged and declared non-comparable across simulators; lane-level diagnostics are added (c03b). | limitation stated; diagnostics pending |
+| H3 | Jittered demands clip departures to t = 3599 s, placing 10–21 vehicles at the last second in both simulators. | local count (no simulation) | Documented. The end-of-episode backlog is reported together with the time-averaged backlog. The transform is unchanged. | documented |
+| H4 | The c03 bootstrap resampled seeds independently per method. With 3 seeds per method it is coarse, and it ignores matched seed blocks. | `scripts/revision/analyse_c03.py` | Matched seed-block bootstrap and exact permutation test, used in the manuscript and in protocol F4. | done |
+| H5 | The c02 scaling measurement was a single run of 3 episodes per process; the 4-worker level is anomalous. | `c02_scaling/scaling.json` | Both throughput definitions reported; conservative budget; `c02_scaling_repeat`. | done; repeat pending |
+
