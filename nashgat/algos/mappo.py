@@ -394,7 +394,7 @@ class MAPPOTrainer:
         self.critic.load_state_dict(ck["critic"])
 
     # ------------------------------------------------- resumable training state
-    def save_training_state(self, path: str | Path) -> None:
+    def save_training_state(self, path: str | Path, identity: dict | None = None) -> None:
         """Everything needed to continue training bit-for-bit after an interruption
         (Colab disconnects): networks, optimisers, all RNG streams and the history."""
         path = Path(path)
@@ -404,13 +404,15 @@ class MAPPOTrainer:
                  "opt_c": self.opt_c.state_dict(), "history": self.history,
                  "rng": self.rng.bit_generator.state, "graph_rng": self.graph.rng.bit_generator.state,
                  "env_rng": self.env.rng.bit_generator.state, "gen": self.gen.get_state(),
-                 "torch_rng": torch.get_rng_state(), "np_global": np.random.get_state()}
+                 "torch_rng": torch.get_rng_state(), "np_global": np.random.get_state(),
+                 "identity": identity or {}}
         tmp = path.with_suffix(".tmp")
         torch.save(state, tmp)
         tmp.replace(path)  # atomic on POSIX and Windows: never leaves a half-written checkpoint
 
     def load_training_state(self, path: str | Path) -> int:
         st = torch.load(path, map_location=self.device, weights_only=False)
+        self.loaded_identity = st.get("identity", {})
         self.actor.load_state_dict(st["actor"])
         self.critic.load_state_dict(st["critic"])
         self.opt_a.load_state_dict(st["opt_a"])

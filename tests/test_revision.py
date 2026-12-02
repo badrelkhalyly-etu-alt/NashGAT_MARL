@@ -223,3 +223,144 @@ def test_campaign_runner_dependencies_markers_and_gate(tmp_path, monkeypatch):
     assert st["counts"] == {"jobs": 4, "complete": 2, "failed": 1, "blocked": 1, "pending": 0}
     assert (o / "markers/a.json").exists() and not (o / "markers/bad.json").exists()
     assert (o / "MANIFEST.json").exists()
+
+
+def test_run_traffic_refuses_tampered_outputs_other_configs_and_corrupt_checkpoints(tmp_path):
+    import json
+
+    assert _run_traffic(tmp_path / "b", "--stop-after", "1") == 75
+    rb = tmp_path / "b/nashgat/seed0"
+    # another scientific configuration in the same directory: refused, nothing overwritten
+    before = (rb / "training_state.pt").read_bytes()
+    assert _run_traffic(tmp_path / "b", "--set", "lr_actor=0.001") == 4
+    assert (rb / "training_state.pt").read_bytes() == before
+    # a non-scientific argument (checkpoint interval) does not change the identity
+    assert json.loads((rb / "RUN_IDENTITY.json").read_text())["config_sha256"]
+    # corrupted checkpoint: refused instead of restored
+    (rb / "training_state.pt").write_bytes(before[:-10])
+    assert _run_traffic(tmp_path / "b") == 4
+    # a completed run whose output was modified is never skipped as complete
+    assert _run_traffic(tmp_path / "a") == 0
+    ra = tmp_path / "a/nashgat/seed0"
+    ev = ra / "eval.json"
+    ev.write_text(ev.read_text().replace("{", "{ ", 1))
+    assert _run_traffic(tmp_path / "a") == 4
+    # files of unknown provenance in a fresh directory: refused
+    rc = tmp_path / "c/nashgat/seed0"
+    rc.mkdir(parents=True)
+    (rc / "eval.json").write_text("{}")
+    assert _run_traffic(tmp_path / "c") == 4
+
+
+def test_campaign_runner_rejects_stale_markers_and_mixed_commits(tmp_path, monkeypatch):
+    import json
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    import run_campaign as rc
+
+    o = tmp_path / "fake"
+    py = sys.executable
+
+    def jobs(name, root):
+        return [{"name": "a", "cmd": [py, "-c", f"import pathlib; pathlib.Path(r'{o / 'a.txt'}').write_text('a')"],
+                 "done": o / "a.txt", "after": []}]
+
+    monkeypatch.setattr(rc, "campaign_jobs", jobs)
+    monkeypatch.setattr(sys, "argv", ["run_campaign.py", "fake", "--root", str(tmp_path), "--workers", "1"])
+    with pytest.raises(SystemExit) as e:
+        rc.main()
+    assert e.value.code == 0
+    assert rc.is_complete(o, jobs("fake", tmp_path)[0], tmp_path)
+    # output modified after completion -> marker inconsistent -> campaign stops (exit 3), job not skipped
+    (o / "a.txt").write_text("tampered")
+    with pytest.raises(SystemExit) as e:
+        rc.main()
+    assert e.value.code == 3
+    (o / "a.txt").write_text("a")
+    with pytest.raises(SystemExit) as e:
+        rc.main()  # consistent again
+    assert e.value.code == 0
+    # marker written by another commit -> inconsistent
+    mk = o / "markers/a.json"
+    m = json.loads(mk.read_text())
+    mk.write_text(json.dumps({**m, "commit": "0" * 40}))
+    assert rc.job_state(o, jobs("fake", tmp_path)[0], tmp_path) == "inconsistent"
+    mk.write_text(json.dumps(m))
+    # campaign directory started at another commit -> refused
+    (o / "CAMPAIGN_IDENTITY.json").write_text(json.dumps({"campaign": "fake", "commit": "0" * 40}))
+    with pytest.raises(SystemExit) as e:
+        rc.main()
+    assert e.value.code == 3
+
+
+def test_network_best_response_refuses_state_of_another_model(tmp_path):
+    from nashgat.algos.best_response import network_best_response
+
+    tr = _trainer("ippo")
+    p = tmp_path / "br_state.json"
+    network_best_response(tr, [0], episodes=1, eval_episodes=2, state_path=p, identity={"model_sha256": "x"})
+    with pytest.raises(RuntimeError):
+        network_best_response(tr, [0, 1], episodes=1, eval_episodes=2, state_path=p, identity={"model_sha256": "y"})
+
+
+def test_restore_refuses_other_commits_and_conflicting_files(tmp_path):
+    import json
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    import export_results as ex
+    import manifest
+
+    src = tmp_path / "src"
+    c = src / "cx"
+    (c / "markers").mkdir(parents=True)
+    (c / "r.txt").write_text("r")
+    (c / "CAMPAIGN_IDENTITY.json").write_text(json.dumps({"campaign": "cx", "commit": "a" * 40}))
+    manifest.write(c, "cx")
+    z = tmp_path / "x.zip"
+    ex.export(src, ["cx"], z, checkpoints=True)
+    with pytest.raises(SystemExit):  # produced by another commit than the code that restores it
+        ex.restore(z, tmp_path / "dst", expected_commit="b" * 40)
+    assert not (tmp_path / "dst/cx").exists()
+    assert ex.restore(z, tmp_path / "dst", expected_commit="a" * 40) == ["cx"]
+    (tmp_path / "dst/cx/r.txt").write_text("changed")
+    with pytest.raises(SystemExit):  # would overwrite a differing file
+        ex.restore(z, tmp_path / "dst", expected_commit="a" * 40)
+    assert (tmp_path / "dst/cx/r.txt").read_text() == "changed"
+
+
+@pytest.mark.parametrize("name", ["c04_cityflow_main", "c05_reward_mixing", "c06_full_br", "c07_br_sensitivity",
+                                  "c08_ablations", "c09_conflict", "c10_communication", "c11_scalability"])
+def test_gated_campaigns_refuse_before_freeze_and_have_unique_outputs(tmp_path, monkeypatch, name):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts/revision"))
+    import run_campaign as rc
+
+    if not (ROOT / "revision/PROTOCOL_FROZEN.json").exists():
+        with pytest.raises(PermissionError):
+            rc.campaign_jobs(name, tmp_path)
+    monkeypatch.setattr(rc, "protocol_frozen", lambda: (True, "test"))
+    jobs = rc.campaign_jobs(name, tmp_path)
+    assert len({j["name"] for j in jobs}) == len(jobs)
+    assert len({str(j["done"]) for j in jobs}) == len(jobs)
+    by = {j["name"] for j in jobs}
+    assert all(d in by for j in jobs for d in j["after"])
+
+
+def test_init_state_continuation_equals_a_longer_run_and_is_verified(tmp_path):
+    import pandas as pd
+
+    assert _run_traffic(tmp_path / "short", "--episodes", "2", "--skip-eval") == 0
+    src = tmp_path / "short/nashgat/seed0/training_state.pt"
+    assert _run_traffic(tmp_path / "cont", "--episodes", "3", "--skip-eval", "--init-state", str(src)) == 0
+    assert _run_traffic(tmp_path / "long", "--episodes", "3", "--skip-eval") == 0
+    hc = pd.read_csv(tmp_path / "cont/nashgat/seed0/history.csv")
+    hl = pd.read_csv(tmp_path / "long/nashgat/seed0/history.csv")
+    timing = [c for c in hc.columns if c.endswith("_s")]  # wall-clock columns
+    hc, hl = hc.drop(columns=timing), hl.drop(columns=timing)
+    pd.testing.assert_frame_equal(hc, hl)
+    # a modified source checkpoint is refused
+    src.write_bytes(src.read_bytes() + b"x")
+    assert _run_traffic(tmp_path / "cont2", "--episodes", "3", "--skip-eval", "--init-state", str(src)) == 4

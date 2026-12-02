@@ -1,0 +1,140 @@
+{
+ "exact": {
+  "setting": "S=6, A=3, T=10, gamma=0.95, full observability, 200 random models; deviation pi' = (1-eps) pi + eps pi*, pi* = exact state best response",
+  "by_eps": {
+   "0.01": {
+    "bound_tv_additive": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.3059007797834081,
+     "median_ratio_to_gain": 106.27231757941814,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_tv_capped": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.3059007797834081,
+     "median_ratio_to_gain": 106.27231757941814,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_per_step_C": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.2940205547106842,
+     "median_ratio_to_gain": 100.7777669386991,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "median_gain_to_trivial": 0.0028439089977149497
+   },
+   "0.05": {
+    "bound_tv_additive": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.36351941459810966,
+     "median_ratio_to_gain": 25.81907354236342,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_tv_capped": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.36351941459810966,
+     "median_ratio_to_gain": 25.81907354236342,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_per_step_C": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.2985237987292006,
+     "median_ratio_to_gain": 20.606286920832012,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "median_gain_to_trivial": 0.01421304643505263
+   },
+   "0.1": {
+    "bound_tv_additive": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.443610911118298,
+     "median_ratio_to_gain": 15.652498143967687,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_tv_capped": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.443610911118298,
+     "median_ratio_to_gain": 15.652498143967687,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_per_step_C": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.30314312358184103,
+     "median_ratio_to_gain": 10.588171961321294,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "median_gain_to_trivial": 0.028483367029500634
+   },
+   "0.3": {
+    "bound_tv_additive": {
+     "frac_below_trivial": 0.755,
+     "median_ratio_to_trivial": 0.7427013334044192,
+     "median_ratio_to_gain": 8.933395205599208,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_tv_capped": {
+     "frac_below_trivial": 0.91,
+     "median_ratio_to_trivial": 0.6608297219936777,
+     "median_ratio_to_gain": 7.806034647737249,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_per_step_C": {
+     "frac_below_trivial": 1.0,
+     "median_ratio_to_trivial": 0.3298879027388371,
+     "median_ratio_to_gain": 3.8680805785603907,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "median_gain_to_trivial": 0.08504373634230131
+   },
+   "1.0": {
+    "bound_tv_additive": {
+     "frac_below_trivial": 0.07,
+     "median_ratio_to_trivial": 1.8495375421063565,
+     "median_ratio_to_gain": 6.563306228881595,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_tv_capped": {
+     "frac_below_trivial": 0.775,
+     "median_ratio_to_trivial": 0.7773695877190955,
+     "median_ratio_to_gain": 2.7021919685648736,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "bound_per_step_C": {
+     "frac_below_trivial": 0.955,
+     "median_ratio_to_trivial": 0.4243576267254138,
+     "median_ratio_to_gain": 1.4998212424419224,
+     "frac_finite": 1.0,
+     "all_valid": true
+    },
+    "median_gain_to_trivial": 0.2870196953793206
+   }
+  }
+ },
+ "traffic_worst_case": {
+  "T": 360,
+  "gamma": 0.99,
+  "Z_T": 97.31669490601135,
+  "term_at_eta_1": 8668.362961859231,
+  "eta_star": 0.0001403388001622041,
+  "ratio_term_to_trivial": {
+   "0.0001": 0.7125613150776524,
+   "0.001": 7.125613150776524,
+   "0.01": 53.20224233269639,
+   "0.1": 84.73995563531139
+  }
+ }
+}

@@ -17,6 +17,31 @@ def atomic_json(obj, path: Path) -> None:
     os.replace(tmp, path)
 
 
+def verify_run(run: Path) -> dict:
+    """A frozen policy is only loaded from a COMPLETE run whose config and weights still have the
+    SHA-256 recorded in its DONE.json; returns the DONE record (with the producing identity)."""
+    import hashlib
+
+    run = Path(run)
+    if not (run / "DONE.json").exists():
+        raise RuntimeError(f"{run}: not a completed run (no DONE.json); refusing to load its weights")
+    done = json.loads((run / "DONE.json").read_text())
+    for f in ("config.json", "model.pt"):
+        h = done.get("outputs", {}).get(f)
+        if h is None or hashlib.sha256((run / f).read_bytes()).hexdigest() != h:
+            raise RuntimeError(f"{run}/{f}: missing from DONE.json or modified after completion")
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from manifest import git_commit
+
+    made_by = (done.get("identity") or {}).get("commit")
+    if made_by is not None and made_by != git_commit():
+        raise RuntimeError(f"{run} was produced by commit {made_by}, the code here is {git_commit()}: "
+                           "results of different commits are not combined")
+    return done
+
+
 def load_run(run_dir: Path, backend: str | None = None):
     """Rebuild the trainer of a finished run_traffic.py run from config.json + model.pt.
     With `backend`, the same policy is placed in the other simulator (same roadnet, flows,
@@ -28,6 +53,7 @@ def load_run(run_dir: Path, backend: str | None = None):
     from nashgat.envs.traffic_env import EnvConfig, TrafficMAEnv
 
     run = Path(run_dir)
+    verify_run(run)
     conf = json.loads((run / "config.json").read_text())
     algo = AlgoConfig(**{f.name: conf["algo"][f.name] for f in fields(AlgoConfig) if f.name in conf["algo"]})
     envc = EnvConfig(**{f.name: conf["env"][f.name] for f in fields(EnvConfig) if f.name in conf["env"]})

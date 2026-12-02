@@ -29,6 +29,8 @@ def test_finite_horizon_pdl_and_gap_bounds(seed):
         assert b["gain"] <= b["bound_per_step_C"] + tol
         assert b["bound_per_step_C"] <= b["bound_normalised"] + 1e-9
         assert b["gain"] <= b["bound_tv_additive"] + tol
+        assert b["gain"] <= b["bound_tv_capped"] + tol and b["bound_tv_capped"] <= b["bound_tv_additive"] + tol
+        assert b["gain"] <= b["bound_trivial"] + tol
         assert np.all(b["tv_occupancy"] <= b["tv_delta"] + 1e-12)  # simulation lemma
         assert b["Z_T"] == pytest.approx((1 - m.gamma ** m.T) / (1 - m.gamma))
 
@@ -68,3 +70,24 @@ def test_counterexample_observation_gap_zero_at_exploitable_policy():
         best, _ = m.best_deterministic_obs_policy()
         assert best - m.value(pol) == pytest.approx(gamma / 2)  # ... yet the policy is exploitable
         assert m.state_gap(pol)[1].max() == pytest.approx(0.5)  # the state-level gap sees it
+
+
+def test_zero_gap_without_coverage_is_not_an_equilibrium():
+    """Manuscript, after Proposition 1: G = 0 but a profitable deviation exists (no coverage)."""
+    from nashgat.games.finite_horizon import FHPOMDP
+
+    gamma = 0.9
+    P = np.zeros((3, 2, 3))  # states s0, A, B
+    P[0, 0, 1] = P[0, 1, 2] = 1.0
+    P[1, :, 1] = P[2, :, 2] = 1.0
+    r = np.zeros((3, 2))
+    r[2, 1] = 1.0  # reward only for action 1 in state B
+    m = FHPOMDP(P=P, r=r, Z=np.eye(3), d0=np.array([1.0, 0, 0]), T=2, gamma=gamma)
+    pol = np.tile([1.0, 0.0], (3, 1))  # always action 0
+    G = (m.occupancy(pol) * m.state_gap(pol)).sum()
+    assert G == 0.0
+    dev = np.zeros((2, 3, 2))
+    dev[:, :, 1] = 1.0
+    b = m.bounds(pol, dev)
+    assert b["gain"] == pytest.approx(gamma)
+    assert np.isinf(b["bound_per_step_C"])  # coverage fails: the concentrability bound is vacuous

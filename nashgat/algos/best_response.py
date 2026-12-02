@@ -150,12 +150,15 @@ def _t95(df: int) -> float:
 
 
 def network_best_response(tr: MAPPOTrainer, agents: list[int], episodes: int = 20, eval_episodes: int = 20,
-                          eval_seed_base: int = 50_000, lr: float = 5e-4, state_path=None) -> dict:
+                          eval_seed_base: int = 50_000, lr: float = 5e-4, state_path=None,
+                          identity: dict | None = None, dev_seed_offset: int = 0) -> dict:
     """Approximate best response for every agent in `agents` (revision protocol).
 
     * Separate episodes: deviation training uses its own random stream; evaluation uses
       `eval_episodes` fresh seeds shared by the baseline and every deviation (paired, CRN).
     * No model selection: the last iterate of the deviation is evaluated.
+    * `dev_seed_offset` selects an independent deviation-training stream (second initialisation of
+      the best-response learner for the budget-sensitivity study); 0 is the default protocol.
     * Per agent: paired gain delta_k = mean_e [J_k(pi_k', pi_-k; e) - J_k(pi; e)] with a
       t-interval over evaluation episodes (uncertainty of the evaluation of THIS model and
       THIS deviation only; seed-to-seed variation is assessed across training runs).
@@ -165,11 +168,17 @@ def network_best_response(tr: MAPPOTrainer, agents: list[int], episodes: int = 2
     per agent (biased upwards). Neither is a certificate of exploitability.
     """
     seeds = [eval_seed_base + e for e in range(eval_episodes)]
-    st = {"agents_done": {}, "base_J": None, "seeds": seeds, "episodes": episodes, "lr": lr}
+    st = {"agents_done": {}, "base_J": None, "seeds": seeds, "episodes": episodes, "lr": lr,
+          "identity": identity or {}, "dev_seed_offset": dev_seed_offset}
     if state_path is not None and Path(state_path).exists():
         prev = json.loads(Path(state_path).read_text())
-        if prev.get("seeds") == seeds and prev.get("episodes") == episodes and prev.get("lr") == lr:
-            st = prev
+        same = (prev.get("seeds") == seeds and prev.get("episodes") == episodes and prev.get("lr") == lr
+                and prev.get("identity", {}) == (identity or {})
+                and prev.get("dev_seed_offset", 0) == dev_seed_offset)
+        if not same:  # never combine agents computed for another model, commit or protocol
+            raise RuntimeError(f"{state_path} belongs to another model/commit/protocol: "
+                               f"{prev.get('identity')} vs {identity}; delete it to recompute")
+        st = prev
 
     def _save():
         if state_path is not None:
@@ -187,7 +196,8 @@ def network_best_response(tr: MAPPOTrainer, agents: list[int], episodes: int = 2
         if str(k) in st["agents_done"]:
             continue
         t0 = time.perf_counter()
-        tr.seed_episode(10_000_000 + 1000 * tr.seed + k)  # deviation-training stream, disjoint from evaluation
+        # deviation-training stream, disjoint from evaluation (offset 0 = default protocol)
+        tr.seed_episode(10_000_000 + 1000 * tr.seed + k + 100_000_000 * dev_seed_offset)
         dev_actor, curve = _train_deviation(tr, k, episodes, lr)
         t1 = time.perf_counter()
         brJ = episode_returns(tr, seeds, dev_actor=dev_actor, dev_agent=k)
@@ -207,7 +217,7 @@ def network_best_response(tr: MAPPOTrainer, agents: list[int], episodes: int = 2
     per = [st["agents_done"][str(k)] for k in agents]
     gains = np.array([r["gain"] for r in per])
     ses = np.array([r["gain_se_paired"] for r in per])
-    return {"protocol": "network_br_v1", "agents": list(agents), "n_agents_total": tr.N, "br_episodes": episodes,
+    return {"protocol": "network_br_v1", "dev_seed_offset": dev_seed_offset, "agents": list(agents), "n_agents_total": tr.N, "br_episodes": episodes,
             "eval_episodes": eval_episodes, "eval_seeds": seeds, "per_agent": per,
             "sum_gain_raw": float(gains.sum()),
             "sum_gain_raw_se_indep": float(np.sqrt((ses ** 2).sum())),  # treats agents' errors as independent

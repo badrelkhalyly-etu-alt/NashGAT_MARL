@@ -1,1 +1,2 @@
 NOTE 2026-12-02: the file mathematics-4691211-peer-review.pdf in the project folder is the 19-page manuscript as sent to review (line-numbered), not the reviewer reports; original comment texts are still required.
+NOTE 2026-12-02 (v3): Reviewer 3 editorial items applied from the author-brief paraphrase; all reviewer 1-3 rows still need the verbatim comment text (reviewer reports not found on this machine: only the manuscript PDF and docx, which contains no Word comments).

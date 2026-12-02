@@ -1,6 +1,6 @@
 # Computational budget — mathematics-4691211 major revision
 
-Status: **v0.2 (2026-12-02)**, based on the first real Colab execution (campaign `c01_benchmark`, imported in `results/revision/colab/c01_benchmark/`, commit `76336bd`). Parallel scaling has **not** been measured yet. `c02_scaling` measures it, and every wall-clock figure below that depends on it is a range, not an assumption of perfect scaling.
+Status: **v0.3 (2026-12-02)**: all campaigns c02–c11 now defined; v0.2, based on the first real Colab execution (campaign `c01_benchmark`, imported in `results/revision/colab/c01_benchmark/`, commit `76336bd`). Parallel scaling has **not** been measured yet. `c02_scaling` measures it, and every wall-clock figure below that depends on it is a range, not an assumption of perfect scaling.
 
 ## 1. Measured costs on Colab Pro (CPU runtime)
 
@@ -31,30 +31,46 @@ Runtime: Python 3.12.13, torch 2.11.0+cpu, 8 logical CPUs, Linux x86_64, one tor
 | Network best response, budget 20, 20 paired evaluation episodes: 20 baseline + 12 × (20 training + 20 evaluation) | 500 | ≈ 1.15 h |
 | Best response at budget 200 for one model (12 agents) | ≈ 2,660 | ≈ 6 h; **subset only** |
 
-## 3. Campaign estimates
+## 3. Campaign estimates (all campaigns, v0.3)
 
-CPU-hours are single-process hours. Wall-clock time = CPU-h / (k × efficiency_k). Until c02 has measured the efficiency, it is shown for an efficiency of 1.0 (optimistic) and 0.5 (pessimistic; hyper-threads).
+CPU-hours are single-process hours computed from the c01 unit costs (training ≈ 9.0–9.3 s/episode, evaluation and best-response episodes ≈ 8.5 s, CityFlow Jinan). Wall-clock time = CPU-h / (k × efficiency_k). Until `c02_scaling` has measured the efficiency on 8 vCPUs, wall-clock is shown for efficiency 1.0 (optimistic) and 0.5 (pessimistic, hyper-threads). **Every figure marked "assumed" rests on a cost that has not been measured yet.**
 
-| Campaign | Content | CPU-h | Wall-clock on 8 vCPUs (eff. 1.0 – 0.5) | Class |
-|---|---|---|---|---|
-| `c02_scaling` | 1+2+4+8 processes × 3 episodes | 0.1 | ≈ 5 min | light |
-| `c02_pilot` | 3 pilot runs (6 episodes, full evaluation, 12-agent best response with budget 1), resume test, checks | ≈ 0.6 | ≈ 15–25 min | light |
-| `c03_simulator_validation` | metric validation, 24 rule-based episodes × 2 simulators, 15 QueueSim trainings (5 methods × 3 seeds × 250 episodes), 15 frozen policies × 2 simulators × 11 episodes | ≈ 2.5 | ≈ 30–60 min | light |
-| `c04_cityflow_main` | 7 methods × 10 seeds × (250 training + 91 evaluation + cross-evaluation) | ≈ 4.3 × 10 + 14 + 2 ≈ 60 | 7.5–15 h | long, gated |
-| `c06_full_br` | 12-agent best response, budget 20, for the 70 c04 models | ≈ 80 (≈ 58 for the 5 principal methods only) | 10–20 h (7–15 h) | long, gated |
-| `c07_br_sensitivity` | budgets 50/100/200 for 3 methods × 3 seeds, 2 initialisations | ≈ 60–110 | 8–28 h | long, pending |
-| `c08_ablations` | 5 variants × 10 seeds × 250 episodes + evaluation | ≈ 40 | 5–10 h | long, pending |
+Best-response cost per model and budget b (12 agents, 20 paired evaluation episodes): 12 × (b + 20) + 20 episodes, i.e. 500 (b = 20), 860 (50), 1,460 (100), 2,660 (200) episodes.
 
-**Training-budget study (IPPO explanation, separate from the main comparison).** Continuing the c04 checkpoints of 3 methods × 5 seeds to 500 and 1000 episodes costs 15 × 750 × 9 s ≈ 28 CPU-h. It is planned as part of `c05` and is exploratory.
+| Campaign | Content | Jobs | CPU-h | Wall-clock, 8 vCPUs (eff. 1.0 – 0.5) | Status |
+|---|---|---|---|---|---|
+| `c02_scaling` | 1/2/4/8 processes × 3 episodes | 1 | 0.1 | ≈ 5 min | ready |
+| `c02_pilot` | 3 pilot runs, resume test, checks | 5 | ≈ 0.6 | 15–25 min | ready |
+| `c03_simulator_validation` | metric validation, rules × 2 simulators, 15 QueueSim trainings, cross-evaluation | 23 | ≈ 2.5 | 30–60 min | ready |
+| `c04_cityflow_main` | 7 methods × 10 seeds × (250 + 91 eval.) + cross-evaluation | 77 | ≈ 60 | 7.5–15 h | gated |
+| `c05_reward_mixing` | α ∈ {0.1, 0.5} × 2 mixing methods × 5 seeds; IPPO + centralised critic × 5; 3 methods × 5 seeds continued 250 → 1000 episodes | 40 | ≈ 46 | 5.7–11.5 h | gated |
+| `c06_full_br` | 12-agent best response, budget 20, for the 70 c04 models | 70 | ≈ 80 | 10–20 h | gated |
+| `c07_br_sensitivity` | 3 methods × 3 seeds; budgets 50/100/200 × 2 initialisations, plus budget 20 with a second initialisation | 63 | **≈ 222** (12 agents) / ≈ 76 (agents 0,1,5,6) | 28–56 h / 9.5–19 h | gated |
+| `c08_ablations` | 5 ablations × 10 seeds; λ ∈ {0.25, 1} and μ ∈ {0.01, 0.2} × 5 seeds | 70 | ≈ 49 | 6–12 h | gated |
+| `c09_conflict` | demand × 1.5 (spill-back dominant), 4 methods × 5 seeds + 12-agent best response (budget 20) | 40 | ≈ 58 (**assumed** 1.5× episode cost) | 7–14.5 h | gated |
+| `c10_communication` | message loss p ∈ {0, 0.1, 0.3, 0.5, 1} on 30 frozen c04 graph policies × 10 episodes; NashGAT trained with p = 0.3 × 5 seeds | 8 | ≈ 7 | 1–2 h | gated |
+| `c11_scalability` | timing on Hangzhou and New York; Hangzhou training 5 methods × 5 seeds; zero-shot transfer of 30 c04 actors to both cities; New York fine-tuning 2 methods × 3 seeds × 50 episodes | 39 | ≈ 40 (**assumed**: Hangzhou ≈ Jinan cost, New York ≈ 16× Jinan per episode); the two `bench_*` jobs measure it first | 5–10 h | gated |
 
-**Total for the reviewer-required items** (c02–c04, c06): about 145 CPU-h, i.e. roughly 18–36 h of wall-clock time on one Colab Pro runtime, spread over several sessions. Drive persistence, or the ZIP restore path, is therefore necessary for c04 and c06.
+**Totals.**
+
+| Scope | CPU-h | Wall-clock, 8 vCPUs (eff. 1.0 – 0.5) |
+|---|---|---|
+| Reviewer-critical core (c02, c03, c04, c06) | ≈ 143 | 18–36 h |
+| + mechanism, ablations, communication, scalability (c05, c08, c09, c10, c11) | ≈ 200 | 25–50 h |
+| + best-response sensitivity, 12 agents (c07) | ≈ 222 | 28–56 h |
+| **Everything (c07 with 12 agents)** | **≈ 565** | **71–141 h** |
+| Everything with c07 on 4 agents | ≈ 420 | 52–105 h |
+
+On Colab Pro this is several sessions in every case (a session is limited in duration and may be interrupted), so Drive persistence or the ZIP restore path is required for c04–c11. The best-response studies (c06, c07, c09) are about 60 % of the total, which is why the 12-agent versus 4-agent choice for c07 must be made explicitly, before the freeze, in `EXPERIMENTAL_PROTOCOL.md` (`C07_AGENTS` in `run_campaign.py`).
+
+**Not included (not implemented).** A heterogeneous-priority conflict scenario (controllers operated by authorities with different objectives) needs new reward code; it is listed in `REVISION_PLAN.md` as optional and has no cost estimate.
 
 ## 4. Order of execution (reviewer-critical first)
 
-1. **Next Colab session:** `c02_scaling`, `c02_pilot`, `c03_simulator_validation`. These are light and run without Drive; the results are exported as a ZIP.
-2. Analyse c02/c03 locally. Freeze the protocol (`revision/PROTOCOL_FROZEN.json`, created at a commit) with the worker count and the c03 findings.
-3. `c04_cityflow_main`, then `c06_full_br`. Both are confirmatory, need Drive or explicit ZIP recovery, and take several sessions.
-4. Mechanism studies (c05, c07), ablations (c08), communication (c10), scalability (c11).
+1. **Next Colab session:** `c02_scaling`, `c02_pilot`, `c03_simulator_validation` (light, no Drive needed; exported as a ZIP).
+2. Analyse c02/c03 locally. Only then: fix the worker count, the c07 agent set and any protocol change, and freeze (`revision/PROTOCOL_FROZEN.json` in a commit). **The protocol is not frozen before the c02/c03 results have been analysed.**
+3. `c04_cityflow_main`, then `c06_full_br` (confirmatory).
+4. `c10` and `c11` timing jobs (cheap), then `c05`, `c08`, `c09`, `c07`, `c11` training, by decreasing reviewer priority.
 
 ## 5. Stopping rules (frozen together with EXPERIMENTAL_PROTOCOL.md)
 

@@ -9,7 +9,11 @@ started only when they are complete. Outputs go to <root>/<campaign>/, per-job l
 <root>/<campaign>/logs/.
 
 Completion. A job is complete if and only if its marker <root>/<campaign>/markers/<job>.json
-exists. The marker is written atomically by this runner after the job exited with status 0
+exists AND its output still has the SHA-256 recorded in the marker AND marker and output were
+produced by the current commit with the current command (interpreter and root abstracted). A
+marker that fails one of these checks stops the campaign before anything runs: nothing is
+skipped on stale evidence and results of different commits or configurations are never mixed
+(CAMPAIGN_IDENTITY.json binds a campaign directory to one commit). The marker is written atomically by this runner after the job exited with status 0
 AND its declared output exists; it records the SHA-256 of that output, the return code, the
 wall time and the commit. A job killed at any point therefore never counts as complete, and
 re-running the same command resumes it (run_traffic.py resumes training from
@@ -60,21 +64,54 @@ CAMPAIGNS = {
                                                    "controllers on 6 demands, frozen policies on both simulators"),
     "c04_cityflow_main": ("long", "gated", "CONFIRMATORY main comparison in CityFlow: 5 original methods + 2 reward-"
                                            "mixing controls x 10 seeds, 250 episodes, 20 paired evaluation episodes"),
-    "c05_reward_mixing": ("long", "pending", "Mixing coefficient sweep a in {0.1, 0.3, 0.5}; critic / credit study"),
+    "c05_reward_mixing": ("long", "gated", "EXPLORATORY mechanism study: mixing coefficient a in {0.1, 0.5} "
+                                           "(1/3 is in c04), IPPO with a centralised critic, training budget "
+                                           "250 -> 1000 episodes continued from c04 checkpoints"),
     "c06_full_br": ("long", "gated", "CONFIRMATORY network-wide best response (12 agents) for the c04 models"),
-    "c07_br_sensitivity": ("long", "pending", "Best-response budget 20/50/100/200, two initialisations"),
-    "c08_ablations": ("long", "pending", "Ablations and sweeps with 10 seeds"),
-    "c09_conflict": ("long", "pending", "Strategic-conflict scenarios"),
-    "c10_communication": ("long", "pending", "Communication interventions and multi-seed analysis"),
-    "c11_scalability": ("long", "pending", "Hangzhou / New York, transfer, fine-tuning, timing"),
+    "c07_br_sensitivity": ("long", "gated", "Best-response budget 50/100/200 (and 20 with a second "
+                                            "initialisation) for 3 methods x 3 c04 seeds, 12 agents"),
+    "c08_ablations": ("long", "gated", "5 NashGAT ablations x 10 seeds; lambda and mu sweeps x 5 seeds"),
+    "c09_conflict": ("long", "gated", "EXPLORATORY demand-stress scenario (x1.5, spill-back dominant): "
+                                      "4 methods x 5 seeds + 12-agent best response"),
+    "c10_communication": ("long", "gated", "Message-loss interventions on frozen c04 graph policies (10 seeds); "
+                                           "NashGAT trained with 30% message loss x 5 seeds"),
+    "c11_scalability": ("long", "gated", "Timing on Hangzhou/New York; Hangzhou training 5 methods x 5 seeds; "
+                                         "zero-shot transfer of c04 actors; New York fine-tuning (50 episodes)"),
 }
 
 
-def _traffic(method, seed, out, backend, extra=(), name=None, after=()):
-    return {"name": name or f"{backend}_{method}_s{seed}",
-            "cmd": [PY, "scripts/run_traffic.py", "--method", method, "--seed", str(seed), "--backend", backend,
-                    "--out", out, *extra],
-            "done": Path(out) / method / f"seed{seed}" / "DONE.json", "after": list(after)}
+def _traffic(method, seed, out, backend, extra=(), name=None, after=(), tag="", requires=None):
+    label = method + (f"_{tag}" if tag else "")
+    job = {"name": name or f"{backend}_{label}_s{seed}",
+           "cmd": [PY, "scripts/run_traffic.py", "--method", method, "--seed", str(seed), "--backend", backend,
+                   "--out", out, *(["--tag", tag] if tag else []), *extra],
+           "done": Path(out) / label / f"seed{seed}" / "DONE.json", "after": list(after)}
+    if requires is not None:
+        job["requires"] = requires
+    return job
+
+
+# evaluation used by every CityFlow training campaign after c04 (same as c04 without robustness)
+EVAL_SHORT = ["--eval-protocol", "crn", "--eval-episodes", "20", "--skip-robustness", "--skip-br"]
+SEEDS5 = list(range(5))
+
+
+# agents of the best-response budget study (c07). "all" (12 agents) costs ~222 CPU-h; "0,1,5,6" ~76 CPU-h.
+# To be fixed in EXPERIMENTAL_PROTOCOL.md before the freeze (see COMPUTATIONAL_BUDGET.md section 3).
+C07_AGENTS = "all"
+
+
+def _br(run_dir: Path, out: str, budget: int, offset: int = 0, name: str = "", agents: str = "all") -> dict:
+    return {"name": name, "cmd": [PY, "scripts/revision/run_br.py", str(run_dir), "--out", out, "--agents", agents,
+                                  "--episodes", str(budget), "--eval-episodes", "20",
+                                  "--dev-seed-offset", str(offset)],
+            "done": Path(out) / "DONE.json", "after": [], "requires": run_dir / "DONE.json"}
+
+
+def _requires(job: dict) -> list:
+    """Files produced by an EARLIER campaign that a job needs (a path or a list of paths)."""
+    r = job.get("requires", [])
+    return list(r) if isinstance(r, (list, tuple)) else [r]
 
 
 def protocol_frozen() -> tuple[bool, str]:
@@ -164,6 +201,89 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
                                                 "--eval-episodes", "20"],
                  "done": o / m / f"seed{s}" / "DONE.json", "after": [], "requires": src / m / f"seed{s}" / "DONE.json"}
                 for m in MAIN5 + MIXING for s in SEEDS10]
+    if name in ("c05_reward_mixing", "c07_br_sensitivity", "c08_ablations", "c09_conflict", "c10_communication",
+                "c11_scalability"):
+        ok, why = protocol_frozen()
+        if not ok:
+            raise PermissionError(f"{name} is gated until the protocol is frozen: {why}")
+    c04 = root / "c04_cityflow_main/runs"
+    if name == "c05_reward_mixing":
+        jobs = []
+        for m in MIXING:
+            for a in ("0.1", "0.5"):
+                jobs += [_traffic(m, s, f"{out}/runs", "cityflow", ["--episodes", "250", "--set", f"mix_alpha={a}",
+                                                                   *EVAL_SHORT], tag=f"a{a}") for s in SEEDS5]
+        jobs += [_traffic("ippo", s, f"{out}/runs", "cityflow", ["--episodes", "250", "--set", "critic=central",
+                                                                *EVAL_SHORT], tag="central") for s in SEEDS5]
+        for m in ("ippo", "mappo", "nashgat"):  # training budget: continue the c04 checkpoints (bit-exact)
+            for s in SEEDS5:
+                st = c04 / m / f"seed{s}" / "training_state.pt"
+                jobs.append(_traffic(m, s, f"{out}/budget", "cityflow",
+                                     ["--episodes", "1000", "--init-state", str(st), *EVAL_SHORT], tag="ep1000",
+                                     requires=c04 / m / f"seed{s}" / "DONE.json"))
+        return jobs
+    if name == "c07_br_sensitivity":
+        jobs = []
+        for m in ("ippo", "mappo", "nashgat"):
+            for s in (0, 1, 2):
+                for b, off in ((20, 1), (50, 0), (50, 1), (100, 0), (100, 1), (200, 0), (200, 1)):
+                    jobs.append(_br(c04 / m / f"seed{s}", f"{out}/{m}/seed{s}/b{b}_init{off}", b, off,
+                                    name=f"br_{m}_s{s}_b{b}_i{off}", agents=C07_AGENTS))
+        return jobs
+    if name == "c08_ablations":
+        abl = ["nashgat_no_gnn", "nashgat_no_attention", "nashgat_no_nash", "nashgat_no_comm_penalty",
+               "nashgat_static_graph"]
+        jobs = [_traffic(m, s, f"{out}/runs", "cityflow", ["--episodes", "250", *EVAL_SHORT]) for m in abl for s in SEEDS10]
+        for key, vals in (("nash_lambda", ("0.25", "1.0")), ("comm_mu", ("0.01", "0.2"))):
+            for v in vals:
+                jobs += [_traffic("nashgat", s, f"{out}/runs", "cityflow", ["--episodes", "250", "--set", f"{key}={v}",
+                                                                           *EVAL_SHORT], tag=f"{key}{v}")
+                         for s in SEEDS5]
+        return jobs
+    if name == "c09_conflict":
+        jobs = []
+        for m in ("ippo", "mappo", "nashgat", "mix_mappo"):
+            for s in SEEDS5:
+                t = _traffic(m, s, f"{out}/runs", "cityflow", ["--episodes", "250", "--env-set", "demand_scale=1.5",
+                                                              "departure_jitter=30", *EVAL_SHORT], tag="dx1.5")
+                b = _br(t["done"].parent, f"{out}/br/{m}/seed{s}", 20, name=f"br_{m}_s{s}")
+                b.pop("requires")
+                b["after"] = [t["name"]]
+                jobs += [t, b]
+        return jobs
+    if name == "c10_communication":
+        jobs = []
+        for m in ("gnn_mappo", "nashgat", "mix_gat_mappo"):
+            runs = [c04 / m / f"seed{s}" for s in SEEDS10]
+            jobs.append({"name": f"comm_{m}", "cmd": [PY, "scripts/revision/comm_eval.py", "--runs", *map(str, runs),
+                                                     "--episodes", "10", "--out", f"{out}/comm_{m}.json"],
+                         "done": o / f"comm_{m}.json", "after": [], "requires": [r / "DONE.json" for r in runs]})
+        jobs += [_traffic("nashgat", s, f"{out}/runs", "cityflow", ["--episodes", "250", "--set", "comm_fail_prob=0.3",
+                                                                   *EVAL_SHORT], tag="fail0.3") for s in SEEDS5]
+        return jobs
+    if name == "c11_scalability":
+        jobs = [{"name": f"bench_{c}", "cmd": [PY, "scripts/revision/benchmark.py", "--backend", "cityflow", "--city", c,
+                                              "--episodes", "1", "--no-br", "--out", f"{out}/benchmark_{c}.json"],
+                 "done": o / f"benchmark_{c}.json", "after": [], "exclusive": True} for c in ("hangzhou", "newyork")]
+        jobs += [_traffic(m, s, f"{out}/hangzhou", "cityflow", ["--city", "hangzhou", "--episodes", "250", *EVAL_SHORT],
+                          name=f"hz_{m}_s{s}", after=["bench_hangzhou"]) for m in MAIN5 for s in SEEDS5]
+        for m in ("ippo", "mappo", "nashgat"):
+            runs = [c04 / m / f"seed{s}" for s in SEEDS10]
+            for c in ("hangzhou", "newyork"):
+                jobs.append({"name": f"transfer_{m}_{c}",
+                             "cmd": [PY, "scripts/revision/transfer_eval.py", "--runs", *map(str, runs), "--city", c,
+                                     "--episodes", "5", "--out", f"{out}/transfer_{m}_{c}.json"],
+                             "done": o / f"transfer_{m}_{c}.json", "after": [f"bench_{c}"],
+                             "requires": [r / "DONE.json" for r in runs]})
+        for m in ("ippo", "nashgat"):
+            for s in (0, 1, 2):
+                jobs.append(_traffic(m, s, f"{out}/newyork", "cityflow",
+                                     ["--city", "newyork", "--episodes", "50", "--init-actor",
+                                      str(c04 / m / f"seed{s}" / "model.pt"), "--eval-protocol", "crn",
+                                      "--eval-episodes", "5", "--skip-robustness", "--skip-br"],
+                                     name=f"ny_ft_{m}_s{s}", tag="ft50", after=["bench_newyork"],
+                                     requires=c04 / m / f"seed{s}" / "DONE.json"))
+        return jobs
     raise KeyError(f"unknown campaign {name}")
 
 
@@ -171,11 +291,49 @@ def marker_path(cdir: Path, job: dict) -> Path:
     return cdir / "markers" / f"{job['name']}.json"
 
 
-def is_complete(cdir: Path, job: dict) -> bool:
-    return marker_path(cdir, job).exists() and Path(job["done"]).exists()
+def cmd_sha256(job: dict, root: Path) -> str:
+    """Hash of the job's command with the interpreter and the campaign root abstracted away, so a
+    campaign restored under another root (Drive vs local) keeps its identity."""
+    parts = [str(x).replace(str(root), "<ROOT>").replace("\\", "/") for x in job["cmd"][1:]]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 
-def run_job(job: dict, cdir: Path) -> tuple[str, int, float]:
+def job_state(cdir: Path, job: dict, root: Path) -> str:
+    """'complete' only if the marker exists AND the output still has the marker's hash AND both were
+    produced by the current commit with the current command; 'inconsistent' if a marker exists
+    but one of these checks fails; 'todo' otherwise."""
+    mk = marker_path(cdir, job)
+    if not mk.exists():
+        return "todo"
+    m = json.loads(mk.read_text())
+    out = Path(job["done"])
+    ok = (out.exists() and hashlib.sha256(out.read_bytes()).hexdigest() == m.get("output_sha256")
+          and m.get("commit") == git_commit() and m.get("cmd_sha256") == cmd_sha256(job, root))
+    return "complete" if ok else "inconsistent"
+
+
+def is_complete(cdir: Path, job: dict, root: Path | None = None) -> bool:
+    return job_state(cdir, job, root if root is not None else cdir.parent) == "complete"
+
+
+def check_campaign_identity(cdir: Path, name: str) -> None:
+    """A campaign directory belongs to one commit: refuse to add results from another commit."""
+    p = cdir / "CAMPAIGN_IDENTITY.json"
+    cur = {"campaign": name, "commit": git_commit()}
+    if p.exists():
+        prev = json.loads(p.read_text())
+        if prev != cur:
+            raise PermissionError(f"{cdir} was started at commit {prev.get('commit')}, the current code is "
+                                  f"{cur['commit']}: use a new campaign root (or REPO_COMMIT={prev.get('commit')}) "
+                                  "so that results of different commits are never mixed")
+    else:
+        cdir.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps(cur, indent=1))
+        os.replace(tmp, p)
+
+
+def run_job(job: dict, cdir: Path, root: Path) -> tuple[str, int, float]:
     t0 = time.time()
     env = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "PYTHONUNBUFFERED": "1"}
     logdir = cdir / "logs"
@@ -191,6 +349,7 @@ def run_job(job: dict, cdir: Path) -> tuple[str, int, float]:
         mk.parent.mkdir(parents=True, exist_ok=True)
         tmp = mk.with_name(mk.name + ".tmp")
         tmp.write_text(json.dumps({"job": job["name"], "rc": rc, "wall_s": wall, "commit": git_commit(),
+                                   "cmd_sha256": cmd_sha256(job, root),
                                    "output": str(Path(job["done"]).relative_to(cdir)),
                                    "output_sha256": hashlib.sha256(Path(job["done"]).read_bytes()).hexdigest(),
                                    "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1))
@@ -200,8 +359,8 @@ def run_job(job: dict, cdir: Path) -> tuple[str, int, float]:
     return job["name"], rc, wall
 
 
-def write_status(cdir: Path, name: str, jobs: list[dict], failed: set, blocked: set) -> dict:
-    complete = [j["name"] for j in jobs if is_complete(cdir, j)]
+def write_status(cdir: Path, name: str, jobs: list[dict], failed: set, blocked: set, root: Path) -> dict:
+    complete = [j["name"] for j in jobs if is_complete(cdir, j, root)]
     st = {"campaign": name, "updated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "commit": git_commit(),
           "counts": {"jobs": len(jobs), "complete": len(complete), "failed": len(failed), "blocked": len(blocked),
                      "pending": len(jobs) - len(complete) - len(failed) - len(blocked)},
@@ -226,7 +385,7 @@ def main() -> None:
             if a.root and status != "pending":
                 try:
                     jobs = campaign_jobs(n, Path(a.root))
-                    prog = f"{sum(is_complete(Path(a.root) / n, j) for j in jobs)}/{len(jobs)} jobs"
+                    prog = f"{sum(is_complete(Path(a.root) / n, j, Path(a.root)) for j in jobs)}/{len(jobs)} jobs"
                 except PermissionError:
                     prog = "protocol not frozen"
             print(f"{n:26s} {cls:5s} {status:8s} {prog:20s} {purpose}")
@@ -240,9 +399,20 @@ def main() -> None:
     except (KeyError, PermissionError) as e:
         print(f"campaign {a.campaign} not run: {e}")
         sys.exit(3)
+    try:
+        check_campaign_identity(cdir, a.campaign)
+    except PermissionError as e:
+        print(f"campaign {a.campaign} not run: {e}")
+        sys.exit(3)
     (cdir / "logs").mkdir(parents=True, exist_ok=True)
     byname = {j["name"]: j for j in jobs}
-    todo = [j for j in jobs if not is_complete(cdir, j)]
+    bad = [j["name"] for j in jobs if job_state(cdir, j, root) == "inconsistent"]
+    if bad:
+        print(f"campaign {a.campaign} not run: completion markers that do not match their output, the current "
+              f"commit or the current command: {bad[:10]}. Inspect them; delete a marker (and its outputs) to redo "
+              "that job. Nothing was skipped or mixed.")
+        sys.exit(3)
+    todo = [j for j in jobs if not is_complete(cdir, j, root)]
     print(f"campaign {a.campaign}: {len(jobs)} jobs, {len(jobs) - len(todo)} already complete, {len(todo)} to run, "
           f"{a.workers} workers, commit {git_commit()[:10]}", flush=True)
     if a.dry_run:
@@ -254,19 +424,19 @@ def main() -> None:
         while True:
             for j in todo:
                 n = j["name"]
-                if n in running or n in failed or n in blocked or is_complete(cdir, j):
+                if n in running or n in failed or n in blocked or is_complete(cdir, j, root):
                     continue
                 if any(d in failed or d in blocked for d in j["after"]) or \
-                        ("requires" in j and not Path(j["requires"]).exists()):
+                        not all(Path(r).exists() for r in _requires(j)):
                     blocked.add(n)
                     continue
-                if not all(is_complete(cdir, byname[d]) for d in j["after"]):
+                if not all(is_complete(cdir, byname[d], root) for d in j["after"]):
                     continue
                 if j.get("exclusive") and running:
                     continue
                 if any(byname[r].get("exclusive") for r in running) or len(running) >= a.workers:
                     break
-                running[n] = ex.submit(run_job, j, cdir)
+                running[n] = ex.submit(run_job, j, cdir, root)
             if not running:
                 break
             fin, _ = wait(list(running.values()), return_when=FIRST_COMPLETED)
@@ -277,7 +447,7 @@ def main() -> None:
                     print(f"  {'OK  ' if rc == 0 else 'FAIL'} {name} ({wall / 60:.1f} min)", flush=True)
                     if rc:
                         failed.add(name)
-    st = write_status(cdir, a.campaign, jobs, failed, blocked)
+    st = write_status(cdir, a.campaign, jobs, failed, blocked, root)
     write_manifest(cdir, a.campaign)
     print(f"done: {st['counts']}; failed: {sorted(failed) or 'none'}; blocked: {sorted(blocked) or 'none'}; "
           f"manifest written", flush=True)

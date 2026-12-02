@@ -11,20 +11,22 @@ status (complete or not). With --no-checkpoints, *.pt files are left out (smalle
 the import does not need them), otherwise the archive can also restore an interrupted
 campaign on ephemeral storage (restore), which is the checkpoint-recovery path when Google
 Drive is not used.
-restore: extracts the archive into <root> after checking every manifest.
+restore: extracts into a staging directory, checks every manifest and the producing commit,
+and refuses to merge into a campaign of another commit or to overwrite differing files.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from manifest import verify  # noqa: E402
+from manifest import git_commit, verify  # noqa: E402
 
 
 def export(root: Path, campaigns: list[str], out: Path, checkpoints: bool) -> dict:
@@ -56,18 +58,60 @@ def export(root: Path, campaigns: list[str], out: Path, checkpoints: bool) -> di
     return index
 
 
-def restore(zp: Path, root: Path) -> list[str]:
+def _campaign_commit(d: Path) -> str | None:
+    p = d / "CAMPAIGN_IDENTITY.json"
+    if p.exists():
+        return json.loads(p.read_text()).get("commit")
+    m = d / "MANIFEST.json"
+    return json.loads(m.read_text()).get("git_commit") if m.exists() else None
+
+
+def restore(zp: Path, root: Path, expected_commit: str | None = None) -> list[str]:
+    """Extract into a staging directory, verify every campaign there, then move it into <root>.
+
+    Refused (nothing is moved) if: a path is unsafe; a manifest does not match its files; a
+    campaign was produced by a commit other than `expected_commit` (default: the current code);
+    or <root>/<campaign> already exists with another commit or with a file whose content
+    differs. Results of different commits are therefore never mixed, and a restored checkpoint
+    can only be resumed by the code that wrote it (run_traffic.py re-checks its hash and identity).
+    """
+    import shutil
+
+    expected = expected_commit or git_commit()
+    stage = root / f".restore_{int(time.time())}"
     with zipfile.ZipFile(zp) as z:
         names = z.namelist()
-        bad = [n for n in names if n.startswith("/") or ".." in Path(n).parts]
+        bad = [n for n in names if n.startswith("/") or ".." in Path(n).parts or ":" in n]
         if bad:
             raise SystemExit(f"unsafe paths in archive: {bad[:3]}")
-        z.extractall(root)
-    camps = sorted({n.split("/", 1)[0] for n in names if "/" in n})
-    for c in camps:
-        problems = verify(root / c, allow_missing_checkpoints=True)
-        if problems:
-            raise SystemExit(f"{c}: integrity check failed after restore: {problems[:5]}")
+        z.extractall(stage)
+    try:
+        camps = sorted({n.split("/", 1)[0] for n in names if "/" in n})
+        for c in camps:
+            problems = verify(stage / c, allow_missing_checkpoints=True)
+            if problems:
+                raise SystemExit(f"{c}: integrity check failed after extraction: {problems[:5]}")
+            got = _campaign_commit(stage / c)
+            if got != expected:
+                raise SystemExit(f"{c}: produced by commit {got}, the code here is {expected}; check out that "
+                                 "commit (REPO_COMMIT) to resume it. Nothing restored.")
+            dst = root / c
+            if dst.exists():
+                if _campaign_commit(dst) not in (None, got):
+                    raise SystemExit(f"{dst} already holds results of commit {_campaign_commit(dst)}; "
+                                     "use another --root. Nothing restored.")
+                for f in (stage / c).rglob("*"):
+                    g = dst / f.relative_to(stage / c)
+                    if f.is_file() and g.exists() and f.name not in ("MANIFEST.json", "CAMPAIGN_STATUS.json")                             and g.read_bytes() != f.read_bytes():
+                        raise SystemExit(f"{g} differs from the archived copy; use another --root. Nothing restored.")
+        for c in camps:
+            for f in sorted((stage / c).rglob("*")):
+                if f.is_file():
+                    g = root / c / f.relative_to(stage / c)
+                    g.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(f, g)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
     return camps
 
 
@@ -82,13 +126,14 @@ def main() -> None:
     r = sp.add_parser("restore")
     r.add_argument("zip")
     r.add_argument("--root", required=True)
+    r.add_argument("--expected-commit", default=None, help="default: the commit of the code that runs this")
     a = ap.parse_args()
     if a.cmd == "export":
         idx = export(Path(a.root), a.campaigns, Path(a.out), not a.no_checkpoints)
         print(json.dumps(idx, indent=1))
         print("wrote", a.out, f"({Path(a.out).stat().st_size / 1e6:.2f} MB)")
     else:
-        print("restored:", restore(Path(a.zip), Path(a.root)))
+        print("restored:", restore(Path(a.zip), Path(a.root), a.expected_commit))
 
 
 if __name__ == "__main__":

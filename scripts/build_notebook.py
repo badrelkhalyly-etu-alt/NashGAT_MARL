@@ -737,7 +737,8 @@ Manuscript mathematics-4691211. This part runs **only in `REVISION` mode** and n
 * **Provenance.** The campaigns do **not** run the code written by the `%%writefile` cells above. They run from a `git` checkout of one immutable commit of `REPO_URL`: `REPO_COMMIT` if set, otherwise the head of `REPO_REF`, resolved to its SHA once and printed. The checkout must be clean, and every campaign manifest records the commit. `scripts/revision/import_colab_results.py` refuses results whose commit is unknown to the repository, whose code fingerprint does not match that commit, or that come from a modified checkout.
 * **Selective execution.** The campaigns listed in `REVISION_CAMPAIGNS` are run, in that order. A job is complete only when its marker `markers/<job>.json` exists. The runner writes the marker atomically after the job succeeded and produced its output. Interrupted jobs are resumed (training from `training_state.pt`; the 12-agent best response at the next agent). Completed jobs are never repeated.
 * **Storage.** With `USE_DRIVE = True`, results go to `DRIVE_DIR` and survive disconnections. Without Drive, they go to `LOCAL_DIR`, which is lost when the runtime is recycled. Every session therefore ends with a ZIP export (`EXPORT_ZIP`), which is downloaded automatically. Uploading that ZIP and setting `RESTORE_ZIP` resumes the campaigns in a later session. `light` campaigns (≤ about 1 h) may run on local storage. `long` campaigns need Drive or `ALLOW_EPHEMERAL_LONG_RUNS = True`.
-* **Classes.** `gated` campaigns are confirmatory. They run only from a commit that contains `revision/PROTOCOL_FROZEN.json`, i.e. after the experimental protocol has been frozen. `pending` campaigns are announced but not implemented yet.
+* **Classes.** `gated` campaigns (confirmatory c04/c06 and exploratory c05, c07–c11) run only from a commit that contains `revision/PROTOCOL_FROZEN.json`, i.e. after the experimental protocol has been frozen, which happens only after the c02/c03 results have been analysed.
+* **Integrity.** Each code commit gets its own results directory (`.../commit_<sha12>`). A job is skipped only if its marker, output hash, commit and command all match; a checkpoint is restored only if its hash and identity match; a ZIP is restored only if it was produced by the same commit. Any mismatch stops with an explicit message instead of mixing results.
 * **Use a CPU runtime**, with Python 3.12, which is the version validated for the CityFlow build. Training is simulator-bound.
 
 | Campaign | Class | What it establishes | Expected cost (8 vCPUs) |
@@ -747,6 +748,7 @@ Manuscript mathematics-4691211. This part runs **only in `REVISION` mode** and n
 | `c03_simulator_validation` | light | harmonised-metric validation, FixedTime/MaxPressure on 6 demands in both simulators, frozen QueueSim-trained policies evaluated in both simulators | ≈ 30–60 min |
 | `c04_cityflow_main` | long, gated | confirmatory CityFlow comparison (5 methods + 2 reward-mixing controls × 10 seeds) | see `revision/COMPUTATIONAL_BUDGET.md` |
 | `c06_full_br` | long, gated | 12-agent best response of every c04 model | see the budget |
+| `c05_reward_mixing`, `c07_br_sensitivity`, `c08_ablations`, `c09_conflict`, `c10_communication`, `c11_scalability` | long, gated | exploratory mechanism, best-response budget, ablation, conflict, communication and scalability studies | see the budget (≈ 420–565 CPU-h in total) |
 """)
 code("""
 # ---- 10.1 fetch the code to run: one immutable commit, verified
@@ -772,6 +774,11 @@ if MODE == "REVISION":
         (SRC / "data/raw").mkdir(parents=True, exist_ok=True)
         os.symlink(DATA_DIR, SRC / "data/raw/colight")
     os.environ.update(NASHGAT_REPO_REF=REPO_REF, NASHGAT_EXPECTED_COMMIT=COMMIT)
+    # one results directory per code commit: results of different commits can never be mixed
+    if not REVISION_ROOT.name.startswith("commit_"):
+        REVISION_ROOT = REVISION_ROOT / f"commit_{COMMIT[:12]}"
+    REVISION_ROOT.mkdir(parents=True, exist_ok=True)
+    print("results directory:", REVISION_ROOT)
 else:
     print("Part 10 runs only with MODE = 'REVISION' (current mode:", MODE + ")")
 """)

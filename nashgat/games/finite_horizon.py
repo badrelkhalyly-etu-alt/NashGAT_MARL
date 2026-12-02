@@ -158,6 +158,10 @@ class FHPOMDP:
             "bound_per_step_C": float(np.inf if np.isinf(C_t).any() else (g * C_t * Eg).sum()),
             "bound_normalised": float(np.inf if np.isinf(C) else ZT * C * (dbar * gap).sum()),
             "bound_tv_additive": float((g * (Eg + gmax * delta)).sum()),
+            # TV of two distributions is at most 1: the capped bound is never worse
+            "bound_tv_capped": float((g * (Eg + gmax * np.minimum(delta, 1.0))).sum()),
+            # data-free bound: |J(pi') - J(pi)| <= sum_t gamma^t (max r - min r)
+            "bound_trivial": float(g.sum() * (self.r.max() - self.r.min())),
             "C_t": C_t, "tv_occupancy": tv_d, "tv_delta": delta, "Z_T": ZT,
             "expected_gap_discounted": float((g * Eg).sum()),
         }
