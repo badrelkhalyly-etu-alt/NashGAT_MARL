@@ -1,0 +1,17 @@
+{
+ "time_utc": "2026-12-03T14:32:13Z",
+ "mode": "REVISION",
+ "in_colab": true,
+ "python": "3.12.13",
+ "required_python": "3.12",
+ "validated_python": "3.12.13",
+ "validated_runtime": "2026.07",
+ "colab_release_tag": "release-colab-external-images_20260715-060047_RC00",
+ "cpu_count": 8,
+ "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+ "warnings": [],
+ "ram_gb": 51.0,
+ "gpu": false,
+ "use_drive": true,
+ "persistent_storage": true
+}
