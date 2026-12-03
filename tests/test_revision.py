@@ -658,3 +658,20 @@ def test_every_generated_notebook_code_cell_is_valid_python():
     assert n > 40
     allsrc = "".join("".join(c["source"]) for c in nb["cells"])
     assert 'print("probe limits:", *dp.get("limits", []), sep="\\n - ")' in allsrc  # corrected Part 10.4
+
+
+def test_validated_cityflow_wheel_is_stored_content_addressed_and_pinned_in_the_notebook():
+    import hashlib, io, json as _json, zipfile
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    reg = _json.loads((root / "artifacts/cityflow/VALIDATED_BUILDS.json").read_text())
+    nb_src = (root / "scripts/build_notebook.py").read_text(encoding="utf-8")
+    for b in reg["builds"]:
+        w = root / "artifacts/cityflow" / b["wheel"]
+        data = w.read_bytes()
+        assert hashlib.sha256(data).hexdigest() == b["wheel_sha256"] == w.parent.name  # directory = content hash
+        z = zipfile.ZipFile(io.BytesIO(data))
+        so = [n for n in z.namelist() if n.endswith(".so")]
+        assert len(so) == 1 and hashlib.sha256(z.read(so[0])).hexdigest() == b["module_sha256"]
+        assert f'VALIDATED_CITYFLOW_MODULE_SHA256 = "{b["module_sha256"]}"' in nb_src
+        assert f'VALIDATED_CITYFLOW_WHEEL_SHA256 = "{b["wheel_sha256"]}"' in nb_src

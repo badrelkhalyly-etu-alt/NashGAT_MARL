@@ -129,6 +129,9 @@ VALIDATED_RUNTIME = "2026.07"      # Colab runtime version used for the revision
 # 128ae4c (Colab 2026.07, Python 3.12.13, g++ 11.4.0). In REVISION mode a different module stops the session
 # before any campaign runs. "" = record the hash without checking it.
 VALIDATED_CITYFLOW_MODULE_SHA256 = "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+# the wheel that contains it (content-addressed in the repository: artifacts/cityflow/sha256/<wheel sha>/).
+# With a validated hash set, REVISION mode installs ONLY a wheel whose module matches and never recompiles.
+VALIDATED_CITYFLOW_WHEEL_SHA256 = "59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791"
 
 REPRODUCE = MODE in ("REPRODUCE_PAPER", "REVISION")   # released runs are downloaded and re-checked
 if REPRODUCE:
@@ -329,6 +332,63 @@ def _cityflow_variant():
         return None
 
 
+
+
+def _wheel_module_sha(w):
+    import hashlib, zipfile
+    with zipfile.ZipFile(w) as z:
+        so = [n for n in z.namelist() if n.endswith(".so")]
+        return hashlib.sha256(z.read(so[0])).hexdigest() if len(so) == 1 else None
+
+
+if MODE == "REVISION" and VALIDATED_CITYFLOW_MODULE_SHA256:
+    # Reuse the validated binary, never a recompiled one. Candidates, in order: a wheel uploaded to /content,
+    # the content-addressed copy on Drive, the content-addressed copy in the repository. A candidate is used only
+    # if the module inside it has the validated SHA-256. Stored copies are never overwritten.
+    import urllib.request, hashlib
+    _store = (DRIVE_ROOT / "validated_builds" / VALIDATED_CITYFLOW_MODULE_SHA256) if PERSISTENT else None
+    _cands = sorted(Path("/content").glob("[Cc]ity[Ff]low-*.whl")) if IN_COLAB else []
+    _cands += sorted(_store.glob("*.whl")) if _store and _store.exists() else []
+    _name = "CityFlow-0.1-cp312-cp312-linux_x86_64.whl"
+    _repo_whl = WORK / "validated_wheel" / _name
+    if not any(_wheel_module_sha(w) == VALIDATED_CITYFLOW_MODULE_SHA256 for w in _cands):
+        try:
+            _repo_whl.parent.mkdir(parents=True, exist_ok=True)
+            _owner_repo = REPO_URL.removesuffix(".git").split("github.com/")[1]
+            urllib.request.urlretrieve(f"https://raw.githubusercontent.com/{_owner_repo}/{REPO_REF}/artifacts/cityflow/"
+                                       f"sha256/{VALIDATED_CITYFLOW_WHEEL_SHA256}/{_name}", _repo_whl)
+            _cands.append(_repo_whl)
+        except Exception as e:
+            print("could not fetch the validated wheel from the repository:", repr(e))
+    _ok = [w for w in _cands if _wheel_module_sha(w) == VALIDATED_CITYFLOW_MODULE_SHA256]
+    if not _ok:
+        raise SystemExit("No wheel with the validated CityFlow module was found (upload "
+                         "artifacts/cityflow/sha256/<wheel sha>/" + _name + " to /content). In REVISION mode with "
+                         "VALIDATED_CITYFLOW_MODULE_SHA256 set, CityFlow is never recompiled. Nothing was run.")
+    _w = _ok[0]
+    print("validated CityFlow wheel:", _w, "| wheel SHA-256", hashlib.sha256(_w.read_bytes()).hexdigest())
+    _cache = WHEEL_CACHE / "deterministic-v1"
+    _cache.mkdir(parents=True, exist_ok=True)
+    for other in _cache.glob("[Cc]ity[Ff]low-*.whl"):  # a different binary in the cache is moved aside, not used
+        if _wheel_module_sha(other) != VALIDATED_CITYFLOW_MODULE_SHA256:
+            q = WHEEL_CACHE / "quarantine" / hashlib.sha256(other.read_bytes()).hexdigest()
+            q.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(other), q / other.name)
+            print("moved a non-validated wheel out of the cache:", q / other.name)
+    if not (_cache / _w.name).exists():
+        shutil.copy2(_w, _cache / _w.name)
+    if _store is not None and not any(_wheel_module_sha(x) == VALIDATED_CITYFLOW_MODULE_SHA256 for x in _store.glob("*.whl")):
+        _store.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(_w, _store / _w.name)  # content-addressed: written once, never replaced
+    try:
+        import cityflow
+        if hashlib.sha256(Path(cityflow.__file__).read_bytes()).hexdigest() != VALIDATED_CITYFLOW_MODULE_SHA256:
+            subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "CityFlow"], check=True)
+            raise SystemExit("A different CityFlow build was already imported in this runtime; it has been "
+                             "uninstalled. Restart the runtime (Runtime > Restart session) and run all cells again.")
+    except ImportError:
+        pass
+
 if PREFER_CITYFLOW:
     try:
         import cityflow  # noqa
@@ -340,8 +400,10 @@ if PREFER_CITYFLOW:
         if IN_COLAB or MODE == "REVISION":
             WHEEL_CACHE.mkdir(parents=True, exist_ok=True)
             # a wheel uploaded to /content (e.g. session_logs/ of an earlier export) is reused instead of
-            # rebuilding; install_cityflow.sh looks for it in <cache>/<variant>/
-            for w in Path("/content").glob("[Cc]ity[Ff]low-*.whl") if IN_COLAB else []:
+            # rebuilding; install_cityflow.sh looks for it in <cache>/<variant>/ (with a validated hash, only the
+            # verified wheel prepared above is used)
+            for w in [] if (MODE == "REVISION" and VALIDATED_CITYFLOW_MODULE_SHA256) else (
+                    Path("/content").glob("[Cc]ity[Ff]low-*.whl") if IN_COLAB else []):
                 (WHEEL_CACHE / "deterministic-v1").mkdir(parents=True, exist_ok=True)
                 shutil.copy2(w, WHEEL_CACHE / "deterministic-v1" / w.name)
             cache = str(WHEEL_CACHE)

@@ -157,3 +157,27 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 **Sessions.** c04 needs one long session (≈ 13–18 h) or two; it requires `USE_DRIVE = True` (long campaign) and resumes from Drive checkpoints after a disconnection, which `c02_pilot` showed to be bit-identical at this commit. c06 can start in the same or the next session once all 70 c04 runs are complete (it requires their `DONE.json`).
 
 **Technical-validation session actually used** (commit 128ae4c, 10/10 jobs successful): environment check 12:05 UTC, export 13:12 UTC, CityFlow compiled in 41 s; the four campaigns took ≈ 1.1 h of wall-clock, within the 1.5–2.5 h forecast.
+
+## Update v0.7 (2026-12-03, after c04_cityflow_main at commit 128ae4c)
+
+**Measured on c04 (8 workers, Colab CPU High-RAM 2026.07).** Source: per-job logs and `DONE.json` timings in `results/revision/colab/commit_128ae4c022/c04_cityflow_main/`.
+
+- First job started 2026-12-02 15:43:14 UTC; campaign status final 2026-12-03 00:35:42 UTC: **8 h 52 min of elapsed time, including one runtime disconnection** (jobs started at about 21:25–21:52 UTC were restarted at 23:46 UTC; six Mix-GAT-MAPPO runs resumed from checkpoints, four at episode 250 and two at episode 160; two cross-evaluations restarted).
+- 70 training jobs (250 training + 91 evaluation episodes each): median wall time **0.71 h per job** (0.24–0.90 h; the short ones are resumed jobs), i.e. ≈ 7.5 s per episode per process with 8 processes running. Summed completed job time: 48.3 process-hours. Training medians per method 1610–2207 s, evaluation 553–838 s.
+- 7 cross-evaluation jobs: 14–21 min each.
+- Without the interruption, c04 would have taken ≈ 6.5–7 h (9 waves of ≈ 0.71 h plus cross-evaluation). The v0.6 forecast (12.2–17.3 h) was conservative by a factor of ≈ 2: the `c02_scaling_repeat` episodes (4 per process) include start-up and were run on a slower VM.
+
+**Re-estimate (per-episode cost 7.5 s per process at 8 processes, from c04; best-response episodes assumed to cost the same as training episodes, which the c02_pilot best-response timings do not contradict once its 2× slower short-run regime is accounted for).** "Expected" = episodes × 7.5 s / 8, rounded up to whole waves of the longest jobs; "conservative" = expected × 1.5 (disconnections, slower VM, Drive I/O).
+
+| Campaign | Jobs | CityFlow episodes | Longest job | Expected – conservative wall-clock |
+|---|---|---|---|---|
+| `c06_full_br` (70 models × [20 baseline + 12 agents × (20 + 20)]) | 70 | 35,000 | ≈ 1.05 h | **≈ 9.5 – 15 h** |
+| `c10_communication` (3 loss sweeps on 10 c04 runs each + 5 trainings) | 8 | ≈ 3,000 | ≈ 1.3 h | ≈ 1.5 – 2.5 h |
+| `c05_reward_mixing` (25 trainings + 15 continuations to 1000 episodes) | 40 | ≈ 18,300 | ≈ 1.6 h | ≈ 5 – 7.5 h |
+| `c08_ablations` | 70 | ≈ 19,000 | ≈ 0.6 h | ≈ 5 – 7.5 h |
+| `c09_conflict` (×1.5 demand; cost per episode assumed ×1.5) | 40 | ≈ 15,400 (≈ 23,100 equivalent) | ≈ 1.6 h | ≈ 6 – 9 h |
+| `c11_scalability` (Hangzhou/New York cost **not measured**; `bench_*` jobs run first) | 39 | — | — | ≈ 8 – 12 h (assumed) |
+| `c07_br_sensitivity` (9 models × budgets 20/50/50/100/100/200) | 54 | ≈ 70,200 | ≈ 5.5 h (b = 200) | ≈ 18 – 28 h |
+| **Everything still to run** | | | | **≈ 53 – 81 h** (v0.6: 105–149 h) |
+
+**c06 dependencies and cost.** Each c06 job requires the `DONE.json` of its c04 run under the same results root (`commit_128ae4c022a4/c04_cityflow_main/runs/...`, on Drive), which exists for all 70. c06 needs Drive (long campaign) and resumes per agent (`br_state.json`) after a disconnection. One session of ≈ 10–15 h, or two.
