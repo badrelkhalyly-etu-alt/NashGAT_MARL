@@ -1,0 +1,10 @@
+{
+ "job": "cf_ippo_s6",
+ "rc": 0,
+ "wall_s": 2847.0901823043823,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "f8d33ad51cca951baef22cd6135e0323db5043d7651f01008487aecb5166674b",
+ "output": "runs/ippo/seed6/DONE.json",
+ "output_sha256": "da91cc00727aa2e663240f67227bac3b1c818d3b329506fb82f2af4bff3a8ebd",
+ "finished_utc": "2026-12-02T16:30:42Z"
+}

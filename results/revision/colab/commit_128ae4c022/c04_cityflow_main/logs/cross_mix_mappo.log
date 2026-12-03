@@ -1,0 +1,43 @@
+
+=== start 2026-12-03T00:01:14Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/sim_validation.py cross --episodes 10 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/cross_mix_mappo.json --runs /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed0 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed1 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed2 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed3 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed4 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed5 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed6 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed7 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed8 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed9
+{"method": "mix_mappo", "seed": 0, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 269.66417791898334, "wall_s": 1.03}
+{"method": "mix_mappo", "seed": 0, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 271.8433677521843, "wall_s": 11.26}
+{"method": "mix_mappo", "seed": 0, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 281.22049245432885, "wall_s": 9.43}
+{"method": "mix_mappo", "seed": 0, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 283.7792057188245, "wall_s": 94.22}
+{"method": "mix_mappo", "seed": 1, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 269.90865766481335, "wall_s": 1.07}
+{"method": "mix_mappo", "seed": 1, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 271.47561556791095, "wall_s": 11.18}
+{"method": "mix_mappo", "seed": 1, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 283.28737092930896, "wall_s": 9.52}
+{"method": "mix_mappo", "seed": 1, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 284.12247815726766, "wall_s": 90.68}
+{"method": "mix_mappo", "seed": 2, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 268.70500397140586, "wall_s": 1.03}
+{"method": "mix_mappo", "seed": 2, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 270.9389515488483, "wall_s": 10.85}
+{"method": "mix_mappo", "seed": 2, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 280.79094519459886, "wall_s": 8.55}
+{"method": "mix_mappo", "seed": 2, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 282.4597299444003, "wall_s": 91.9}
+{"method": "mix_mappo", "seed": 3, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 272.5544082605242, "wall_s": 0.99}
+{"method": "mix_mappo", "seed": 3, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 274.28508339952344, "wall_s": 10.84}
+{"method": "mix_mappo", "seed": 3, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 283.6994440031771, "wall_s": 9.05}
+{"method": "mix_mappo", "seed": 3, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 284.6904845115171, "wall_s": 86.63}
+{"method": "mix_mappo", "seed": 4, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 269.3710881652105, "wall_s": 0.81}
+{"method": "mix_mappo", "seed": 4, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 271.478474980143, "wall_s": 8.79}
+{"method": "mix_mappo", "seed": 4, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 280.80492454328834, "wall_s": 7.86}
+{"method": "mix_mappo", "seed": 4, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 283.3345035742653, "wall_s": 81.29}
+{"method": "mix_mappo", "seed": 5, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 271.43431294678317, "wall_s": 0.82}
+{"method": "mix_mappo", "seed": 5, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 273.1179189833201, "wall_s": 9.73}
+{"method": "mix_mappo", "seed": 5, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 281.7277204130262, "wall_s": 8.15}
+{"method": "mix_mappo", "seed": 5, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 285.2603335980938, "wall_s": 88.02}
+{"method": "mix_mappo", "seed": 6, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 270.1528196981732, "wall_s": 0.92}
+{"method": "mix_mappo", "seed": 6, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 271.43828435266084, "wall_s": 8.73}
+{"method": "mix_mappo", "seed": 6, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 279.06258935663226, "wall_s": 8.5}
+{"method": "mix_mappo", "seed": 6, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 281.41094519459887, "wall_s": 91.03}
+{"method": "mix_mappo", "seed": 7, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 269.99777601270847, "wall_s": 0.81}
+{"method": "mix_mappo", "seed": 7, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 272.2819857029388, "wall_s": 8.95}
+{"method": "mix_mappo", "seed": 7, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 282.6332009531374, "wall_s": 9.39}
+{"method": "mix_mappo", "seed": 7, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 283.13771247021447, "wall_s": 89.92}
+{"method": "mix_mappo", "seed": 8, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 269.55075456711677, "wall_s": 0.84}
+{"method": "mix_mappo", "seed": 8, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 271.1228117553614, "wall_s": 9.07}
+{"method": "mix_mappo", "seed": 8, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 280.2521048451152, "wall_s": 8.57}
+{"method": "mix_mappo", "seed": 8, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 281.76976965845904, "wall_s": 85.62}
+{"method": "mix_mappo", "seed": 9, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 270.29626687847497, "wall_s": 0.67}
+{"method": "mix_mappo", "seed": 9, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 271.9509610802224, "wall_s": 7.83}
+{"method": "mix_mappo", "seed": 9, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 281.63558379666404, "wall_s": 8.22}
+{"method": "mix_mappo", "seed": 9, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 282.61312152501984, "wall_s": 80.24}
+=== end rc=0 wall_s=1093.6

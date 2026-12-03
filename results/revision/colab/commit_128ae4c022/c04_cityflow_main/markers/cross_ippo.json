@@ -1,0 +1,10 @@
+{
+ "job": "cross_ippo",
+ "rc": 0,
+ "wall_s": 824.3223965167999,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "a685d85b6a64a1b36df06f3299a92324b439dace5448c02630bb03d0ebaea488",
+ "output": "cross_ippo.json",
+ "output_sha256": "7673f7f1fba88f867cc85743e3b4c15dd69ff2b58b944f39c901ecb6cf9bd96c",
+ "finished_utc": "2026-12-02T21:50:05Z"
+}

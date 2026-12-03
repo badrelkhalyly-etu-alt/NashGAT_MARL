@@ -1,0 +1,10 @@
+{
+ "job": "cf_mix_mappo_s4",
+ "rc": 0,
+ "wall_s": 2187.627322912216,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "cdce60db18abf94a05331dd6dbb6514e62630b1ab75a9ef704b2e49f837b49ea",
+ "output": "runs/mix_mappo/seed4/DONE.json",
+ "output_sha256": "0d6cd5da2edda37d3b0e0dc0d2a23c90f41955bad91e631fa740134887fa202f",
+ "finished_utc": "2026-12-02T20:53:25Z"
+}

@@ -1,0 +1,43 @@
+
+=== start 2026-12-03T00:01:13Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/sim_validation.py cross --episodes 10 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/cross_nashgat.json --runs /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed0 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed1 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed2 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed3 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed4 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed5 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed6 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed7 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed8 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed9
+{"method": "nashgat", "seed": 0, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 364.3537728355838, "wall_s": 1.48}
+{"method": "nashgat", "seed": 0, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 290.68700555996827, "wall_s": 16.56}
+{"method": "nashgat", "seed": 0, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 439.8721207307387, "wall_s": 11.61}
+{"method": "nashgat", "seed": 0, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 310.43401111993643, "wall_s": 103.84}
+{"method": "nashgat", "seed": 1, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 735.0773629864972, "wall_s": 1.5}
+{"method": "nashgat", "seed": 1, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 294.26630659253374, "wall_s": 16.73}
+{"method": "nashgat", "seed": 1, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 733.5043685464655, "wall_s": 14.73}
+{"method": "nashgat", "seed": 1, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 314.428244638602, "wall_s": 101.23}
+{"method": "nashgat", "seed": 2, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 465.8630659253376, "wall_s": 1.54}
+{"method": "nashgat", "seed": 2, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 290.1374265289912, "wall_s": 16.6}
+{"method": "nashgat", "seed": 2, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 511.5861795075457, "wall_s": 12.8}
+{"method": "nashgat", "seed": 2, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 310.165909451946, "wall_s": 102.43}
+{"method": "nashgat", "seed": 3, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 285.1636219221604, "wall_s": 1.43}
+{"method": "nashgat", "seed": 3, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 288.1079269261319, "wall_s": 13.66}
+{"method": "nashgat", "seed": 3, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 307.20778395552026, "wall_s": 8.58}
+{"method": "nashgat", "seed": 3, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 311.0188403494837, "wall_s": 91.56}
+{"method": "nashgat", "seed": 4, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 334.87116759332804, "wall_s": 1.17}
+{"method": "nashgat", "seed": 4, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 291.4379507545671, "wall_s": 13.36}
+{"method": "nashgat", "seed": 4, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 369.2656076250993, "wall_s": 10.05}
+{"method": "nashgat", "seed": 4, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 311.8338840349484, "wall_s": 96.8}
+{"method": "nashgat", "seed": 5, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 304.97855440826055, "wall_s": 1.24}
+{"method": "nashgat", "seed": 5, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 292.8247021445592, "wall_s": 14.34}
+{"method": "nashgat", "seed": 5, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 332.6270055599682, "wall_s": 8.88}
+{"method": "nashgat", "seed": 5, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 313.02519459888805, "wall_s": 99.62}
+{"method": "nashgat", "seed": 6, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 375.0152501985703, "wall_s": 1.21}
+{"method": "nashgat", "seed": 6, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 294.0623987291501, "wall_s": 13.7}
+{"method": "nashgat", "seed": 6, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 416.62541699761715, "wall_s": 10.43}
+{"method": "nashgat", "seed": 6, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 312.77297855440827, "wall_s": 99.7}
+{"method": "nashgat", "seed": 7, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 486.02303415409057, "wall_s": 1.2}
+{"method": "nashgat", "seed": 7, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 292.13081810961074, "wall_s": 14.72}
+{"method": "nashgat", "seed": 7, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 522.3769658459095, "wall_s": 12.67}
+{"method": "nashgat", "seed": 7, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 310.87053216838757, "wall_s": 91.73}
+{"method": "nashgat", "seed": 8, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 407.62922954725974, "wall_s": 1.25}
+{"method": "nashgat", "seed": 8, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 291.36135027799844, "wall_s": 11.59}
+{"method": "nashgat", "seed": 8, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 413.09086576648133, "wall_s": 9.67}
+{"method": "nashgat", "seed": 8, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 311.5507227958698, "wall_s": 89.33}
+{"method": "nashgat", "seed": 9, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 290.0700555996823, "wall_s": 1.17}
+{"method": "nashgat", "seed": 9, "trained_on": "cityflow", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 288.6850992851469, "wall_s": 12.19}
+{"method": "nashgat", "seed": 9, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 315.10913423351866, "wall_s": 8.76}
+{"method": "nashgat", "seed": 9, "trained_on": "cityflow", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 310.29615567911037, "wall_s": 90.85}
+=== end rc=0 wall_s=1254.2

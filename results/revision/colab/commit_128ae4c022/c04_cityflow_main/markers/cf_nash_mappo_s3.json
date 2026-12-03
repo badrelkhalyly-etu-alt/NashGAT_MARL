@@ -1,0 +1,10 @@
+{
+ "job": "cf_nash_mappo_s3",
+ "rc": 0,
+ "wall_s": 2197.021344900131,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "ac118f029ae6f8d47e930034a809b2bd590c5f3069adad4d8da22e1b3c97eb08",
+ "output": "runs/nash_mappo/seed3/DONE.json",
+ "output_sha256": "52db1f145d19cb34523736c9ca6c7903aba0df2d68901ee2c018f82ebd7bcb55",
+ "finished_utc": "2026-12-02T19:27:28Z"
+}

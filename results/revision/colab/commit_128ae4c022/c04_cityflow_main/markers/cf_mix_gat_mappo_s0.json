@@ -1,0 +1,10 @@
+{
+ "job": "cf_mix_gat_mappo_s0",
+ "rc": 0,
+ "wall_s": 2592.2850470542908,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "f6ad43386fad2e5ab6c66fa53b5cbe81bc6ef88d8dbced7004f77ff0dd795aaf",
+ "output": "runs/mix_gat_mappo/seed0/DONE.json",
+ "output_sha256": "490800602a39da49f679f9cdb44ed3a9d229479ba353e5ab5a8b933e5df9e489",
+ "finished_utc": "2026-12-02T21:36:05Z"
+}

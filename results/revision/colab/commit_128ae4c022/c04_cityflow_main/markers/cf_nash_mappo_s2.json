@@ -1,0 +1,10 @@
+{
+ "job": "cf_nash_mappo_s2",
+ "rc": 0,
+ "wall_s": 2215.8353226184845,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "1313b79f605480ed626bbcf32b418de4422bd333108c3ecab880661b9629d420",
+ "output": "runs/nash_mappo/seed2/DONE.json",
+ "output_sha256": "452745fed3b02389767acd1d88919510e257e18e6165a276c48d02d56c7af765",
+ "finished_utc": "2026-12-02T19:26:56Z"
+}

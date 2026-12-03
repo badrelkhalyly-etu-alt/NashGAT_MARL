@@ -1,0 +1,4 @@
+
+=== start 2026-12-02T18:53:19Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nash_mappo --seed 5 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs --episodes 250 --eval-protocol crn --eval-episodes 20 --robust-eval-episodes 10 --skip-br
+{"label": "nash_mappo", "seed": 5, "train_time_s": 1645, "att": 309.62845115170774}
+=== end rc=0 wall_s=2226.5
