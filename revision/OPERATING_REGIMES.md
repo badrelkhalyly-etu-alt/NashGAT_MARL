@@ -1,0 +1,173 @@
+# Operating regimes and practical applicability of NashGAT-MARL (EXPLORATORY, post-confirmatory)
+
+Status: 2026-12-03. Requested after c06 to answer R2-07 and R2-15. Everything here is **exploratory**:
+it does not change the frozen protocol v1.1, the confirmatory families F1–F4 or their conclusions.
+Phase 1 uses only existing outputs (`scripts/revision/analyse_regimes.py` →
+`results/revision/analysis/regimes_exploratory.json`; no simulation). Phase 3 is a **proposal**: nothing
+has been run, and it needs authorisation.
+
+## 1. Existing evidence (c04 robustness suite, c06 best responses; 10 training runs per method)
+
+Exploratory family: NashGAT-MARL vs each of the 6 other learned methods, in 9 conditions, on absolute ATT
+and on degradation (ATT in the condition − nominal ATT of the same run). That gives 102 Welch tests with Holm
+correction over all 102. Every result is reported, favourable or not. Of the 102 tests, NashGAT-MARL is
+significantly better in 25 and significantly worse in 29.
+
+**Caveat on degradation.** The conditions use 10 episodes and the nominal evaluation uses 20 different
+episodes, so degradations are not paired by episode. A method that is already slow can also "degrade less"
+in seconds. Relative (%) degradations are given for that reason.
+
+| Condition | NashGAT abs. rank | NashGAT − IPPO abs. (s) | NashGAT − Mix-GAT abs. (s) | Degradation NashGAT vs IPPO / Mix-MAPPO / Mix-GAT (s) | Reading |
+|---|---|---|---|---|---|
+| Nominal | 4/7 | +27.8 | +26.1 | — | worse |
+| Obs. noise σ = 0.1 (≈ 2 veh SD) | 4/7 | +18.5 [16.6, 20.4] | +18.7 | −9.3 / −11.1 / −7.4 (all p_Holm < 1e-3) | **degrades less, still worse**; insensitivity shared by MAPPO (+1.4), GNN-MAPPO (+0.3), Nash-MAPPO (+1.9) |
+| Message loss 30 % | 4/7 | +27.7 | +26.3 | ≈ 0 for every method (≤ 0.4 s) | no regime: messages carry little decision value |
+| 2 agents failed (4, 7 interior; 30 s fixed-time fallback) | 4/7 | +17.6 [14.6, 20.6] | +17.5 | −10.2 / −8.7 / −8.6 (p_Holm ≤ 0.003); relative 28 % vs 34 % | **degrades less, still worse**; again shared with MAPPO/GNN-MAPPO/Nash-MAPPO (26–29 %) |
+| Flow 2000 / 2500 (lighter published files) | 4/7 | +18.4 / +21.1 | +17.2 / +19.8 | gains more from lighter demand | still worse |
+| Demand ×1.3 (heavy) | **6/7** | +55.0 [51.1, 58.9] | +50.7 | **+27.3 / +24.4 / +24.6 (worse)**; relative 26 % vs 19–20 % | **unfavourable regime**; IPPO and both mixing controls beat MaxPressure here (338–343 vs 347 s) |
+| Hangzhou zero-shot | 4/7 | +14.0 [8.5, 19.5] | +14.5 | −13.8 / −9.7 / −11.6 | degrades less, still worse |
+| Greedy execution | 4/7 | +154 (very wide) | +153 | +126 | fragile (3/10 seeds above FixedTime) |
+
+**Multi-objective dominance (means over 10 runs).** The criteria are nominal ATT, best-response sum Ŝ (c06),
+messages, worst-case ATT over 5 conditions, greedy ATT, late-training ATT variability and training time.
+- **Mix-MAPPO dominates NashGAT-MARL on all 7 criteria**, each one significantly (Welch 95 % CI).
+- IPPO and Mix-GAT-MAPPO are better on 6 of the 7, each significantly. They are not better on training time,
+  which is confounded by Colab contention and checkpoint resumes and therefore uninformative.
+- NashGAT-MARL dominates GNN-MAPPO on all 7 criteria (on means).
+- Against MAPPO, NashGAT-MARL is better on nominal ATT, exploitability, greedy ATT and training variability.
+  MAPPO is better on messages (it sends none) and worst-case ATT.
+
+**Training stability.**
+- SD of ATT over the last 25 training episodes: NashGAT-MARL 2.6 s; MAPPO 2.9, Nash-MAPPO 2.2, GNN-MAPPO 5.0; IPPO, Mix-MAPPO and Mix-GAT-MAPPO 0.7–0.9.
+- No method collapsed under stochastic execution.
+- Under greedy execution, the number of seeds out of 10 that collapsed was: MAPPO 7, Nash-MAPPO 4, NashGAT-MARL 3, GNN-MAPPO 2, the others 0.
+
+**Synthesis.** No condition in the existing data shows NashGAT-MARL ahead of IPPO, Mix-MAPPO, Mix-GAT-MAPPO
+or MaxPressure in absolute terms. Its only measured absolute advantages are over the team-reward controllers
+GNN-MAPPO (every condition) and MAPPO (several conditions). Its smaller degradation under observation noise,
+agent failures and transfer is real but:
+- it is shared by every team-reward and gap-regularised method, so it is not specific to NashGAT-MARL;
+- it is consistent with smoother, less reactive policies;
+- it has not closed the absolute gap at the severities tested.
+
+Under heavy demand, the regime most relevant to signal control, NashGAT-MARL degrades more.
+
+## 2. Practical applicability matrix
+
+Legend: **D** = demonstrated (significant, pre-registered or Holm-corrected exploratory); **H** = hypothesis
+that the existing data do not contradict and that a planned test could support or reject; **R** = rejected
+by existing evidence.
+
+| # | Use case / operating regime | Practical scenario | Hypothesis | Existing evidence | Competing baselines | Metrics | Uncertainty | Missing evidence | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| U1 | Bandwidth-limited graph controller | V2I/edge links with a message budget, where a graph actor is mandated | gated attention saves bandwidth at equal or better ATT | 54 % fewer messages than GNN-MAPPO [48.7, 60.9] with −13.0 s ATT (F1). But Mix-GAT-MAPPO sends 57 % fewer still, with −26 s ATT; MLP methods send none and are faster | GNN-MAPPO, Mix-GAT-MAPPO, IPPO, MaxPressure | msgs/agent/decision, ATT | 10 runs, CIs above | none for the comparison | **D vs GNN-MAPPO only; R vs Mix-GAT-MAPPO and no-communication methods** |
+| U2 | Unreliable communication | lossy wireless links | the gate adapts to message loss | ≤ 0.4 s change at 30 % loss for every method; no differential | GNN-MAPPO, Mix-GAT-MAPPO | ATT vs loss p | ±0.5 s | c10 (p up to 1) | **R as an advantage** (robust, but trivially so; p = 1 pending in c10) |
+| U3 | Noisy detectors | degraded loop detectors or cameras | team-reward-trained actors are less noise-sensitive; at some σ they overtake individual-reward actors | degradation −7 to −11 s relative to IPPO/mix at σ = 0.1; absolute gap still 17–19 s. A naive two-point extrapolation puts the crossover at σ ≈ 0.26–0.35 (5–7 vehicles SD per movement) | IPPO, Mix-MAPPO, Mix-GAT-MAPPO, MAPPO, **MaxPressure with the same noisy counts** | ATT vs σ, crossover σ* | one σ level only; extrapolation unvalidated | noise sweep (E1) | **H** |
+| U4 | Controller failures | intersections falling back to fixed-time after a failure | team-reward actors degrade less as more intersections fail | −9 to −10 s less degradation at k = 2 (interior only); absolute gap still 17.5–20 s | same, plus MaxPressure with the same failures | ATT vs k failed, placement | one k and one placement | failure sweep (E3) | **H** |
+| U5 | Heavy congestion | peak-hour oversaturation | — | rank 6/7 at ×1.3; degradation 24–27 s larger than IPPO/mix | IPPO, mix, MaxPressure | ATT, backlog | 10 runs | E4 at ×1.5 (evaluation) and c09 (training) | **R at ×1.3** (E4 tests whether it persists) |
+| U6 | Directional or heterogeneous demand | unbalanced arterial flows | coordination through messages helps under spatially unbalanced demand | none (only global scaling and published files tested) | all + MaxPressure | ATT, per-approach delay | — | E4 heterogeneous variants | **H (weak prior)**: message loss is irrelevant at nominal demand |
+| U7 | Strategic robustness | independently operated controllers that may deviate | the gap regulariser lowers exploitability | F2: more exploitable than its mixing control (+17.8 [11.2, 24.3]); F3: more than IPPO and both mixing controls | IPPO, mix | Ŝ | 20-episode budget (c07 pending) | c07 budget sensitivity; E5 under heavy demand | **D vs GNN-MAPPO; R vs IPPO/mix** |
+| U8 | Team-reward-only deployment | operator optimises network welfare and cannot use per-intersection rewards | — | not applicable: NashGAT-MARL itself needs individual rewards (Q_i), and where those exist plain mixing is better | MAPPO, GNN-MAPPO | — | — | — | **R (premise inconsistent)** |
+| U9 | Transfer to unseen networks | deploying a Jinan-trained actor elsewhere | smaller transfer degradation | −10 to −14 s less degradation on Hangzhou; absolute gap 14–19 s | IPPO, mix | ATT | 10 runs × 10 episodes | c11 (New York, Hangzhou training) | **H (degradation only)** |
+| U10 | Deterministic (greedy) execution | certification or reproducibility requires deterministic control | — | +124 s; 3/10 seeds above FixedTime; IPPO/mix unaffected | IPPO, mix | greedy ATT | wide | — | **R** |
+
+## 3. Targeted exploratory experiments (pre-specified; NOT run; needs authorisation)
+
+### 3.1 Design principles (fixed before any run)
+- **Frozen models only**: the 70 c04 policies (commit 128ae4c). No training, except the E5 deviation
+  learners, which use the existing best-response code.
+- **Methods**: all 7 learned methods, plus MaxPressure and FixedTime under identical perturbations. For
+  MaxPressure, the same noise is applied to the queue counts it reads; for failures, it is subject to the same
+  fixed-time fallback. A reduced variant drops GNN-MAPPO and Nash-MAPPO (see costs).
+- **Pairing**: 10 common evaluation seeds (90,000–90,009). In every condition, every model is evaluated on the
+  same seeds, including a nominal re-evaluation on those seeds. This makes degradations properly paired and
+  removes the caveat of §1.
+- **Unit**: the training run (10 per method). Statistics: Welch tests on per-run means, with Holm correction
+  over the whole exploratory family (all methods × all levels × absolute and degradation), every result
+  reported. MaxPressure is deterministic per seed, so it is compared through the 10 per-episode values,
+  labelled as such.
+- **Crossover rule (fixed in advance).** A level is called a crossover only if NashGAT-MARL's absolute ATT is
+  lower than the comparator's with Holm-adjusted p < 0.05. Because the insensitivity is shared by MAPPO, a
+  crossover is attributed to NashGAT-MARL specifically only if NashGAT-MARL is also better than MAPPO at that
+  level; otherwise it is attributed to team-reward training. All levels are reported, whether or not a
+  crossover occurs.
+- **Labels**: post-confirmatory, exploratory, in the manuscript and in the response.
+
+### 3.2 Configurations
+
+| Block | Factor | Levels | Notes |
+|---|---|---|---|
+| E1 observation noise | σ on normalised queue/approach observations (×20 vehicles) | 0, 0.1, 0.2, 0.3, 0.5 | MaxPressure reads equally noisy counts |
+| E2 communication degradation | message loss p | 0, 0.1, 0.3, 0.5, 1 | **already campaign c10** (graph methods, 10 runs, 10 episodes); no new jobs. MLP methods and MaxPressure use no messages (MaxPressure's downstream term is reported with and without neighbour occupancy as its comparable degradation) |
+| E3 agent failures | k failed intersections (fixed-time 30 s fallback) | k = 1, 3, 6; 3 placements per k drawn once with seed 0 and shared by all methods; plus the existing interior pair {4, 7} | 10 configurations |
+| E4 heavy / heterogeneous demand | global scale with ±30 s jitter; directional imbalance | ×1.15, ×1.5; ×1.5 on routes entering from the west/east arterials only; ×1.5 on north/south only | the ×1.3 result exists; flow transformation at data level, no environment code change |
+| E5 strategic conflict (optional) | 12-agent best response, budget 20, at ×1.5 demand | NashGAT-MARL, IPPO, Mix-MAPPO, Mix-GAT-MAPPO × seeds 0–2 | tests whether exploitability orders change under congestion; heterogeneous-objective conflicts would need retraining and are out of scope |
+
+### 3.3 Provenance constraint and the proposed solution
+At commit 128ae4c, `verify_run` refuses to load models produced by another commit, and the scripts there do
+not support noise, failure or demand sweeps. A new evaluation script is therefore needed at a new commit.
+Proposed rule, implemented only in that exploratory script and leaving `verify_run` and the frozen protocol
+untouched:
+- the source run must be complete at 128ae4c, with `model.pt` hash = c04 `DONE.json`;
+- the files under `nashgat/` and `data/` must be byte-identical to commit 128ae4c (verified at run time; true
+  today, since `git diff 128ae4c -- nashgat/ data/` is empty);
+- the CityFlow module must be `a48c3476…`.
+
+The results go to their own per-commit directory, marked exploratory. c07 is unaffected and still runs at
+`REPO_COMMIT = 128ae4c`.
+
+### 3.4 Cost (from measured c06 rates: ≈ 9.4 s per CityFlow episode per process at 8 processes; heavy demand ×1.5)
+
+| Variant | Episodes | Process-hours | Wall-clock with 8 workers (expected – conservative) |
+|---|---|---|---|
+| Core, 7 methods: E1 (5) + E3 (10) + E4 (4) + paired nominal (1) = 20 configurations × 10 episodes × 70 models, plus rule-based ≈ 600 | ≈ 14,600 | ≈ 40 | **≈ 5 – 7 h** |
+| Core, reduced (5 methods: NashGAT, IPPO, Mix-MAPPO, Mix-GAT-MAPPO, MAPPO) | ≈ 10,600 | ≈ 29 | ≈ 3.5 – 5 h |
+| E5 optional (12 jobs × [20 + 12 × 40] episodes at ×1.5) | ≈ 6,000 | ≈ 24 | ≈ 3 – 4 h |
+| E2 | — | in c10 (1.5–2.5 h, already budgeted) | — |
+
+Implementation (local, no execution): one evaluation script with a provenance check, a campaign entry,
+tests, and an analysis script, which I estimate at about one working session.
+
+### 3.5 Priority under the editorial deadline
+1. c07 (R2-19/R2-20, required; 26–34 h).
+2. c10 (E2, R1-04, R2-26; 1.5–2.5 h).
+3. **Core reduced** E1/E3/E4 (3.5–5 h), the only new evidence that can confirm or reject U3, U4 and U6.
+4. E5, c09 and the rest as time allows.
+
+c05, c08 and c11 answer other comments (R2-12/14, R1-05, R2-22/24/25) and remain needed.
+
+## 4. Proposed responses
+
+**R2-07** (is there an advantage over an explicit weighted team/individual objective?):
+> No. Proposition 5 shows that, with a detached critic, the gap regulariser has the same expected update as
+> reward mixing with α = λ/(1+λ); it can differ only through its estimator. We tested this prediction with two
+> matched mixing controls in a pre-registered CityFlow study (10 training runs per method). The explicit
+> weighted objective was better on every confirmatory measure:
+> - **Travel time:** the regularised methods were 26.1 s [25.0, 27.1] and 29.0 s [24.1, 33.8] slower than their matched mixing controls.
+> - **Network-wide exploitability:** they were higher by 17.8 [11.2, 24.3] and 29.0 [19.4, 38.6] (all p_Holm ≤ 10⁻⁴).
+> - **Messages:** the gated mixing control also sent 57 % fewer messages.
+>
+> In exploratory analyses over observation noise, message loss, controller failures, other demand files,
+> +30 % demand, transfer to Hangzhou and greedy execution, the mixing controls were never worse in absolute
+> travel time. We have revised the paper to present the regulariser as reward shaping and to recommend the
+> explicit weighted objective in practice.
+> *(If the Phase-3 core is run: add "In additional evaluation-only sweeps … [result, whichever way it goes]".)*
+
+**R2-15** (in which conditions is NashGAT-MARL practically preferable?):
+> We now state this explicitly, separating demonstrated advantages from hypotheses.
+>
+> *Demonstrated:* against an always-on graph-attention controller trained on the team reward (GNN-MAPPO),
+> NashGAT-MARL sends 54 % fewer messages, has a 13 s lower travel time and is less exploitable. Against
+> team-reward MAPPO, it is 5.5 s faster, with lower exploitability on average (not significant after
+> correction).
+>
+> *Not observed:* any condition in which it outperforms independent PPO, plain reward mixing or MaxPressure.
+> This includes heavy demand, where it degrades more.
+>
+> *Hypotheses:* under observation noise, controller failures and transfer, it loses less performance than
+> the individual-reward methods. This property is shared by all team-reward methods, and the absolute gap
+> was not closed at the severities tested. Whether it closes at higher severities is [reported in an
+> exploratory sweep | stated as an open hypothesis].
+>
+> We therefore no longer claim a practical advantage for NashGAT-MARL over simpler alternatives. Its
+> contribution is the formal reduction and the controlled measurement study that tests it.
