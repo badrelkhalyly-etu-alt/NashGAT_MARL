@@ -1,0 +1,69 @@
+{
+ "audit": {
+  "checks": {
+   "manifest_files": 352,
+   "manifest_mismatch": [],
+   "campaign_status": {
+    "jobs": 70,
+    "complete": 70,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 0,
+    "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "updated_utc": "2026-12-03T20:13:06Z"
+   },
+   "c04_zip": "NashGAT_revision_128ae4c022_20261203T003622Z.zip",
+   "run_output_hashes_verified": 140,
+   "markers_verified": 70,
+   "source_models_verified": 70,
+   "c04_model_pt_hashed_from_zip": 70,
+   "br_state_consistent": 70,
+   "agent_records": 840,
+   "simulator": {
+    "module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143",
+    "module_matches_validated": true,
+    "session_wheel_sha256": "59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791",
+    "wheel_matches_content_addressed_store": true,
+    "wheel_reused_from_cache_not_recompiled": true
+   }
+  },
+  "problems": [],
+  "ok": true
+ },
+ "operations": {
+  "first_start_utc": "2026-12-03T08:28:21Z",
+  "final_status_utc": "2026-12-03T20:13:06Z",
+  "elapsed_h": 11.745833333333334,
+  "jobs_with_multiple_starts": {
+   "br_nashgat_s0": 2,
+   "br_nashgat_s1": 2,
+   "br_nashgat_s2": 2,
+   "br_nashgat_s3": 2,
+   "br_nashgat_s4": 2,
+   "br_nashgat_s5": 2,
+   "br_nashgat_s6": 2,
+   "br_nashgat_s7": 2
+  },
+  "n_jobs_with_multiple_starts": 8,
+  "sum_job_time_h": 86.29161576440777,
+  "median_job_time_h": 1.352787192203472,
+  "per_agent_train_s_median": 189.12009802500052,
+  "per_agent_eval_s_median": 186.68033573700177,
+  "per_agent_total_s_median": 375.20418635700116,
+  "per_agent_total_s_p90": 461.2414204629997,
+  "s_per_episode_median": 9.38010465892503,
+  "train_s_per_episode_median": 9.456004901250026,
+  "eval_s_per_episode_median": 9.33401678685009,
+  "baseline_eval_s_median": 176.87930224600132,
+  "by_method_job_h": {
+   "ippo": 1.165167781532779,
+   "mappo": 0.9135728642515278,
+   "gnn_mappo": 1.392498155983196,
+   "nash_mappo": 1.0083022848793048,
+   "nashgat": 1.3710297929243056,
+   "mix_mappo": 1.3920662307280554,
+   "mix_gat_mappo": 1.5409442427001396
+  },
+  "note": "time_s is the sum over sessions of the per-agent work (agents finished before an interruption are kept, the interrupted agent is recomputed from scratch); wall-clock is shared by 8 parallel processes."
+ }
+}

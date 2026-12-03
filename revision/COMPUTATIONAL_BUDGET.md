@@ -181,3 +181,27 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 | **Everything still to run** | | | | **≈ 53 – 81 h** (v0.6: 105–149 h) |
 
 **c06 dependencies and cost.** Each c06 job requires the `DONE.json` of its c04 run under the same results root (`commit_128ae4c022a4/c04_cityflow_main/runs/...`, on Drive), which exists for all 70. c06 needs Drive (long campaign) and resumes per agent (`br_state.json`) after a disconnection. One session of ≈ 10–15 h, or two.
+
+## Update v0.8 (2026-12-03, after c06_full_br at commit 128ae4c)
+
+**Measured on c06 (8 workers).** Source: `results/revision/analysis/c06_audit.json` (`operations`).
+
+- First start 2026-12-03 08:28:21 UTC; final status 20:13:06 UTC: **11 h 45 min elapsed, including one session loss** (≈ 14:30–14:41 UTC; 8 NashGAT-MARL jobs resumed per agent). Forecast v0.7: 9.5–15 h.
+- Summed job time 86.3 process-hours (median 1.35 h per job; by method 0.91 h MAPPO … 1.54 h Mix-GAT-MAPPO), i.e. ≈ 10.8 h of ideal 8-way wall-clock.
+- Per agent deviation (20 training + 20 evaluation episodes): median 375 s (p90 461 s); **≈ 9.4 s per episode per process** at 8 processes (training 9.5, evaluation 9.3), 25 % above the 7.5 s assumed from c04. By method (training / evaluation s per episode): IPPO 8.0 / 8.0, MAPPO 6.3 / 6.1, NashGAT-MARL 11.6 / 11.3. Baseline evaluation (20 episodes) 128–207 s.
+
+**c07_br_sensitivity re-estimated from these per-method rates** (54 jobs = IPPO, MAPPO, NashGAT-MARL × seeds 0–2 × {b20 init 1, b50 init 0/1, b100 init 0/1, b200 init 0}; per job 12 × (b + 20) + 20 episodes; 70,200 episodes):
+
+- CPU: **≈ 167 process-hours** (median rates), 188 (p90 rates); the protocol's ≈ 166 CPU-h is confirmed.
+- Longest job: NashGAT-MARL b200 ≈ 8.5 h (≈ 42 min per agent).
+- Wall-clock with 8 workers in the runner's job order (jobs are submitted in definition order, so the b200 jobs start late): **≈ 26 h without interruption**; ideal longest-first order would give ≈ 21 h. Conservative (disconnections, slower VM, ×1.3): **≈ 34 h**. This exceeds one Colab session: plan for two sessions; per-agent resume limits the loss per interruption to one agent per running job (≤ 42 min).
+
+| Campaign | Expected – conservative wall-clock |
+|---|---|
+| `c07_br_sensitivity` | **≈ 26 – 34 h** (two sessions) |
+| `c10_communication` | ≈ 1.5 – 2.5 h |
+| `c05_reward_mixing` | ≈ 5 – 7.5 h |
+| `c08_ablations` | ≈ 5 – 7.5 h |
+| `c09_conflict` (incl. 20 best responses at b = 20, now measured at ≈ 1–1.5 h each) | ≈ 6 – 9 h |
+| `c11_scalability` (Hangzhou/New York cost not measured) | ≈ 8 – 12 h (assumed) |
+| **Everything still to run** | **≈ 52 – 73 h** (v0.7: 53–81 h) |

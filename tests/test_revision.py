@@ -675,3 +675,15 @@ def test_validated_cityflow_wheel_is_stored_content_addressed_and_pinned_in_the_
         assert len(so) == 1 and hashlib.sha256(z.read(so[0])).hexdigest() == b["module_sha256"]
         assert f'VALIDATED_CITYFLOW_MODULE_SHA256 = "{b["module_sha256"]}"' in nb_src
         assert f'VALIDATED_CITYFLOW_WHEEL_SHA256 = "{b["wheel_sha256"]}"' in nb_src
+
+
+def test_jinan_intersection_types_and_submitted_subset():
+    """Agent order = sorted intersection ids; {0, 1, 5} is one corner and two edge intersections (c06 analysis)."""
+    from collections import Counter
+    from nashgat.envs.roadnet import load_roadnet
+    net = load_roadnet(ROOT / "data/raw/colight/data/Jinan/3_4/roadnet_3_4.json")
+    deg = Counter(j for _, j, _ in net.neighbour_edges())
+    kind = {k: {2: "corner", 3: "edge", 4: "interior"}[deg[k]] for k in range(len(net.agents))}
+    assert [k for k in kind if kind[k] == "corner"] == [0, 2, 9, 11]
+    assert [k for k in kind if kind[k] == "interior"] == [4, 7]
+    assert [kind[k] for k in (0, 1, 5)] == ["corner", "edge", "edge"]

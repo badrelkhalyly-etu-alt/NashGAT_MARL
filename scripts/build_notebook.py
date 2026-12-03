@@ -556,7 +556,7 @@ assert torch.allclose(logits[0, 0], l2[0, 0]), "agent 0 must only depend on its 
 print(f"decentralisation check passed: agent 0 is unaffected by non-neighbour {far}")
 """)
 code("""
-# Graph message passing: attention weights of agent 5 (an interior intersection) over its neighbours
+# Graph message passing: attention weights of agent 5 (an edge intersection, intersection_2_3) over its neighbours
 ei, alpha = att[0].numpy(), att[1].mean(-1).detach().numpy()
 sel = ei[1] == 5
 print(pd.DataFrame({"sender": ei[0][sel], "receiver": ei[1][sel], "alpha(head mean)": alpha[sel].round(3)}))
