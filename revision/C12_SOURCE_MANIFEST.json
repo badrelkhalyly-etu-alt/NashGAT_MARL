@@ -1,0 +1,253 @@
+{
+ "campaign": "c12_operating_regimes",
+ "label": "EXPLORATORY, evaluation of frozen c04 policies",
+ "source_commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "source_campaign": "c04_cityflow_main",
+ "simulator": {
+  "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143",
+  "cityflow_variant": "deterministic-v1"
+ },
+ "env_config": {
+  "backend": "cityflow",
+  "horizon": 3600,
+  "decision_interval": 10,
+  "yellow_time": 3,
+  "reward_scale": 20.0,
+  "obs_scale": 20.0,
+  "obs_noise_std": 0.0,
+  "demand_scale": 1.0,
+  "departure_jitter": 0,
+  "failed_agents": []
+ },
+ "data_sha256": {
+  "roadnet": "93e6dfd16f18903b803e0ca2f3909d5a9e571b1a903cfcc7b27a6483e62b663c",
+  "flow": "73d19e34806daa40b20f2e1216e01b1e675ea7f646cf55f590402183ad7f606e"
+ },
+ "code_sha256": {
+  "nashgat/__init__.py": "b10c1485f0934fe9766333aa8cd9fa7a532f3a4989c81787c1c13776d48f1267",
+  "nashgat/algos/__init__.py": "e9f405963c6b7a2c1a614043f8fc447eeb47b2cf64ffe225acfd7a14de1e329d",
+  "nashgat/algos/best_response.py": "a48b80920928df508dbbc0ccd670119a4e93628a533d87134b14e255aab39ecf",
+  "nashgat/algos/mappo.py": "cc0b7fadbfae8f188f9ee4c58ebde478f466cec9e76e43fe58353ecd03433fe5",
+  "nashgat/envs/__init__.py": "a14d51eee0febdd0416e6d8722b87701614acf765d7bb2ca4407c5cb61fa8e3b",
+  "nashgat/envs/accounting.py": "54da2b80f3e0c5d9513dc4520fde880c439ed6cc8cbfceb66aab3bf97b3b629f",
+  "nashgat/envs/cityflow_backend.py": "45401577ea97ac9a5ab82f58350c058e719ef7a9ed45b338d3ab1667abbfd3c2",
+  "nashgat/envs/queue_sim.py": "5fa34aa4602b25e0d9638a7b8e3e86942381c9dec0a616384e6ad298165d5390",
+  "nashgat/envs/roadnet.py": "6c7c640f038d70692ed0675f899cabe18d7c64f073acc7d35646d1d1b46628c8",
+  "nashgat/envs/traffic_env.py": "412157cb86f1f3194cee50047311e18121710f8bea7442db43d62ddf8c91c7de",
+  "nashgat/experiment.py": "e70211baac89d9c327d053410041e295348cd41728d0f331918f1e12cadb85ab",
+  "nashgat/games/__init__.py": "2fbe46f089fe90b93e2e7ae5407259ab4385bbcea1c677682516ee398cac918b",
+  "nashgat/games/finite_horizon.py": "1ea4e9709c793c1fb0e1261859a846274eee044929e9a4e3b0b6bddcabe3483e",
+  "nashgat/games/matrix_games.py": "3414d7471005133039612f0d39203d2683c1d5ac63f3bea3f59c1218aa9b5440",
+  "nashgat/games/polymatrix.py": "68dead873b5617cf3053a3f3aeb69293b3689051459e5a854e8bc62f869b2007",
+  "nashgat/graph.py": "e7bb605890341151f87c1a0040bea7ad9cd8fcf2bb5089d78954e558b72b33ee",
+  "nashgat/models.py": "b74717d79ea69b4b1a3e3605b6ffec4cc46f44db8a285fb7743a395183c4488e",
+  "nashgat/report.py": "edc4a4433aa5be43420b4fb4e646d41737f40d1e587f15b3fde8c0f3fd5923ac",
+  "nashgat/rule_based.py": "d4dfef95ccb0fee13ca8503c2839ed44f83c0ac85aa613266cb4bc4ad36ebe42",
+  "nashgat/stats.py": "9bc97415a33770460c75bf3d90cc7020a47451e7cb21dbbd98e32cae78a6efd8",
+  "nashgat/utils.py": "db3f7b090fc3911ac436cbe55fd16c1e9e1139d1f86f80ce4c6d0b53e3720f4c"
+ },
+ "protocol_sha256": "c66da5b4a55f53cab09e9ab7255335a800deabd1bceba74ff72fc7bbcd4740bc",
+ "preregistration_sha256": "458b19e30d7c0f2e402009984f3c7ce8f68755a558e163ac4e0e93a482eb858d",
+ "runs": {
+  "nashgat/seed0": {
+   "model.pt": "22946d31fde75a4941152c189161c899c41c23d61ee263881d8a35abe69ea9e2",
+   "config.json": "4e4d1a6401041ceca1de5ac00ef2b4c4163a1a85f48b9232c8b7226b11a16ede"
+  },
+  "nashgat/seed1": {
+   "model.pt": "372ab3838a6927575539e8b46adaf8513f54248bf3368a4fb0bdb5641f817a62",
+   "config.json": "3fe4c0f766525dcbf315c164e9fbdde85472ac0348af1bc2a004ed1047649d34"
+  },
+  "nashgat/seed2": {
+   "model.pt": "0f87961282d4504a5a4deac6b7988d05d4b31e91236a7c16ef4e4f9f407292ee",
+   "config.json": "8bc70a5a541f1ef350179cdb22bddc1b66974ee5d5de5a3a3523b447f823b5f8"
+  },
+  "nashgat/seed3": {
+   "model.pt": "085b417028265ad67eebfb986b991fcbb63ab0cc51d9b1ae817ea6c75624f095",
+   "config.json": "2c6d2693a610bebafd33838f2c3ea487b38ef9b4a2fa977429679c3e67b2de1c"
+  },
+  "nashgat/seed4": {
+   "model.pt": "2a96fbec279c2c16dd8e627b32e3ca0f85002c900e41326385a02aa90d1e39c5",
+   "config.json": "d1a747f2976abd1110c3d39f08f3d64b08fe099d9b3f50b28bdba43c20e67437"
+  },
+  "nashgat/seed5": {
+   "model.pt": "9486c276b5b9e8f58a674d9016e961b341d50742af49d8011067a4c5ffef5e9a",
+   "config.json": "800c1ac72ef263da2ed059d1a2521e96f36150fb437cc7b2b668d19d4bcb44fe"
+  },
+  "nashgat/seed6": {
+   "model.pt": "e7138991c6cb57124d6824d8259a2f1be12f7a54c70f0b5b1339d0ec2770747c",
+   "config.json": "ccbdd87b8ce0c5f51c9e7334afe79aad33c24160299d658df263edcf5f4fb079"
+  },
+  "nashgat/seed7": {
+   "model.pt": "985217358b9cdc534033e4fecd8c362e9b9b5bd1c25b80870bc3bb7148fc3e4c",
+   "config.json": "e3b31720788c647ea200731a911fb664f9e9dd49982f8acf01f26f4a14ad4dd5"
+  },
+  "nashgat/seed8": {
+   "model.pt": "462f7a4c2c06e6f76378387adac158922d7a1c11f843b0e05fbca482d85ddc3f",
+   "config.json": "9802d207674778ec560e3c418f722c8cdab5cf873a3f1cb173086d168862e493"
+  },
+  "nashgat/seed9": {
+   "model.pt": "fc87aac126027d87e387b94ca6e60aa6afce5761a77edaa0f7262ccb9dcf2925",
+   "config.json": "aab9db52d92a2db30db0701e05b276aab3101a84b1e0a591e15245e417e4ca4b"
+  },
+  "ippo/seed0": {
+   "model.pt": "8bbfdaec303fa0dc2a88c9aab34bfffec89a69e6d7ed6da2a92941bda63f7e24",
+   "config.json": "05a33bd1141dce75bdd282f7ff8022df10b33d4128cb6af6e547eba46c76d33f"
+  },
+  "ippo/seed1": {
+   "model.pt": "a8b1d1c9d97741fed5ee8f150e13f4bd7b057dfcda04cb5bd386b3a9a550cdb4",
+   "config.json": "1be0daa8b2b36765f9a868c4ee820c51623d2d79e53a5853119ab0317e9ccf95"
+  },
+  "ippo/seed2": {
+   "model.pt": "090bb55eafb67c20d1f68168f6c6863a21fb0a9b403a3cb6847c9816113712d6",
+   "config.json": "7143bec921b4022465bed24453d8d7be01080db2c59141fd6252d8d3ece5ea2d"
+  },
+  "ippo/seed3": {
+   "model.pt": "33ef99735cc4a7c280ca749cf7290cfcea3af94902bcf9454a0039de196f2cb6",
+   "config.json": "1f4dce5f73580790bc48706d1d8c9634d108d6e8035cc75cbaa92e539d5ceba9"
+  },
+  "ippo/seed4": {
+   "model.pt": "bc3bf654cb67a9663f6105f1fe82e82fc5ae7dc35e164537e7626c67dc69d192",
+   "config.json": "81b23adb7fd8bd097476b0d89d8c592d34bfcf89e816e0ce0c5d0c8c5eef681a"
+  },
+  "ippo/seed5": {
+   "model.pt": "1e9f7f984a1ab259fa7d49d84c3c6fa7bfcec267dd64f30a5cec5ccd87da3d8e",
+   "config.json": "7ad9a99a1fa9b591a5fd5622748e72c1abfff1762dd9ee291ae5f24d0e67def5"
+  },
+  "ippo/seed6": {
+   "model.pt": "946c83817272f615253940d8b08341dc739743fbc0f10451c647eeda2dd54493",
+   "config.json": "e89cdcba3e9e46363e7049d643390111e0526d8befc068ced25b2f6abcc4273c"
+  },
+  "ippo/seed7": {
+   "model.pt": "107ac0edbdd7394a5a6884ad63ae0f67a4b360630effa8d6ed4a88cc1db7967c",
+   "config.json": "09ee3591d2be4cf17823abb1a4cda222b7e3e03c2ae296c3fe419b70ce506e68"
+  },
+  "ippo/seed8": {
+   "model.pt": "1205b7f6f7fb1a26c6616211586d97d2de8aa5e231b66656659644de7a14c53d",
+   "config.json": "281a21d2d5ab0b5c5dc9e42bdd8112733bb30c52b7749256b7cac9457a5fc1b9"
+  },
+  "ippo/seed9": {
+   "model.pt": "7b3c86ef8e465c082c14fb87165f6a246df44ea799c29daad5e429cfba945cfa",
+   "config.json": "866a32cefbcfbdc81a23cd225e8b4547d48192b917f60ab618ecc890f4a2a0db"
+  },
+  "mappo/seed0": {
+   "model.pt": "769905ab200827576e245b11f5d6199ba6d4229acbacdbad4b66f9f0fe555414",
+   "config.json": "5688684bbbb6b617692a403137d0487b843f207c6b51af8877e1fa1a7e43ecc7"
+  },
+  "mappo/seed1": {
+   "model.pt": "4c9902c76efb77691cb8256c1b2a173656467602d34811635f9e7ecfcb9dd384",
+   "config.json": "a553df3250360f2433fe03b60b8edf00a49fe26738713e1c0afa201ad9f0a244"
+  },
+  "mappo/seed2": {
+   "model.pt": "77306add4f538529c27852fca8d99c0e05dfc7a164a7695f2c647ce8a2bf2a0e",
+   "config.json": "b3e6350689df3fd750ab62cc0dc124bf6ca9936aeca4ec885495190e6e06400d"
+  },
+  "mappo/seed3": {
+   "model.pt": "a4080351795484f1eb847a8785c08f2be1fbef7087aace6ee168e0f9f3102521",
+   "config.json": "d76067fcb6a05f2b894b3ebf1442fac571d4fc4315096e7a5ad149d24323f846"
+  },
+  "mappo/seed4": {
+   "model.pt": "ad6951346748eb8add21163ae602de6bff36f43fffdae2cbed8ea920f3ee0b63",
+   "config.json": "4b907ea1386f0faa901e7257fc1282c9ce94f8135a4c8a0145e8f8ca4bd13ee0"
+  },
+  "mappo/seed5": {
+   "model.pt": "33e19ab70524c3c90b72a3312936c9ad7ad75cd74621d335d85473d91fc3dc6b",
+   "config.json": "675e6564cf138f15c475ea4e2b33b67c77e7423296197adfc2d3ebc93ca2eb4e"
+  },
+  "mappo/seed6": {
+   "model.pt": "f416bed72f793fa4999fd81c2b2a0723467eff9c6dcf01d613829fb5cf060b31",
+   "config.json": "595d998272ffacc441a8a5e0dabb4637b672ef2040d4a14b51c847fffc3a9049"
+  },
+  "mappo/seed7": {
+   "model.pt": "a3df1a2373324cec5bed7ac418332208d0d49e014e997c4b990bea288ce0647e",
+   "config.json": "f7849af5a1243398a2a7cdee11c5fad7f2a57ce69e866fcedf231f5015a0bf5b"
+  },
+  "mappo/seed8": {
+   "model.pt": "0f3998326cb76ba700f09a8af07653a7eb347fbb28d86df7ff3c69f7e47c1999",
+   "config.json": "cb6d4b906bb260873ca77ea3ae6a18ad96c4a508694b82cef243f58e236660a4"
+  },
+  "mappo/seed9": {
+   "model.pt": "ed59072b2c04e7e58a55f5d92d4bbddd63936978235a689ac22d469370e7ee02",
+   "config.json": "994574a4efa802e5651be4a89582cdf45d3c707dc24175d11f32907071face95"
+  },
+  "mix_mappo/seed0": {
+   "model.pt": "7b8365634d7e17e5c90d8714fc6624af093f023ababee2cdca49d7e2253c5914",
+   "config.json": "3af6855be2fc775e9cd20838160ebe99221152322a1749a4777f81edb38d259f"
+  },
+  "mix_mappo/seed1": {
+   "model.pt": "c3b994ae059aab4b6e2008eb40f9d44e6853e525e41d04b2288a4b392ecdc3fd",
+   "config.json": "51d7b0b5cbbb7d9df8ec78e9d18844b63a089026fa5c633ed75f880e3ea0cedf"
+  },
+  "mix_mappo/seed2": {
+   "model.pt": "7993f10518b91803c1f10b4a199de147561563c723a0e9f0d277c7ebdf5c5148",
+   "config.json": "e162d4c9c9d6f8a5fb3c84d4eaad2b8fd3fab22d83858a5bd176b2dd805ab6ad"
+  },
+  "mix_mappo/seed3": {
+   "model.pt": "c709b4033d127efb7ad7c0044daed40f3d252adce80217c33b5e1648d993b3f1",
+   "config.json": "06e6dfb93f69e203779c5aab7b616646c171fb33b28315d0c49340d8f3761216"
+  },
+  "mix_mappo/seed4": {
+   "model.pt": "57e1063eefccb73123f8a2e9b05bb9e3df597451295570c4dcc02065d8b46b43",
+   "config.json": "7af56f987ded5918b2027decfc956ff21d68968e68cda977042b57f82e4f1da9"
+  },
+  "mix_mappo/seed5": {
+   "model.pt": "d2ac6ac9b77aa23b0b98663bc3ee46399b13f12e39c8eda0775c812a1c50f462",
+   "config.json": "5074bb0f199529b2a2b264ef5af66b364adfe63b770ff7fc005e87e086fff8f2"
+  },
+  "mix_mappo/seed6": {
+   "model.pt": "3357f12a8535b80ecaa369b42b554f5f6aa06e4f9a8216230b93ead168feab3f",
+   "config.json": "b3cb3947234ee2c31f5a23ede501ba3d65479dfd1b9851a4c1e5235938b9e7af"
+  },
+  "mix_mappo/seed7": {
+   "model.pt": "cabb8e8eef392e13f210c5bd1c6c17cf13a6a382e2ec1f316828f168edd1ec38",
+   "config.json": "68e39730de3d2f9aa1317dd5e16d085f57244cb71e580328e835e87f0bc870e9"
+  },
+  "mix_mappo/seed8": {
+   "model.pt": "1456b372decdb45d3e37556964e8ffd54056232274308cee8f8b4a96299746e5",
+   "config.json": "6d13befa8c27eed200e007ea0a8f1f8602928db22545fd0a57e5606918e1c50c"
+  },
+  "mix_mappo/seed9": {
+   "model.pt": "587d000185b8dbaf41eeb71bf101ecb6b9e34830b84845b0a8f881ccda1a2a1c",
+   "config.json": "2362753adaf0899071098ccb5d211c8018ba86947baaa7838c7958f6e8b68649"
+  },
+  "mix_gat_mappo/seed0": {
+   "model.pt": "a6aee3e9d834aed27641f951e62f070a4834cd58b47fdb82f356cf77244e8d79",
+   "config.json": "cdb6a08779817c84b1b43f53f86251c2282240cb7cabe875c4f839e55af4030b"
+  },
+  "mix_gat_mappo/seed1": {
+   "model.pt": "7a917b3371d268b1df5f64640b5317509115e3d6679b778af5c0b108a3dc1140",
+   "config.json": "7d940a6d78e07e49ffa3c582a276c31b813948e200ce0e3e8976bb14736c1d12"
+  },
+  "mix_gat_mappo/seed2": {
+   "model.pt": "4e28c2882174c9b9d65c297978630b4109aea95023ddc736e95ff3de41ecbbdc",
+   "config.json": "ded9268012c6e123d70f18b3c2207f877322cf981858ebc5c604396831de2459"
+  },
+  "mix_gat_mappo/seed3": {
+   "model.pt": "af1bc6f530b88365dc7ca70ba21c0e4c6aabaf91ab0c16060644e7f8824a4f9c",
+   "config.json": "81bf1486c73eaad7903293fac5759a9bccc31d8abc848359dbed18868c88a756"
+  },
+  "mix_gat_mappo/seed4": {
+   "model.pt": "3e4e544de0225a52815beeff2960723c162922d5d8af0f22a47ded4d47ee8a37",
+   "config.json": "b82060b9ddee7a55823b66be3dad4fabfe75a90d36247b3d84b43abb97bf6e06"
+  },
+  "mix_gat_mappo/seed5": {
+   "model.pt": "f2c38b97a4e20980e727c2bde41b2dbd67bcad35a90f0751d7d0da179acebd64",
+   "config.json": "e27b5163abf6ad8ed98fbcccc277e566557bd3b4b1a10b5938c08f3400c5d0fe"
+  },
+  "mix_gat_mappo/seed6": {
+   "model.pt": "af873a421971479fa3291b98b493d70b2f54a4df5112f4c22346562abf8fcaef",
+   "config.json": "b4be210b3d2f9fd2a05b7074a033aa6a5f3ce51cbf1f57578928a28ea5317ac9"
+  },
+  "mix_gat_mappo/seed7": {
+   "model.pt": "8163b0d0777bb489bd8f5892dc50cc5863f1d310406bdea5fd3cf3a4f26cc4e5",
+   "config.json": "6657dd13d9f2b56f8927addebcd899e9dc1bcc8b9525b60df4ac6a4b181388ba"
+  },
+  "mix_gat_mappo/seed8": {
+   "model.pt": "82420a1662498a4c0a462d9de3d37c8fe0b55e2fc165127576c8c8116c528ce4",
+   "config.json": "6c48bd1d00b9105ff79a0d1fe41b5357384b84219e9b63b811e16556f49c7959"
+  },
+  "mix_gat_mappo/seed9": {
+   "model.pt": "9dd7d28e7fdc179ba7eabb78af18283a89d2b29460200a65b41c79889a32c3ea",
+   "config.json": "e7603bc3de5ab909b5ac176771842ccd604f3a2f77fe9ce5ee2c82b453edafde"
+  }
+ }
+}

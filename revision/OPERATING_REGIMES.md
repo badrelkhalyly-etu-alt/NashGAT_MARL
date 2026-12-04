@@ -73,6 +73,18 @@ by existing evidence.
 
 ## 3. Targeted exploratory experiments (pre-specified; NOT run; needs authorisation)
 
+> **Update 2026-12-04.** The reduced variant (E1, E3, E4; 5 learned methods plus MaxPressure and FixedTime)
+> was authorised for preparation. It is implemented as campaign `c12_operating_regimes`, which has **not
+> been run**. Its design and analysis are fixed in `revision/C12_PREREGISTRATION.md`, which takes
+> precedence over this section where they differ. The main differences are:
+> - per-condition demand realisations;
+> - a primary family of 120 absolute-ATT tests;
+> - a practical threshold of −5 s;
+> - the MAPPO attribution rule;
+> - one-sample tests against the rules.
+>
+> E2 remains in c10, and E5 is deferred.
+
 ### 3.1 Design principles (fixed before any run)
 - **Frozen models only**: the 70 c04 policies (commit 128ae4c). No training, except the E5 deviation
   learners, which use the existing best-response code.

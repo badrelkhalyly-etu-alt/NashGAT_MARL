@@ -912,6 +912,15 @@ Manuscript mathematics-4691211. This part runs **only in `REVISION` mode** and n
 | `c04_cityflow_main` | long, gated | confirmatory CityFlow comparison (5 methods + 2 reward-mixing controls × 10 seeds) | see `revision/COMPUTATIONAL_BUDGET.md` |
 | `c06_full_br` | long, gated | 12-agent best response of every c04 model | see the budget |
 | `c05_reward_mixing`, `c07_br_sensitivity`, `c08_ablations`, `c09_conflict`, `c10_communication`, `c11_scalability` | long, gated | exploratory mechanism, best-response budget, ablation, conflict, communication and scalability studies | see the budget (≈ 510 CPU-h remaining, ≈ 128–207 h at 8 processes) |
+| `c12_operating_regimes` | long, derived | **exploratory, evaluation only**: the frozen c04 policies of NashGAT-MARL, IPPO, MAPPO, Mix-MAPPO and Mix-GAT-MAPPO (10 seeds) and MaxPressure/FixedTime under observation noise (E1), controller failures (E3), heavy and directional demand (E4); 153 jobs, 10,400 episodes (`revision/C12_PREREGISTRATION.md`) | ≈ 28 process-h, ≈ 3.5–5 h |
+
+**`c12_operating_regimes` (derived campaign).** It runs at a commit later than the one that trained the policies (128ae4c), so it reads them from that commit's results directory next to its own: `DRIVE_DIR/commit_128ae4c022a4/c04_cityflow_main/runs`. It therefore needs `USE_DRIVE = True` and the same `DRIVE_DIR` as c04. Before anything runs, the campaign checks four things:
+1. the frozen protocol is unchanged;
+2. the pre-registration is the pinned one;
+3. `c02_determinism` and `c02_pilot` passed at 128ae4c in that directory;
+4. for every job, before its policy is loaded, the following match `revision/C12_SOURCE_MANIFEST.json`: the `nashgat` package (file by file), the Jinan data, the CityFlow module, and the run's commit, `model.pt` and `config.json`.
+
+Its results go to the new commit's own directory, and nothing is written under the 128ae4c directory. Run it only after `c07_br_sensitivity` has finished.
 """)
 code("""
 # ---- 10.1 fetch the code to run: one immutable commit, verified
@@ -1035,6 +1044,21 @@ if MODE == "REVISION":
     if p.exists():
         display(pd.DataFrame(json.loads(p.read_text())["runs"])[["backend", "controller", "avg_travel_time", "throughput",
                                                                  "total_queue", "wall_s"]].round(2))
+    p = R / "c12_operating_regimes/CAMPAIGN_STATUS.json"
+    if p.exists():  # progress and raw per-condition means only; the pre-registered analysis is analyse_c12.py
+        print("c12_operating_regimes (EXPLORATORY):", json.loads(p.read_text())["counts"])
+        _rows = []
+        for f in sorted((R / "c12_operating_regimes").glob("*/seed*/E*/results.json")):
+            for c, rec in json.loads(f.read_text())["conditions"].items():
+                _rows.append({"method": f.parts[-4], "condition": c,
+                              "ATT": float(np.mean([e["avg_travel_time"] for e in rec["episodes"]]))})
+        for f in sorted((R / "c12_operating_regimes/rules").glob("E*/results.json")):
+            for c, rec in json.loads(f.read_text())["conditions"].items():
+                for pol in rec["episodes"][0]:
+                    _rows.append({"method": pol, "condition": c,
+                                  "ATT": float(np.mean([e[pol]["avg_travel_time"] for e in rec["episodes"]]))})
+        if _rows:
+            display(pd.DataFrame(_rows).pivot_table(index="condition", columns="method", values="ATT").round(1))
     rd = R / "c01_reproduction_seed0"
     if any(rd.glob("*/seed0/eval.json")):
         subprocess.run([sys.executable, "scripts/revision/compare_reproduction.py", str(rd), "--orig", str(RESULTS / "traffic"),

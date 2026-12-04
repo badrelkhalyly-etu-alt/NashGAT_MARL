@@ -205,3 +205,43 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 | `c09_conflict` (incl. 20 best responses at b = 20, now measured at ≈ 1–1.5 h each) | ≈ 6 – 9 h |
 | `c11_scalability` (Hangzhou/New York cost not measured) | ≈ 8 – 12 h (assumed) |
 | **Everything still to run** | **≈ 52 – 73 h** (v0.7: 53–81 h) |
+
+## Update v0.9 (2026-12-04, c12_operating_regimes prepared; nothing run)
+
+**New exploratory campaign `c12_operating_regimes`** (pre-registered in `revision/C12_PREREGISTRATION.md`).
+- **What it runs:** evaluation only, no training.
+  - Frozen c04 policies of NashGAT-MARL, IPPO, MAPPO, Mix-MAPPO and Mix-GAT-MAPPO (10 seeds each), plus MaxPressure and FixedTime.
+  - 20 conditions: E1 noise ×5, E3 failures ×10, E4 demand ×5.
+  - 10 common episodes per condition.
+- **Volume:** 153 jobs, 10,000 learned episodes and 400 rule episodes.
+
+**Cost.**
+- **Rates used:** the c06 per-method rates at 8 processes, i.e. job time ÷ 500 episodes. That gives IPPO 8.4, MAPPO 6.6, NashGAT-MARL 9.9, Mix-MAPPO 10.0 and Mix-GAT-MAPPO 11.1 s per episode.
+- **Adjustments:**
+  - about 1 s per episode to build the environment, since every episode has its own environment seed;
+  - ×1.3 for the E4 demand.
+- **Process time:** **≈ 31 process-hours** (≈ 2,180 s per model). The rules take ≈ 0.5 h.
+- **Wall-clock:** **≈ 4 h expected, ≈ 5 h conservative**, with 8 workers in one session.
+- **Longest job:** about 20 min (Mix-GAT-MAPPO, E3: 100 episodes). An interruption loses at most one condition, about 2 min per running job.
+
+**Execution and priority.**
+- **Commit:** c12 runs at a new commit (cross-commit provenance checks, `regime_eval.py`). It therefore needs its own notebook session (`REPO_COMMIT` = the c12 commit). The c04–c11 campaigns all run at 128ae4c and can be chained in the c07 sessions.
+- **Priority:**
+  1. c07 (running, must not be interrupted);
+  2. c10;
+  3. c05, c08, c11, which answer other reviewer comments;
+  4. **c12**;
+  5. c09.
+- **Effect on the total:** c12 adds 4–5 h (≈ 7 %), from 52–73 h to **≈ 56–78 h**.
+- **If the deadline is short:** c12 can run right after c07/c10, because it is a single session and needs no new training. That would move c05/c08/c11 back by about 5 h. The decision is the authors'.
+
+| Campaign | Expected – conservative wall-clock |
+|---|---|
+| `c07_br_sensitivity` | ≈ 26 – 34 h (running) |
+| `c10_communication` | ≈ 1.5 – 2.5 h |
+| `c05_reward_mixing` | ≈ 5 – 7.5 h |
+| `c08_ablations` | ≈ 5 – 7.5 h |
+| `c11_scalability` | ≈ 8 – 12 h (assumed) |
+| `c12_operating_regimes` (exploratory) | ≈ 4 – 5 h |
+| `c09_conflict` | ≈ 6 – 9 h |
+| **Everything still to run** | **≈ 56 – 78 h** |

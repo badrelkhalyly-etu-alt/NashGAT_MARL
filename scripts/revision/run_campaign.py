@@ -50,6 +50,7 @@ MAIN5 = ["ippo", "mappo", "gnn_mappo", "nash_mappo", "nashgat"]
 # a = lambda/(1+lambda) = 1/3 matched to lambda = 0.5 (Prop. 4), MLP and gated-GAT versions.
 MIXING = ["mix_mappo", "mix_gat_mappo"]
 SEEDS10 = list(range(10))
+C12_SOURCE_COMMIT = "128ae4c022a4c14313676ca47ef672388c274d5b"  # = regimes_design.SOURCE_COMMIT (tested)
 
 # name -> (class, status, purpose)
 CAMPAIGNS = {
@@ -85,6 +86,10 @@ CAMPAIGNS = {
     "c11_scalability": ("long", "gated", "Training and inference timing on Jinan/Hangzhou/New York; Hangzhou "
                                          "training 5 methods x 5 seeds; "
                                          "zero-shot transfer of c04 actors; New York fine-tuning (50 episodes)"),
+    "c12_operating_regimes": ("long", "derived", "EXPLORATORY, evaluation only: frozen c04 policies of 5 methods "
+                                                 "(10 seeds) and MaxPressure/FixedTime under observation noise (E1), "
+                                                 "controller failures (E3), heavy and directional demand (E4); "
+                                                 "pre-registered in revision/C12_PREREGISTRATION.md"),
 }
 
 
@@ -185,6 +190,39 @@ def gate(name: str, root: Path) -> None:
         raise PermissionError(f"{name} is gated until the technical validation has passed: {why}")
 
 
+def derived_gate(name: str, root: Path) -> Path:
+    """Gate of a 'derived' campaign (c12): evaluation only, of policies produced at the SOURCE commit and read
+    from that commit's results directory next to this one. Requires the frozen protocol unchanged, the c12
+    pre-registration pinned in its manifest, and the technical gate (c02_determinism, c02_pilot) passed at the
+    source commit in the source directory. Code, data, simulator and model identity are checked again by every
+    job (regime_eval.py) before a policy is loaded. Returns the source results directory."""
+    import regimes_design as D
+
+    ok, why = protocol_frozen()
+    if not ok:
+        raise PermissionError(f"{name}: {why}")
+    man = json.loads((ROOT / "revision/C12_SOURCE_MANIFEST.json").read_text())
+    if D.file_sha256(ROOT / "revision/C12_PREREGISTRATION.md", normalise_eol=True) != man["preregistration_sha256"]:
+        raise PermissionError(f"{name}: revision/C12_PREREGISTRATION.md differs from the version pinned in its manifest")
+    src = Path(root).parent / f"commit_{D.SOURCE_COMMIT[:12]}"
+    for camp, job, out, test in (
+            ("c02_pilot", "pilot_check", "pilot_report.json",
+             lambda r: r.get("passed") is True and r.get("resume", {}).get("training_history_identical") is True
+             and r.get("resume", {}).get("repeat_history_identical") is True),
+            ("c02_determinism", "determinism_probe", "determinism_probe.json",
+             lambda r: r.get("failures") == [] and r.get("installed_variant") == "deterministic-v1")):
+        cdir = src / camp
+        try:
+            ident = json.loads((cdir / "CAMPAIGN_IDENTITY.json").read_text())
+            mk = json.loads((cdir / "markers" / f"{job}.json").read_text())
+            rep = json.loads((cdir / out).read_text())
+        except (OSError, ValueError) as e:
+            raise PermissionError(f"{name}: technical gate of the source commit not found under {src} ({e})")
+        if ident.get("commit") != D.SOURCE_COMMIT or mk.get("commit") != D.SOURCE_COMMIT or                 mk.get("output_sha256") != hashlib.sha256((cdir / out).read_bytes()).hexdigest() or not test(rep):
+            raise PermissionError(f"{name}: {camp}/{out} under {src} is not a passed gate of commit {D.SOURCE_COMMIT[:10]}")
+    return src
+
+
 def campaign_jobs(name: str, root: Path) -> list[dict]:
     out = str(root / name)
     o = Path(out)
@@ -193,6 +231,8 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
         raise KeyError(f"campaign {name} is announced but not implemented yet (see revision/REVISION_PLAN.md)")
     if status == "gated":
         gate(name, root)
+    if status == "derived":
+        src_root = derived_gate(name, root)
     if name == "c00_cityflow_smoke":
         return [{"name": "cityflow_smoke", "cmd": [PY, "scripts/revision/cityflow_smoke.py", f"{out}/cityflow_smoke.json"],
                  "done": o / "cityflow_smoke.json", "after": []}]
@@ -358,6 +398,23 @@ def campaign_jobs(name: str, root: Path) -> list[dict]:
                                      name=f"ny_ft_{m}_s{s}", tag="ft50", after=["bench_newyork"],
                                      requires=c04 / m / f"seed{s}" / "DONE.json"))
         return jobs
+    if name == "c12_operating_regimes":
+        import regimes_design as D
+
+        src = src_root / D.SOURCE_CAMPAIGN / "runs"
+        jobs = []
+        for e in D.EXPERIMENTS:  # priority E1 > E3 > E4; rules first in each block (cheap)
+            jobs.append({"name": f"reg_{e}_rules", "after": [], "done": o / "rules" / e / "DONE.json",
+                         "cmd": [PY, "scripts/revision/regime_eval.py", "rules", "--experiment", e,
+                                 "--out", f"{out}/rules/{e}"]})
+            for m in D.METHODS:
+                for s in D.SEEDS:
+                    run = src / m / f"seed{s}"
+                    jobs.append({"name": f"reg_{e}_{m}_s{s}", "after": [], "requires": run / "DONE.json",
+                                 "done": o / m / f"seed{s}" / e / "DONE.json",
+                                 "cmd": [PY, "scripts/revision/regime_eval.py", "model", "--run", str(run),
+                                         "--experiment", e, "--out", f"{out}/{m}/seed{s}/{e}"]})
+        return jobs
     raise KeyError(f"unknown campaign {name}")
 
 
@@ -368,7 +425,8 @@ def marker_path(cdir: Path, job: dict) -> Path:
 def cmd_sha256(job: dict, root: Path) -> str:
     """Hash of the job's command with the interpreter and the campaign root abstracted away, so a
     campaign restored under another root (Drive vs local) keeps its identity."""
-    parts = [str(x).replace(str(root), "<ROOT>").replace("\\", "/") for x in job["cmd"][1:]]
+    src = str(Path(root).parent / f"commit_{C12_SOURCE_COMMIT[:12]}")  # c12 reads the source commit's directory
+    parts = [str(x).replace(str(root), "<ROOT>").replace(src, "<SOURCE>").replace("\\", "/") for x in job["cmd"][1:]]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 
@@ -466,7 +524,7 @@ def main() -> None:
                     jobs = campaign_jobs(n, Path(a.root))
                     prog = f"{sum(is_complete(Path(a.root) / n, j, Path(a.root)) for j in jobs)}/{len(jobs)} jobs"
                 except PermissionError:
-                    prog = "protocol not frozen"
+                    prog = "gate not passed"
             print(f"{n:26s} {cls:5s} {status:8s} {prog:20s} {purpose}")
         return
     if not a.root:
