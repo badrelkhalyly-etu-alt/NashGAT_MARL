@@ -1,0 +1,4 @@
+
+=== start 2026-12-04T11:06:46Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mappo/seed2 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c07_br_sensitivity/mappo/seed2/b50_init0 --agents all --episodes 50 --eval-episodes 20 --dev-seed-offset 0
+{"run": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mappo/seed2", "sum_gain_raw": 88.01878548182593, "time_s": 8510.287218474998}
+=== end rc=0 wall_s=8527.9

@@ -1,0 +1,10 @@
+{
+ "job": "br_mappo_s1_b200_i0",
+ "rc": 0,
+ "wall_s": 25613.940809965134,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "4d403a578170394c3a68ea479c8686865d02880dc56ecdf2babde30416e2fc0b",
+ "output": "mappo/seed1/b200_init0/DONE.json",
+ "output_sha256": "f0bbe5a8b97f9ea122493e6b4c0fa48efc704eb44555b556c055377c8446e93e",
+ "finished_utc": "2026-12-04T17:29:24Z"
+}

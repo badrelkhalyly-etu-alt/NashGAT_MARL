@@ -1,0 +1,6 @@
+
+=== start 2026-12-03T23:24:30Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/ippo/seed0 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c07_br_sensitivity/ippo/seed0/b200_init0 --agents all --episodes 200 --eval-episodes 20 --dev-seed-offset 0
+
+=== start 2026-12-04T06:43:18Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/ippo/seed0 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c07_br_sensitivity/ippo/seed0/b200_init0 --agents all --episodes 200 --eval-episodes 20 --dev-seed-offset 0
+{"run": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/ippo/seed0", "sum_gain_raw": 21.312706134797025, "time_s": 26059.865409147995}
+=== end rc=0 wall_s=2065.4

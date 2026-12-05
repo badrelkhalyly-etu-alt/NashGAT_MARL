@@ -245,3 +245,24 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 | `c12_operating_regimes` (exploratory) | ≈ 4 – 5 h |
 | `c09_conflict` | ≈ 6 – 9 h |
 | **Everything still to run** | **≈ 56 – 78 h** |
+
+## Update v1.0 (2026-12-05, after c07_br_sensitivity at commit 128ae4c)
+
+**Measured on c07 (8 workers, two Colab sessions).** Source: `results/revision/analysis/c07_audit.json` (`operations`).
+- First start 2026-12-03 23:24:30 UTC, final status 2026-12-05 06:37:29 UTC: **31.2 h elapsed** (forecast v0.8: 26–34 h), including the gap between the two sessions; 16 of 54 jobs were resumed per agent.
+- Summed job time **189.8 process-hours** (forecast v0.8: 167 median, 188 p90; +14 % on the median). Median job 3.1 h for each method. Per episode (deviation training + evaluation) 9.6–10.1 s per process, the c06 rate.
+
+**What is left (all at commit 128ae4c, except c12).** The c07 overrun is applied as a sensitivity (×1.14) to the conservative column.
+
+| Order | Campaign | Expected – conservative wall-clock | Answers |
+|---|---|---|---|
+| 1 | `c10_communication` | ≈ 1.5 – 3 h | R1-04, R2-12/13/14 (p = 1), R2-26 |
+| 2 | `c05_reward_mixing` | ≈ 5 – 8.5 h | R2-12/13/14, R2-07/R2-15 (α sweep) |
+| 3 | `c08_ablations` | ≈ 5 – 8.5 h | R1-05, R2-13 |
+| 4 | `c11_scalability` | ≈ 8 – 14 h (Hangzhou/New York cost assumed) | R2-21/22/24/25 |
+| 5 | `c12_operating_regimes` (exploratory, own commit 794f11f) | ≈ 4 – 6 h | R2-07/R2-15 (operating regimes) |
+| 6 | `c09_conflict` (exploratory) | ≈ 6 – 10.5 h | R2-23 (stress), discussion |
+|  | **Everything still to run** | **≈ 30 – 51 h** (v0.9: 56–78 h, of which c07 26–34 h) | |
+
+- **Sessions.** c10, c05 and c08 run at 128ae4c and can be chained in one session (`REVISION_CAMPAIGNS = ["c10_communication", "c05_reward_mixing", "c08_ablations"]`, ≈ 12–20 h). The runner skips verified complete jobs, so a session loss costs at most the running jobs since their last checkpoint. c11 can follow in the same or the next session. c12 needs its own session at its own commit.
+- **Priority unchanged:** c10 first (cheapest, three remaining comments: R1-04, R2-26, and the p = 1 condition of R2-12–R2-14), then c05/c08/c11, then c12, then c09.
