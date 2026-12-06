@@ -83,7 +83,7 @@ import os; os.environ["PYTHONPATH"] = "/content/nashgat_work/repo"
 | `nashgat` package | 21 files, SHA-256 of each file at 128ae4c (LF-normalised); added or removed files refused | yes (`check_code`) |
 | Jinan data | roadnet `93e6dfd1…`, flow `73d19e34…` | yes (`check_environment`) |
 | Simulator | `deterministic-v1`, module `a48c3476…` | checked in Colab |
-| Source runs | 50 runs `DRIVE_DIR/commit_128ae4c022a4/c04_cityflow_main/runs/<method>/seed<k>` for IPPO, MAPPO, GNN-MAPPO, Nash-MAPPO and NashGAT-MARL, seeds 0–9. Each needs a `DONE.json` naming 128ae4c and that build, and `model.pt` and `config.json` with the manifest's SHA-256. | 50/50 consistent with the imported `DONE.json` and `config.json`. The `model.pt` files exist only on Drive and are checked there. |
+| Source runs | 50 runs `DRIVE_DIR/commit_128ae4c022a4/c04_cityflow_main/runs/<method>/seed<k>` for NashGAT-MARL, IPPO, MAPPO, Mix-MAPPO and Mix-GAT-MAPPO (`regimes_design.METHODS`; GNN-MAPPO and Nash-MAPPO are not evaluated in the reduced variant), seeds 0–9. Each needs a `DONE.json` naming 128ae4c and that build, and `model.pt` and `config.json` with the manifest's SHA-256. | 50/50 consistent with the imported `DONE.json` and `config.json`. The `model.pt` files exist only on Drive and are checked there. |
 | Source gate | `c02_determinism` and `c02_pilot` passed at 128ae4c in `DRIVE_DIR/commit_128ae4c022a4/` | yes (imported results) |
 | Isolation | nothing written under the 128ae4c directory | by construction |
 
@@ -94,7 +94,7 @@ import os; os.environ["PYTHONPATH"] = "/content/nashgat_work/repo"
 ### 1.4 Jobs, cost, interruption
 
 **Jobs.** 153 in all:
-- 150 model jobs: 5 methods × 10 seeds × E1, E3 and E4, ordered E1 → E3 → E4;
+- 150 model jobs: 5 methods (NashGAT-MARL, IPPO, MAPPO, Mix-MAPPO, Mix-GAT-MAPPO) × 10 seeds × E1, E3 and E4, ordered E1 → E3 → E4;
 - 3 rule jobs: MaxPressure and FixedTime for each experiment.
 
 **Episodes.** 10,000 learned-policy episodes and 400 rule-based episodes.
