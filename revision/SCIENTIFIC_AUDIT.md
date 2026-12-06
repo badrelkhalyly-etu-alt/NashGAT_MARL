@@ -226,3 +226,60 @@ Archive `NashGAT_revision_128ae4c022_20261205T063805Z.zip` (SHA-256 `ba9a49f0f91
 **Results (exploratory).** Mean raw Ŝ at 20/50/100/200 episodes (initialisation 0; budget 20 = c06): IPPO −0.8/3.9/12.2/20.3, MAPPO 29.1/76.0/123.0/174.4, NashGAT-MARL 11.3/50.4/90.2/134.8. Every one of the 9 models increased at every step; R² of Ŝ on log₂(budget) ≥ 0.91 per run; increment per doubling 50→100 vs 100→200: 47.1 vs 51.4 (MAPPO), 39.9 vs 44.6 (NashGAT-MARL), 8.3 vs 8.1 (IPPO), i.e. **no levelling off at 200 episodes**. All 72 MAPPO/NashGAT-MARL deviations gained more at 200 than at 100; 35/36 deviating agents per method still had a rising training return over the second half at 200 (descriptive). IPPO: 11.0 of 12 agents per run with CI > 0 at 200, Ŝ = 20.3 [13.1, 27.4]. Method order IPPO < NashGAT-MARL < MAPPO in all 7 conditions; NashGAT-MARL − MAPPO never separated (Welch CI includes 0); ratio of means 0.39 (b20) → 0.77 (b200). Initialisation: at b20 the between-initialisation share of the variance of Ŝ is 14 % (MAPPO), 26 % (NashGAT-MARL), and NashGAT-MARL per-agent gains are negatively correlated across initialisations in 2 of 3 runs; from b50 the share is 1–5 % and per-agent gains correlate 0.86–0.89 (NashGAT-MARL, b100). No method mean moved by more than 8.3 between initialisations.
 
 **Consequences for the manuscript.** The c06 values are strongly conservative lower estimates of what a deviating agent can gain; IPPO is exploitable but the least exploitable of the three; the comparisons of c06 (F2, F3) are comparisons at an equal 20-episode budget and remain so. Nothing in c07 bears on the mixing controls (not in the frozen design).
+
+## N. c05_reward_mixing, c08_ablations, c10_communication (commit 128ae4c; Colab 2026-12-05/06; revision v10)
+
+Archive `NashGAT_revision_128ae4c022_20261206T020433Z.zip` (SHA-256 `3fdf8498fcf0bbd02f1a148d0bc9aaa40644ff4c1e32fff5f687e3944e0efeb1`, 1,244 entries, 230 checkpoints). Imported with `import_colab_results.py` (manifest and commit verified) into `results/revision/colab/commit_128ae4c022/{c05_reward_mixing, c08_ablations, c10_communication}/` (417 + 752 + 66 files) and `session_logs/2026-12-06T020433Z/`. The 230 `*.pt` checkpoints are kept locally and verified, but not versioned (`.gitignore`). Independent audit `scripts/revision/analyse_c05_c08_c10.py` → `results/revision/analysis/c05_c08_c10_audit.json` (752 checks, 0 failures):
+
+| # | Check | Result |
+|---|---|---|
+| N1 | Manifest, producing commit, clean checkout, campaign status | 3/3 manifests (every hash matches); commit 128ae4c022a4…, `git_dirty` false; c05 40/40, c08 70/70, c10 8/8 jobs complete, 0 failed or blocked; session return codes 0 |
+| N2 | Markers and run outputs | 118/118 markers (rc 0, commit, output hash); 115/115 training runs: `DONE.json` identity (commit, clean, `deterministic-v1`, module `a48c3476…`, `crn` evaluation), every listed output hash (230 checkpoints verified locally), `RUN_IDENTITY.json` = `DONE.json` |
+| N3 | Scientific configuration | for every run, the flattened `config.json` differs from the c04 run of the same base method and seed **only** in the intended entries: `nash_lambda` (0, 0.25, 1.0), `actor_encoder`/`edge_features`/`comm_gate`/`comm_mu` (ablations, μ sweep), `critic=central`, `mix_alpha` (0.1, 0.5), `episodes=1000`, `comm_fail_prob=0.3`. Labels, output paths and the evaluation-suite switch are excluded from the comparison. |
+| N4 | Evaluation | 20 stochastic CRN episodes + 1 greedy episode per run, on the c04 evaluation seeds; conservation identity holds in every evaluation; 6,295 scheduled vehicles |
+| N5 | Budget continuation (c05) | 15/15: `init_state_sha256` = the c04 `training_state.sha256` of the same method and seed; episodes 0–249 of `history.csv` bit-identical to c04 (all columns except timings); 1,000 episodes |
+| N6 | Frozen-policy evaluation (c10) | The 30 evaluated runs are the c04 runs (same `DONE.json` identity). Design: p ∈ {0, 0.1, 0.3, 0.5, 1}, seeds 70000–70009. **The p = 0 results are bit-identical** (ATT, completed trips, ΣJ, messages) to the c04 cross-evaluation in CityFlow of the same policies on the same seeds. The c06 baseline costs used post hoc come from the same `model.pt`. |
+| N7 | Simulator | last-session module `a48c3476…`, wheel `59d87f03…` installed from the content-addressed cache (no recompilation); every run identity records the same build |
+| N8 | Recovery | c05: 7 continuation jobs (MAPPO s3, s4; NashGAT-MARL s0–s4) were interrupted by the end of the Colab session and resumed from verified checkpoints at episodes 820–970 (bit-exact resume path, c02_pilot). c08: no interruption. Elapsed time and summed final-attempt time: c05 10.2 h and 26.7 process-h; c08 5.1 h and 39.4 process-h; c10 6.7 process-h (comm_eval ≈ 1 h per method). |
+| N9 | **c10 PYTHONPATH correction** | First attempt of `comm_gnn_mappo`, `comm_nashgat`, `comm_mix_gat_mappo` (2026-12-05T09:57Z): rc 1 after 3.4 s, `ModuleNotFoundError: No module named 'nashgat'`, raised in `common.verify_run` before any policy was loaded or any episode simulated. *Cause:* at 128ae4c, `comm_eval.py` adds only `scripts/revision` to `sys.path`, and `verify_run` imports `nashgat.envs.cityflow_backend` before `load_run` adds the repository root. *Correction:* in the next Colab session (environment check 2026-12-05T19:08Z), `PYTHONPATH` was set to the repository checkout (`/content/nashgat_work/repo`) before the campaign cell. The three jobs then re-ran unchanged (same `cmd_sha256` in the markers, 19:30–20:31Z). *Provenance:* this changed an environment variable only. The manifest records commit 128ae4c, `git_dirty` false and that commit's code fingerprint, and N6 shows the p = 0 outputs identical to c04. *Other campaigns:* the scripts of c09, c11 and c12 (`run_traffic.py`, `run_br.py`, `transfer_eval.py`, `benchmark.py`, `regime_eval.py`) add the repository root themselves, so they do not need the variable; setting it is harmless. The code at 128ae4c is not changed, since that commit is frozen. |
+| N10 | Statistics (protocol §9 vs §12, R1-05) | §9 makes c05, c08 and c10 exploratory: no confirmatory test, no Holm family, CIs. §12 maps R1-05 to "c08 (10 seeds), Holm within the ablation family, per-seed values shown". Both are applied, and the choice does not depend on the results. The five ablations of the submitted paper, each against the full model on nominal stochastic ATT, are Holm-adjusted over these 5 tests: a family-wise safeguard, still exploratory and not part of F1–F4. Sweeps (λ, μ; 5 seeds) and all secondary quantities (greedy ATT, ΣJ, messages) get CIs only. Equivalence only by TOST ±5 s (§6). The unit is the training run. Within-run changes (budget, message loss) use paired t-intervals; comparisons between configurations use Welch, with Mann–Whitney and Hedges' g as sensitivity. The c10 edge-stability statistic and its seed-permutation reference (10,000, seed 0) are those of protocol v1.1. The decomposition of the activation pattern and its relation to the c06 local costs are **post hoc and descriptive**, added after seeing a near-zero mean correlation with pairwise values of ±0.99. |
+
+**Results (exploratory).**
+- **c08 ablations** (10 seeds each).
+  - *Without the regulariser (λ = 0):* +15.1 s [7.9, 22.4], p_Holm = 0.005, Mann–Whitney p = 2×10⁻⁴, g = 2.0; all 10 runs slower than every full-model run; ΣJ −84 [−122, −46]; not different from GNN-MAPPO (+2.1 [−5.4, 9.7]).
+  - *The other four ablations* are equivalent to the full model within ±5 s (TOST p ≤ 0.006, p_Holm = 1): w/o attention +1.1 s, w/o GNN (MLP actor) −0.5 s, static graph +1.4 s, μ = 0 −0.7 s.
+  - *Sweeps (5 seeds):* λ = 0.25 and λ = 1 are equivalent to λ = 0.5. μ = 0.01, 0.05 and 0.2 give 1.67, 1.29–1.34 and 0.68 messages per agent and decision at equivalent ATT. The static graph sends 2.83 messages, so the gates cut messages by 54 %.
+  - *Greedy (secondary, one episode per run):* w/o attention 668 s against 436 s (+232 [90, 374], uncorrected p = 0.003; 9/10 runs above FixedTime against 3/10). The preliminary statement "removing graph attention strongly degrades greedy performance" holds for greedy execution only; it is not a stochastic-ATT effect.
+- **c05** (5 seeds).
+  - *Budget 250 → 1000 episodes:* IPPO 284.3 → 278.1 (−6.2 [−7.6, −4.8]), MAPPO 317.2 → 286.2 (−31.0 [−38.3, −23.6]), NashGAT-MARL 311.8 → 287.8 (−24.1 [−26.8, −21.3]); every run improved. The preliminary 311.83 → 287.77 s is confirmed.
+  - *Between methods:* NashGAT-MARL − MAPPO goes from −5.4 [−12.6, 1.9] at 250 episodes to +1.5 [0.4, 2.7] at 1000; NashGAT-MARL − IPPO from 27.6 to 9.7 [8.6, 10.9]. At 1000 episodes greedy execution no longer harms MAPPO (283 s) or NashGAT-MARL (286 s).
+  - *Critic vs reward:* IPPO with a central critic 280.5 s (−3.8 [−5.5, −2.1] vs IPPO); MAPPO − IPPO-central +36.7 [29.4, 44.0].
+  - *α sweep:* Mix-MAPPO 292.5/283.7/281.7 s and Mix-GAT-MAPPO 295.3/285.7/284.8 s at α = 0.1/(1/3)/0.5. Each is faster than its gap-regularised counterpart at every α, by 16.5–30.5 s. Second matched pair, λ = 1 vs α = 0.5: NashGAT-MARL +28.4 [26.4, 30.5] s.
+- **c10** (10 runs per method).
+  - *Removing all messages (p = 1):* NashGAT-MARL −0.30 [−0.69, 0.10], Mix-GAT-MAPPO −0.55 [−0.70, −0.41], GNN-MAPPO −1.03 [−1.67, −0.39] s. Every p and method is equivalent to 0 within ±5 s (TOST p < 10⁻⁶); ΣJ rises by 2.5 to 5.9. The preliminary "no substantial degradation" is confirmed; for two methods it is in fact a small improvement.
+  - *Retraining with loss:* NashGAT-MARL trained with 30 % message loss: +1.2 [−1.8, 4.2] s under that loss.
+  - *Gates (R2-26):* NashGAT-MARL transmits at 46 % of decisions, independently of the local queue (quintiles 0.47 → 0.45; r = −0.01 [−0.05, 0.03]). Mix-GAT-MAPPO transmits at 20 %, less when its queue is long (0.26 → 0.15; r = −0.08, negative in 10/10 runs).
+  - *Phase switching with vs without received messages:* 0.928 vs 0.931 (NashGAT-MARL); 0.873 vs 0.897 (Mix-GAT-MAPPO, lower in 10/10 runs).
+  - *Stability (R1-04):* mean pairwise Spearman of the 34 edge-activation rates is 0.89 for Mix-GAT-MAPPO (permutation 95 % reference [−0.05, 0.06]) and 0.02 for NashGAT-MARL (p = 0.20).
+  - *Post hoc:* one spatial axis carries 89 % (NashGAT-MARL) and 94 % (Mix-GAT-MAPPO) of the within-run variance of agent rates. This axis is the network's load pattern (c06 local costs, Spearman 0.98 between runs). In Mix-GAT-MAPPO, busy intersections transmit less in 10/10 runs (ρ = −0.84). NashGAT-MARL's rates track load with |ρ| ≥ 0.6 in 8/10 runs, but with a run-dependent sign (5 positive, 5 negative). Between-agent differences are small (within-run SD 0.03).
+
+**Practical advantages actually demonstrated.** *Within NashGAT-MARL:*
+- λ > 0 (any value in 0.25–1) lowers ATT by about 15 s relative to λ = 0;
+- the gates with the μ penalty cut messages by 54 % relative to a static graph at equivalent ATT.
+
+*Against baselines (confirmatory F1–F3 at 250 episodes):*
+- faster than GNN-MAPPO and MAPPO, and less exploitable than GNN-MAPPO;
+- slower and more exploitable than IPPO and both mixing controls;
+- slower than MaxPressure.
+
+The exploratory campaigns weaken the remaining advantages:
+- the MAPPO advantage disappears at 1000 episodes;
+- plain mixing supplies the regulariser's benefit more effectively at every coefficient tested;
+- the messages saved have no measurable control value.
+
+**Consequences for the manuscript.**
+- The ablation, mechanism and communication paragraphs, Tables `cf_ablations`, `cf_mechanisms` and `cf_comm` and Figures `cf_ablations`, `cf_budget` and `cf_comm` were added to Sec. 7, all labelled exploratory.
+- The c05/c08/c10 `\revpending` markers were removed; only c11 remains pending.
+- Discussion, Conclusions and Abstract were updated, each with one or two sentences.
+- No confirmatory conclusion changes.
+- c12 evaluates the 250-episode c04 policies, as pre-registered, so its findings concern that budget. c05 shows that the team-reward methods change most with budget.

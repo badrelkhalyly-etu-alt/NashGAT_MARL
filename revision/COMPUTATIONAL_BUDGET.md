@@ -266,3 +266,24 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 
 - **Sessions.** c10, c05 and c08 run at 128ae4c and can be chained in one session (`REVISION_CAMPAIGNS = ["c10_communication", "c05_reward_mixing", "c08_ablations"]`, ≈ 12–20 h). The runner skips verified complete jobs, so a session loss costs at most the running jobs since their last checkpoint. c11 can follow in the same or the next session. c12 needs its own session at its own commit.
 - **Priority unchanged:** c10 first (cheapest, three remaining comments: R1-04, R2-26, and the p = 1 condition of R2-12–R2-14), then c05/c08/c11, then c12, then c09.
+
+## Update v1.1 (2026-12-06, after c10_communication, c05_reward_mixing and c08_ablations at commit 128ae4c)
+
+**Measured** (8 workers, two Colab sessions on 2026-12-05/06). Source: `results/revision/analysis/c05_c08_c10_audit.json` (`operations`).
+
+| Campaign | Elapsed | Summed final-attempt job time | Forecast v1.0 (wall-clock) | Notes |
+|---|---|---|---|---|
+| `c10_communication` | first attempt 09:57Z; final status 20:31Z | 6.7 process-h (5 trainings ≈ 0.74 h each; 3 frozen-policy evaluations ≈ 1.0 h each) | 1.5–3 h | the 3 evaluation jobs failed at the first attempt (PYTHONPATH, 3.4 s each) and ran in the next session (`SCIENTIFIC_AUDIT.md` §N9) |
+| `c05_reward_mixing` | 10.2 h | 26.7 process-h | 5–8.5 h | 7 continuation jobs resumed from checkpoints after the session ended; elapsed time includes the gap between sessions |
+| `c08_ablations` | 5.1 h | 39.4 process-h (≈ 0.56 h per 250-episode run; ≈ 8.1 s per episode, evaluation included) | 5–8.5 h | no interruption |
+
+**What is left.** Configurations, commit requirements and provenance constraints are in `revision/NEXT_CAMPAIGNS_COLAB.md`.
+
+| Order | Campaign | Commit | Expected – conservative wall-clock | Answers |
+|---|---|---|---|---|
+| 1 | `c11_scalability` | 128ae4c | ≈ 8 – 14 h | R2-22, R2-24 (partially resolved), R2-25 (remaining) |
+| 2 | `c12_operating_regimes` (exploratory, derived) | pushed commit ≥ 794f11f (**push to be authorised**) | ≈ 4 – 5 h | R2-15/R2-07 (operating regimes) |
+| 3 | `c09_conflict` (exploratory) | 128ae4c | ≈ 6 – 10.5 h | R2-23 (stress), discussion |
+|  | **Everything still to run** | | **≈ 18 – 30 h** (v1.0: 30–51 h) | |
+
+c11 and c09 share the commit and can be chained in one session; c12 needs its own session.

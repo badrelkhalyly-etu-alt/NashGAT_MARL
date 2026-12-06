@@ -1,0 +1,10 @@
+{
+ "job": "cityflow_nashgat_no_nash_s0",
+ "rc": 0,
+ "wall_s": 1994.1626811027527,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "1a2422ef44f15b45b87fdf60596d474649a89dab7d16442c77b09484810faecc",
+ "output": "runs/nashgat_no_nash/seed0/DONE.json",
+ "output_sha256": "356383ffdfc85ee4c3206088c1b0183a1c6515490c3969af00efa2638fe38a68",
+ "finished_utc": "2026-12-05T22:29:18Z"
+}

@@ -183,3 +183,57 @@ c05, c08 and c11 answer other comments (R2-12/14, R1-05, R2-22/24/25) and remain
 >
 > We therefore no longer claim a practical advantage for NashGAT-MARL over simpler alternatives. Its
 > contribution is the formal reduction and the controlled measurement study that tests it.
+
+## 5. Update 2026-12-06: what c05, c08 and c10 change (exploratory; commit 128ae4c)
+
+Source: `results/revision/analysis/c05_analysis.json`, `c08_analysis.json` and `c10_analysis.json`, audit
+`c05_c08_c10_audit.json`; `revision/SCIENTIFIC_AUDIT.md` §N. All three campaigns are exploratory (protocol §9).
+The R1-05 ablation family (5 ablations, nominal ATT) is Holm-adjusted as §12 prescribes; everything else has
+CIs only. Nothing here changes §1–§4 retrospectively. Rows of the matrix of §2 whose status changes:
+
+| # | Use case | New evidence | Status (was → now) |
+|---|---|---|---|
+| U1 | Bandwidth-limited graph controller | The gates and μ cut messages by 54 % relative to a static graph at equivalent ATT (c08, TOST). But removing **all** messages from the trained graph policies changes ATT by −0.3 s [−0.7, 0.1] (NashGAT-MARL), −0.6 and −1.0 s (Mix-GAT-MAPPO, GNN-MAPPO), all equivalent to 0 (c10); an MLP actor without communication is equivalent to the full model (c08). The saving is real, but it saves messages that carry no measurable control value, so a no-communication controller is the cheaper solution. | D vs GNN-MAPPO only → **D vs GNN-MAPPO and the static graph, but without practical value**: R vs every no-communication method |
+| U2 | Unreliable communication | p up to 1: no degradation for any graph method (TOST); retraining NashGAT-MARL with 30 % loss: +1.2 s [−1.8, 4.2] at that loss | R as an advantage (p = 1 pending) → **R** (robust only because messages are not used) |
+| U10 | Deterministic (greedy) execution | With 1000 training episodes, greedy execution no longer harms MAPPO (283 s) or NashGAT-MARL (286 s); 0/5 runs above FixedTime (2/5 at 250). Without attention, the 250-episode greedy ATT is much worse (668 vs 436 s, 9/10 runs above FixedTime; one episode per run). | R → **R at 250 episodes; not a problem at 1000 episodes** (IPPO is still faster in both modes) |
+| U11 (new) | Longer training budget | 1000 episodes: NashGAT-MARL 287.8, MAPPO 286.2, IPPO 278.1 s (5 seeds). NashGAT-MARL − MAPPO goes from −5.4 [−12.6, 1.9] to **+1.5 [0.4, 2.7]**; the gap to IPPO falls from 27.6 to 9.7 s. | **R**: the 250-episode advantage over MAPPO is budget-dependent |
+| U12 (new) | Choice of the individual-credit mechanism | λ > 0 lowers ATT by 15.1 s [7.9, 22.4] (p_Holm = 0.005), and λ ∈ {0.25, 0.5, 1} are equivalent. Plain mixing is faster at every α tested (0.1, 1/3, 0.5), by 16.5–30.5 s; at the second matched pair (λ = 1 vs α = 0.5) NashGAT-MARL is 28.4 s slower. | **D as an internal benefit of λ > 0; R as a reason to prefer the regulariser to mixing** |
+
+**Component benefits versus superiority over baselines.** The only effects demonstrated *within*
+NashGAT-MARL are λ > 0 (about −15 s ATT) and gate-based bandwidth saving at equal ATT. Neither makes it
+preferable to a simpler controller.
+- *Superiority over baselines* is limited to GNN-MAPPO (all criteria) and, at 250 episodes, MAPPO
+  (−5.5 s ATT, F1).
+- The MAPPO advantage does not survive a fourfold budget (exploratory).
+
+**Mechanism of the IPPO advantage (R2-12/R2-14).**
+- Reward rather than critic: with the same central critic, the team reward costs 36.7 s [29.4, 44.0]; a
+  central critic helps IPPO by 3.8 s.
+- Slower learning under the team reward accounts for most of the remaining gap at 250 episodes.
+
+**Implications for c12 (pre-registration unchanged).** c12 evaluates the frozen 250-episode c04 policies, as
+pre-registered.
+- Its conclusions concern that budget. c05 shows that the team-reward methods change most with budget, and
+  their greedy fragility disappears with it.
+- The E2 condition of c12's predecessor plan (message loss) is now answered by c10, so U2 needs no further run.
+- Any c12 advantage that is not specific to NashGAT-MARL (MAPPO attribution rule) is, by the
+  pre-registration, an advantage of team-reward training.
+
+**Revised proposed response to R2-15** (replaces the bracketed placeholders of §4):
+> We now separate benefits of components inside NashGAT-MARL from superiority over simpler alternatives.
+>
+> *Inside the method* (ablations with 10 seeds, Holm within the ablation family):
+> - the regulariser lowers travel time by 15 s relative to λ = 0, at any λ between 0.25 and 1;
+> - the gates cut messages by 54 % relative to a static graph, with equivalent travel time.
+>
+> *Against alternatives:*
+> - it is faster than GNN-MAPPO and, at the protocol's 250-episode budget, than MAPPO;
+> - with 1000 episodes the advantage over MAPPO disappears;
+> - it is slower and more exploitable than independent PPO and plain reward mixing;
+> - plain mixing is faster at every mixing coefficient we tested;
+> - the messages it saves have no measurable control value, since removing all of them leaves travel time
+>   unchanged.
+>
+> We therefore claim no practical advantage over simpler alternatives on this benchmark; operating regimes
+> beyond those tested are the subject of the exploratory campaign c12 [result to be added, whichever way it
+> goes].

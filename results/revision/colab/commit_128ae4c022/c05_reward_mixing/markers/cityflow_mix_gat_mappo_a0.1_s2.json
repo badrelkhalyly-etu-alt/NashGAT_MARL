@@ -1,0 +1,10 @@
+{
+ "job": "cityflow_mix_gat_mappo_a0.1_s2",
+ "rc": 0,
+ "wall_s": 2182.4399654865265,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "48f8ff2f6bc21aa57ac51bd798e557811f054e7dc2b29289e4a8c7af6e515a3e",
+ "output": "runs/mix_gat_mappo_a0.1/seed2/DONE.json",
+ "output_sha256": "aaf4d44532ff1e2d1aa07b62c0917221caeb440352c76a54e3f605f8da369598",
+ "finished_utc": "2026-12-05T11:48:16Z"
+}

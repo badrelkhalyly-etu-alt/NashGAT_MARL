@@ -1,0 +1,10 @@
+{
+ "job": "cityflow_nashgat_no_comm_penalty_s2",
+ "rc": 0,
+ "wall_s": 2025.3311710357666,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "02487db917152856b992e69d9bce077cc397e7456fd5ca891a7d2c8580fb8f13",
+ "output": "runs/nashgat_no_comm_penalty/seed2/DONE.json",
+ "output_sha256": "097a4fc590c11c8fe985251f8e825a20a94e4ec6296bb0d7abb3749c247baa5b",
+ "finished_utc": "2026-12-05T23:32:20Z"
+}

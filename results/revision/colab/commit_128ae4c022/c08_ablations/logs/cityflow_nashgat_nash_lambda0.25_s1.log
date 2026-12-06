@@ -1,0 +1,4 @@
+
+=== start 2026-12-06T00:08:23Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 1 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c08_ablations/runs --tag nash_lambda0.25 --episodes 250 --set nash_lambda=0.25 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "nashgat_nash_lambda0.25", "seed": 1, "train_time_s": 1894, "att": 309.82409849086577}
+=== end rc=0 wall_s=2055.1

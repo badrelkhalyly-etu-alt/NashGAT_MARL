@@ -1,0 +1,4 @@
+
+=== start 2026-12-05T11:11:58Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method mix_gat_mappo --seed 4 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c05_reward_mixing/runs --tag a0.1 --episodes 250 --set mix_alpha=0.1 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "mix_gat_mappo_a0.1", "seed": 4, "train_time_s": 2052, "att": 295.21511517077045}
+=== end rc=0 wall_s=2217.7

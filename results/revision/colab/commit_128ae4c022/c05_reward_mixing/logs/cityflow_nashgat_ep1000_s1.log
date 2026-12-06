@@ -1,0 +1,8 @@
+
+=== start 2026-12-05T13:41:40Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 1 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c05_reward_mixing/budget --tag ep1000 --episodes 1000 --init-state /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed1/training_state.pt --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "nashgat_ep1000", "seed": 1, "continued_from_episode": 250}
+
+=== start 2026-12-05T20:31:09Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 1 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c05_reward_mixing/budget --tag ep1000 --episodes 1000 --init-state /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed1/training_state.pt --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "nashgat_ep1000", "seed": 1, "resumed_at_episode": 880}
+{"label": "nashgat_ep1000", "seed": 1, "train_time_s": 7726, "att": 286.73207307386815}
+=== end rc=0 wall_s=1092.9

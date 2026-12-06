@@ -1,0 +1,12 @@
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Message loss} $p$ & \textbf{0} & \textbf{0.1} & \textbf{0.3} & \textbf{0.5} & \textbf{1 (no messages)} \\
+\midrule
+NashGAT-MARL: ATT (s) & 311.6 & $-$0.10\ci{$-$0.49}{0.29} & $-$0.01\ci{$-$0.22}{0.21} & $-$0.12\ci{$-$0.55}{0.30} & $-$0.30\ci{$-$0.69}{0.10} \\
+\quad messages/agent & 1.30 & 1.17 & 0.90 & 0.64 & 0.00 \\
+Mix-GAT-MAPPO: ATT (s) & 286.0 & +0.02\ci{$-$0.08}{0.12} & $-$0.16\ci{$-$0.35}{0.04} & $-$0.30\ci{$-$0.45}{$-$0.14} & $-$0.55\ci{$-$0.70}{$-$0.41} \\
+\quad messages/agent & 0.57 & 0.51 & 0.40 & 0.28 & 0.00 \\
+GNN-MAPPO: ATT (s) & 325.8 & +0.01\ci{$-$0.33}{0.34} & $-$0.37\ci{$-$0.88}{0.15} & $-$0.66\ci{$-$1.13}{$-$0.19} & $-$1.03\ci{$-$1.67}{$-$0.39} \\
+\quad messages/agent & 2.83 & 2.55 & 1.98 & 1.42 & 0.00 \\
+\bottomrule
+\end{tabular}

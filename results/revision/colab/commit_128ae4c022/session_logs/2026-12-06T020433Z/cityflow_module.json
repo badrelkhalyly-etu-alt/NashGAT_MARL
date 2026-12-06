@@ -1,0 +1,9 @@
+{
+ "variant": "deterministic-v1",
+ "module": "/usr/local/lib/python3.12/dist-packages/cityflow.cpython-312-x86_64-linux-gnu.so",
+ "module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143",
+ "validated_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143",
+ "wheels": {
+  "CityFlow-0.1-cp312-cp312-linux_x86_64.whl": "59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791"
+ }
+}

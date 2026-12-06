@@ -1,0 +1,5 @@
+
+=== start 2026-12-05T12:18:33Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method ippo --seed 2 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c05_reward_mixing/budget --tag ep1000 --episodes 1000 --init-state /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/ippo/seed2/training_state.pt --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "ippo_ep1000", "seed": 2, "continued_from_episode": 250}
+{"label": "ippo_ep1000", "seed": 2, "train_time_s": 7003, "att": 278.0810881652105}
+=== end rc=0 wall_s=4968.3
