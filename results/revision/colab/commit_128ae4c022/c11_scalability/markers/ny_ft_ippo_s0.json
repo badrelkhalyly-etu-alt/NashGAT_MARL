@@ -1,0 +1,10 @@
+{
+ "job": "ny_ft_ippo_s0",
+ "rc": 0,
+ "wall_s": 4929.236840009689,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "86226a2c773459c72683a768ff58cdb656dcb98977b24baabc463cdf21f81eac",
+ "output": "newyork/ippo_ft50/seed0/DONE.json",
+ "output_sha256": "939ed92d251cc647d7b0231734a2a96bc8c11fbc5b764eb90b469dc14270e2a2",
+ "finished_utc": "2026-12-06T16:46:10Z"
+}

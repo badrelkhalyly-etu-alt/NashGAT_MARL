@@ -1,0 +1,10 @@
+{
+ "job": "ny_ft_nashgat_s0",
+ "rc": 0,
+ "wall_s": 5570.793624639511,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "deb8f08156069b4a0cecd4b5adea7db15ad85ca777a68deab4f801594802811a",
+ "output": "newyork/nashgat_ft50/seed0/DONE.json",
+ "output_sha256": "41f23b3d966f73c5c8ee8b72faf89abfe9aff6e027e61c391e85e74693c24c5b",
+ "finished_utc": "2026-12-06T17:01:36Z"
+}

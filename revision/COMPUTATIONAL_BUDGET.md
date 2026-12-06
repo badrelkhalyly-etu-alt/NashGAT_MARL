@@ -287,3 +287,21 @@ Best-response cost per model and budget b (12 agents, 20 paired evaluation episo
 |  | **Everything still to run** | | **≈ 18 – 30 h** (v1.0: 30–51 h) | |
 
 c11 and c09 share the commit and can be chained in one session; c12 needs its own session.
+
+## Update v1.2 (2026-12-06, after c11_scalability at commit 128ae4c)
+
+**Measured** (8 workers, one Colab session, no interruption). Source: `results/revision/analysis/c11_audit.json` (`operations`).
+
+| Campaign | Elapsed | Summed job time | Forecast (wall-clock) | By part (process-h) |
+|---|---|---|---|---|
+| `c11_scalability` | 4.26 h (13:35–17:50Z) | 26.0 process-h | 8–14 h | benchmarks 0.16 (run alone); Hangzhou training 13.2 (0.43–0.54 h per 250-episode run); zero-shot transfer 4.1 (5–6 min per Hangzhou file, 76–80 min per New York file); New York fine-tuning 8.4 (1.2–1.4 h per 50-episode run) |
+
+The v0.9 assumptions for Hangzhou and New York per-episode costs were pessimistic. The bench jobs measured 7.6–9.7 s per training episode on Hangzhou and 65–86 s on New York for one process running alone (`benchmark_<city>.json`).
+
+**What is left.** None of the remaining campaigns is needed for any reviewer comment: the matrix has 39/39 resolved. Configurations are in `revision/NEXT_CAMPAIGNS_COLAB.md`.
+
+| Order | Campaign | Commit | Expected – conservative wall-clock | Purpose |
+|---|---|---|---|---|
+| 1 | `c12_operating_regimes` (exploratory, derived, pre-registered) | `f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65` (to be pushed by the author) | ≈ 4 – 5 h | operating regimes (R2-15 complement) |
+| 2 | `c09_conflict` (exploratory, protocol §9) | 128ae4c | ≈ 6 – 10.5 h | demand-stress training and best response (R2-23 complement) |
+|  | **Everything still to run** | | **≈ 10 – 15.5 h** | |

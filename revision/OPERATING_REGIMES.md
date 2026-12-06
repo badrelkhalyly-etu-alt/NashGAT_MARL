@@ -237,3 +237,35 @@ pre-registered.
 > We therefore claim no practical advantage over simpler alternatives on this benchmark; operating regimes
 > beyond those tested are the subject of the exploratory campaign c12 [result to be added, whichever way it
 > goes].
+
+## 6. Update 2026-12-06 (evening): what c11 changes (exploratory; commit 128ae4c)
+
+Source: `results/revision/analysis/c11_analysis.json`, audit `c11_audit.json`, and `revision/SCIENTIFIC_AUDIT.md` §O. c11 is exploratory under protocol §9: CIs only. Nothing here changes §1–§5 retrospectively; the rows below supersede the corresponding rows of §2 and §5.
+
+| # | Use case | New evidence | Status (was → now) |
+|---|---|---|---|
+| U9 | Transfer to unseen networks | §2 measured transfer degradation *relative to Jinan*. That measure favours a method that is already worse on Jinan, and the two networks differ, so it confounds the network with the method. c11 measures the transfer gap against the same method trained on Hangzhou (5 runs): IPPO 18.8 [16.8, 20.8], MAPPO 23.2 [19.7, 26.8], NashGAT-MARL 17.9 [11.3, 24.6] s. NashGAT-MARL's gap is not smaller than IPPO's, and IPPO stays first after transfer. On New York (zero-shot, 10 runs) NashGAT-MARL equals MAPPO and is 71.5 s [34.0, 109.1] slower than IPPO. | H (degradation only) → **R**: the apparent advantage came from the reference point |
+| U13 (new) | Larger network, trained in place | Hangzhou 4×4, 5 runs: IPPO 311.5, GNN-MAPPO 325.8, MAPPO 326.2, NashGAT-MARL 327.1, Nash-MAPPO 330.1 s. NashGAT-MARL − IPPO is +15.6 [10.6, 20.6], against 27.6 on Jinan; NashGAT-MARL − MAPPO is +0.9 (equivalent within ±5 s). Greedy: NashGAT-MARL 338 s, the least fragile of the team-reward methods (MAPPO 402, GNN-MAPPO 372, Nash-MAPPO 549), while IPPO is at 309. | **R** for efficiency; **D only vs other team-reward methods under greedy execution**, which is not an advantage over IPPO |
+| U14 (new) | Adaptation to a very large network (fine-tuning) | New York 28×7, 3 runs per method, 50 episodes from the c04 actors. IPPO −68 s [−124, −13] (3/3 improved); NashGAT-MARL +331 s [194, 468] (3/3 degraded, completed trips 2,661 → 678). Evaluation seeds differ from the zero-shot ones; the seed effect was estimated at ≤ 5 s (SCIENTIFIC_AUDIT O9). | **R** (unfavourable regime) |
+| U15 (new) | Computational scaling | The graph critic stays at 36,361 parameters, while the centralised MAPPO critic reaches 837,001 on New York. NashGAT-MARL's update (8.2 s per episode) is 2.4× faster than MAPPO's but 9× slower than IPPO's. Its inference is the slowest (1.26 ms per network decision, ×1.35 GNN-MAPPO, ×7 IPPO), though negligible against the 10 s interval. | **D vs MAPPO/Nash-MAPPO, but shared with GNN-MAPPO** (a property of the graph critic, not of NashGAT-MARL); **R vs IPPO** |
+
+**Component benefits and superiority, after c11.**
+- *Within NashGAT-MARL:* nothing new is specific to the method on larger networks. The gates still cut messages (Hangzhou 0.51 vs 3.00 per agent and decision for GNN-MAPPO), and that saving still has no measured control value.
+- *Shared with GNN-MAPPO:* the cheaper critic scaling is shared with GNN-MAPPO.
+- *Superiority over baselines:* on larger networks, NashGAT-MARL is not superior to any baseline in travel time. On Hangzhou it is no better than MAPPO or GNN-MAPPO; it transfers no better than the MLP actors; and on New York it is the only method that fine-tuning made worse.
+
+**Possible reasons (hypotheses, not tested).**
+- Out-of-distribution observations, from the fixed observation scale.
+- Messages without control value (c10).
+- Dilution of the team-reward credit over 196 agents (c05).
+- An untrained critic and gap term at the start of fine-tuning.
+
+Because MAPPO was not fine-tuned, the last two are confounded with the architecture.
+
+**Implications for c12 (pre-registration unchanged).**
+- c12 evaluates the frozen c04 Jinan policies only, so c11 does not overlap with it.
+- E4 (heavy and directional demand on Jinan) is the closest c12 condition to the New York oversaturation. Their results are not comparable: the network, the demand and the absence of retraining all differ.
+- c11 does not change any c12 hypothesis, family, threshold or decision rule.
+
+**Revised proposed response to R2-15** (extends §5): add after "with 1000 episodes the advantage over MAPPO disappears":
+> on larger networks, it was no better than MAPPO on Hangzhou, transferred no better than the MLP actors and degraded when fine-tuned on New York; its constant-size critic, which keeps updates cheaper than MAPPO's on 196 intersections, is a property shared with GNN-MAPPO;

@@ -1,0 +1,83 @@
+{
+  "backend": "cityflow",
+  "city": "jinan",
+  "python": "3.12.13",
+  "torch": "2.11.0+cpu",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.35",
+  "processor": "x86_64",
+  "cpu_count": 8,
+  "torch_threads": 1,
+  "cuda": false,
+  "methods": {
+    "ippo": {
+      "wall_s": 11.850435972213745,
+      "rollout_s": 11.677918434143066,
+      "sim_s": 11.083562250001705,
+      "update_s": 0.17251849174499512,
+      "inference_ms_per_decision": 0.11618999997153878,
+      "inference_ms_per_agent_decision": 0.009682499997628232,
+      "n_agents": 12,
+      "actor_params": 10952,
+      "critic_params": 6921,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": NaN,
+      "rss_mb": 511.37890625,
+      "est_hours_250_episodes": 0.8229469425148435
+    },
+    "mappo": {
+      "wall_s": 13.607821464538574,
+      "rollout_s": 13.394869804382324,
+      "sim_s": 12.84213194199674,
+      "update_s": 0.2129528522491455,
+      "inference_ms_per_decision": 0.10548950058364426,
+      "inference_ms_per_agent_decision": 0.008790791715303689,
+      "n_agents": 12,
+      "actor_params": 10952,
+      "critic_params": 59785,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": NaN,
+      "rss_mb": 518.9609375,
+      "est_hours_250_episodes": 0.9449876017040677
+    },
+    "gnn_mappo": {
+      "wall_s": 10.895451784133911,
+      "rollout_s": 10.218891620635986,
+      "sim_s": 9.36726437699599,
+      "update_s": 0.6765618324279785,
+      "inference_ms_per_decision": 0.6571594999513763,
+      "inference_ms_per_agent_decision": 0.0547632916626147,
+      "n_agents": 12,
+      "actor_params": 19336,
+      "critic_params": 36361,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": NaN,
+      "rss_mb": 558.09765625,
+      "est_hours_250_episodes": 0.7566285961204104
+    },
+    "nash_mappo": {
+      "wall_s": 11.11576533317566,
+      "rollout_s": 10.770528554916382,
+      "sim_s": 10.194404664992362,
+      "update_s": 0.34523820877075195,
+      "inference_ms_per_decision": 0.12388000050123082,
+      "inference_ms_per_agent_decision": 0.01032333337510257,
+      "n_agents": 12,
+      "actor_params": 10952,
+      "critic_params": 59785,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": NaN,
+      "rss_mb": 526.26953125,
+      "est_hours_250_episodes": 0.7719281481371986
+    },
+    "nashgat": {
+      "wall_s": 14.242783308029175,
+      "rollout_s": 13.567874431610107,
+      "sim_s": 12.531442272010281,
+      "update_s": 0.6749100685119629,
+      "inference_ms_per_decision": 0.7662845000595553,
+      "inference_ms_per_agent_decision": 0.0638570416716296,
+      "n_agents": 12,
+      "actor_params": 27785,
+      "critic_params": 36361,
+      "br_wall_s_for_1_train_plus_2_eval_episodes": NaN,
+      "rss_mb": 567.2734375,
+      "est_hours_250_episodes": 0.9890821741686927
+    }
+  }
+}

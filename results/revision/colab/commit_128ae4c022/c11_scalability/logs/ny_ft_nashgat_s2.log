@@ -1,0 +1,4 @@
+
+=== start 2026-12-06T16:31:40Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 2 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c11_scalability/newyork --tag ft50 --city newyork --episodes 50 --init-actor /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed2/model.pt --eval-protocol crn --eval-episodes 5 --skip-robustness --skip-br
+{"label": "nashgat_ft50", "seed": 2, "train_time_s": 4208, "att": 1644.9349320843091}
+=== end rc=0 wall_s=4745.9

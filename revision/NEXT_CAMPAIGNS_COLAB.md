@@ -1,149 +1,141 @@
-# Next Colab campaigns: c11, c12, c09 (prepared 2026-12-06; nothing run)
+# Next Colab campaigns: c12, then c09 (updated 2026-12-06 after c11; nothing run)
 
-Status after c04–c08 and c10 (all at commit 128ae4c, audited):
-- **c11** is the only campaign still needed for open reviewer comments: R2-22 and R2-24 are partially
-  resolved, R2-25 is remaining.
-- **c12** (exploratory, pre-registered) and **c09** (exploratory) answer no open comment directly; they
-  strengthen R2-15 and R2-23.
-- Nothing below may be run without authorisation, and no push is made without authorisation.
+**Status.**
+- **Completed and audited at commit 128ae4c:** c04–c08, c10 and c11.
+- **Reviewer comments:** all 39 are resolved (`REVIEWER_TRACEABILITY_MATRIX.csv`).
+- **Remaining campaigns:** c12 and c09 are exploratory, and neither is needed to answer a comment.
+  - c12 (pre-registered) adds an operating-regime analysis to R2-15.
+  - c09 (frozen protocol §9) adds demand-stress training to R2-23.
+- **Authorisation:** nothing below may be run without the author's authorisation. **The author pushes the branch.**
 
-Common settings, identical to the c04–c10 sessions:
-- `MODE = "REVISION"`;
-- `USE_DRIVE = True`, with the **same `DRIVE_DIR`**, which holds `commit_128ae4c022a4/`;
-- 8 workers;
-- the CityFlow `deterministic-v1` wheel from the Drive cache (`59d87f03…`, module `a48c3476…`).
+c11 is done (`SCIENTIFIC_AUDIT.md` §O); its section is kept at the end for the record.
 
-`PYTHONPATH` is not needed by any script of these three campaigns. They all add the repository root to
-`sys.path` themselves, unlike `comm_eval.py` (see `SCIENTIFIC_AUDIT.md` §N9). Setting it, as was done for c10,
-is harmless and may be kept:
+## 1. c12_operating_regimes — complete configuration
+
+### 1.1 Commit to use
+
+```
+REPO_COMMIT = "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65"
+```
+
+**Why this commit.**
+- f8a7a5d is the commit that imported c05/c08/c10. It contains, unchanged since 794f11f (the commit that prepared c12; `git diff 794f11f f8a7a5d` on these paths is empty):
+  - `scripts/revision/regime_eval.py`, `regimes_design.py`, `run_campaign.py`, `common.py`, `manifest.py`, `export_results.py`, `make_c12_manifest.py` and `analyse_c12.py`;
+  - `revision/C12_PREREGISTRATION.md` and `revision/C12_SOURCE_MANIFEST.json`;
+  - `revision/EXPERIMENTAL_PROTOCOL.md` and `revision/PROTOCOL_FROZEN.json`;
+  - the notebook and the `nashgat` package.
+- `git diff 128ae4c f8a7a5d -- nashgat/` is empty.
+- The commit that adds c11 (made after f8a7a5d) changes none of these files either, so it would be equivalent. f8a7a5d is pinned because its SHA is fixed now and has been checked.
+
+**Push requirement.**
+- Colab clones `REPO_URL` and checks out `REPO_COMMIT`. The notebook clones the full history (`--filter=blob:none`, no depth limit) and fetches `REPO_REF`, so f8a7a5d is available as soon as the branch `major-revision-mathematics-4691211` is pushed with any descendant of it.
+- `origin` is currently at 73f4d87, so f8a7a5d is not yet on GitHub.
+
+**Checks after the push** (local, before opening Colab):
+```
+git fetch origin
+git merge-base --is-ancestor f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65 origin/major-revision-mathematics-4691211 && echo OK
+git diff --quiet 794f11f f8a7a5d -- scripts/revision/regime_eval.py scripts/revision/regimes_design.py scripts/revision/run_campaign.py scripts/revision/common.py scripts/revision/manifest.py scripts/revision/export_results.py scripts/revision/import_colab_results.py scripts/revision/make_c12_manifest.py scripts/revision/analyse_c12.py scripts/run_traffic.py revision/C12_PREREGISTRATION.md revision/C12_SOURCE_MANIFEST.json revision/EXPERIMENTAL_PROTOCOL.md revision/PROTOCOL_FROZEN.json nashgat notebooks && echo unchanged
+```
+Both commands must print their message (verified locally for the second on 2026-12-06). Between 794f11f and f8a7a5d, the only changes under `scripts/revision` are two new analysis scripts (`analyse_c07.py`, `analyse_c05_c08_c10.py`) and `build_traceability.py`; c12 uses none of them.
+
+### 1.2 Notebook parameters (first cell; everything else at its default)
+
+```python
+MODE = "REVISION"
+USE_DRIVE = True
+PREFER_CITYFLOW = True
+REPO_URL = "https://github.com/badrelkhalyly-etu-alt/NashGAT_MARL.git"
+REPO_REF = "major-revision-mathematics-4691211"
+REPO_COMMIT = "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65"
+REVISION_CAMPAIGNS = ["c12_operating_regimes"]
+REVISION_WORKERS = 8
+DRIVE_DIR = "/content/drive/MyDrive/NashGAT_revision"   # the SAME directory as c04-c11: it holds commit_128ae4c022a4/
+RESTORE_ZIP = ""
+EXPORT_ZIP = True
+EXPORT_CHECKPOINTS = True        # c12 writes no checkpoints; the value is irrelevant
+REQUIRED_PYTHON = "3.12"
+VALIDATED_PYTHON = "3.12.13"
+VALIDATED_RUNTIME = "2026.07"
+VALIDATED_CITYFLOW_MODULE_SHA256 = "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+VALIDATED_CITYFLOW_WHEEL_SHA256 = "59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791"
+```
+
+**Runtime.** A CPU runtime with 8 vCPUs, like the previous sessions; no GPU is needed.
+
+**`PYTHONPATH`.** Not needed: `regime_eval.py` adds the repository root itself. Setting it as for c10 is harmless:
 ```python
 import os; os.environ["PYTHONPATH"] = "/content/nashgat_work/repo"
 ```
 
-## 1. c11_scalability (protocol campaign, gated; required for R2-22, R2-24, R2-25)
+**Session.** c12 needs its own session, because its checkout differs from 128ae4c. Do not list another campaign with it.
 
-```python
-REPO_COMMIT = "128ae4c022a4c14313676ca47ef672388c274d5b"
-REVISION_CAMPAIGNS = ["c11_scalability"]          # optionally ["c11_scalability", "c09_conflict"], see §4
-```
+**Results** go to `DRIVE_DIR/commit_f8a7a5dd2149/c12_operating_regimes/`. Nothing is written under `commit_128ae4c022a4/`.
 
-**Jobs (40):**
-- 3 `bench_<city>` (Jinan, Hangzhou, New York). They time one episode and the inference of the joint actor
-  (median forward pass per decision and per agent, CPU, one thread). They run **exclusively** (no other job
-  in parallel), so the timings are not contaminated.
-- 25 `hz_<method>_s<seed>`: Hangzhou 4×4 training of the 5 original methods × seeds 0–4, 250 episodes, with
-  the short evaluation.
-- 6 `transfer_<method>_<city>`: zero-shot transfer of the c04 actors of IPPO, MAPPO and NashGAT-MARL (10
-  seeds × 5 episodes) to Hangzhou and New York.
-- 6 `ny_ft_<method>_s<seed>`: New York fine-tuning of IPPO and NashGAT-MARL from the c04 actors, seeds 0–2,
-  50 episodes.
+### 1.3 Provenance of the c04 models
 
-**Provenance constraints:**
-- *Transfer and New York fine-tuning* load the c04 policies `DRIVE_DIR/commit_128ae4c022a4/c04_cityflow_main/runs/<method>/seed<k>/model.pt`
-  through `verify_run`, which requires three things:
-  - the producing commit equals the running commit, hence `REPO_COMMIT = 128ae4c` exactly;
-  - `model.pt` and `config.json` match their `DONE.json`;
-  - the same CityFlow build.
-- *Checkpoint location:* the `*.pt` files exist only on Drive, not in the repository, so the Drive
-  directory of c04 must be the one mounted.
-- *Gate:* the campaign is gated. It requires the frozen protocol hash and `c02_determinism` / `c02_pilot`
-  passed at 128ae4c in the same results root, which they did.
-- *Hangzhou and New York data:* the notebook's sparse checkout of the CoLight repository (`data/Hangzhou`,
-  `data/NewYork/28_7`) supplies them.
+`regime_eval.py` enforces these controls before any policy is loaded. They are fixed by `revision/C12_PREREGISTRATION.md` §7 and `revision/C12_SOURCE_MANIFEST.json`.
 
-**Cost:** about 8–14 h of wall-clock. The Hangzhou and New York per-episode costs are assumed (budget v0.9);
-the bench jobs measure them first.
+| Control | Pinned value | Checked locally on 2026-12-06 |
+|---|---|---|
+| Frozen protocol | SHA-256 `c66da5b4a55f53ca…` = `PROTOCOL_FROZEN.json` | yes |
+| Pre-registration | SHA-256 `458b19e30d7c0f2e402009984f3c7ce8f68755a558e163ac4e0e93a482eb858d` | yes (unchanged since 794f11f) |
+| `nashgat` package | 21 files, SHA-256 of each file at 128ae4c (LF-normalised); added or removed files refused | yes (`check_code`) |
+| Jinan data | roadnet `93e6dfd1…`, flow `73d19e34…` | yes (`check_environment`) |
+| Simulator | `deterministic-v1`, module `a48c3476…` | checked in Colab |
+| Source runs | 50 runs `DRIVE_DIR/commit_128ae4c022a4/c04_cityflow_main/runs/<method>/seed<k>` for IPPO, MAPPO, GNN-MAPPO, Nash-MAPPO and NashGAT-MARL, seeds 0–9. Each needs a `DONE.json` naming 128ae4c and that build, and `model.pt` and `config.json` with the manifest's SHA-256. | 50/50 consistent with the imported `DONE.json` and `config.json`. The `model.pt` files exist only on Drive and are checked there. |
+| Source gate | `c02_determinism` and `c02_pilot` passed at 128ae4c in `DRIVE_DIR/commit_128ae4c022a4/` | yes (imported results) |
+| Isolation | nothing written under the 128ae4c directory | by construction |
 
-**Analysis to write after import:** `analyse_c11.py`, following protocol §9:
-- exploratory, CIs only;
-- transfer reported per method against the c04 Jinan values of the same runs;
-- timings descriptive, not compared statistically.
+**Local tests.** `tests/test_c12_regimes.py` has 11 tests and passes; none steps an environment.
 
-## 2. c12_operating_regimes (exploratory, evaluation only, pre-registered; derived campaign)
+**Mismatches.** If any control fails, the job stops with `ProvenanceError` before a policy is loaded. A failure in Colab means the Drive copy differs from the audited one. **Do not bypass it**: report it.
 
-```python
-REPO_COMMIT = "<full SHA of a pushed commit at or after 794f11f>"   # see the constraint below
-REVISION_CAMPAIGNS = ["c12_operating_regimes"]
-```
+### 1.4 Jobs, cost, interruption
 
-**Commit requirement:**
-- c12 runs at a commit **later** than 128ae4c that contains `scripts/revision/regime_eval.py`, the
-  pre-registration and `C12_SOURCE_MANIFEST.json`, i.e. 794f11f or any later commit of this branch that
-  keeps those files unchanged.
-- Colab clones from GitHub, so that commit **must be pushed first**. The local branch is currently ahead of
-  `origin`, and no push has been made.
-- Pin the full SHA, and use the same commit for the whole campaign: results go to
-  `DRIVE_DIR/commit_<sha12>/c12_operating_regimes`, and a second commit would start a separate directory.
-- It needs its own session, because the checkout differs from c11/c09 (128ae4c).
+**Jobs.** 153 in all:
+- 150 model jobs: 5 methods × 10 seeds × E1, E3 and E4, ordered E1 → E3 → E4;
+- 3 rule jobs: MaxPressure and FixedTime for each experiment.
 
-**Provenance constraints** (cross-commit; `revision/C12_PREREGISTRATION.md` §7, enforced by
-`regime_eval.py` before any policy is loaded):
-- `revision/EXPERIMENTAL_PROTOCOL.md` has the frozen hash, and `revision/C12_PREREGISTRATION.md` has the
-  hash pinned in `C12_SOURCE_MANIFEST.json`. Neither has changed since 794f11f; verified 2026-12-06, and the
-  c12 tests pass.
-- Every file of the `nashgat` package has its 128ae4c SHA-256: `git diff 128ae4c -- nashgat/` is empty at
-  the current head.
-- The Jinan road network and flow files have their 128ae4c SHA-256, and the CityFlow module is `a48c3476…`.
-- Each source run (`DRIVE_DIR/commit_128ae4c022a4/c04_cityflow_main/runs/<method>/seed<k>`) has a `DONE.json`
-  naming 128ae4c and that build, and `model.pt` and `config.json` hashes equal to the manifest.
-- `c02_determinism` and `c02_pilot` passed at 128ae4c in that directory.
-- Nothing is written under the 128ae4c directory.
+**Episodes.** 10,000 learned-policy episodes and 400 rule-based episodes.
 
-**Jobs:**
-- 153 jobs: 150 model jobs (5 methods × 10 seeds × E1/E3/E4) and 3 rule jobs.
-- Episodes: 10,000 learned and 400 rule-based.
-- Each job saves every completed condition, so an interruption loses at most one condition.
+**Cost.** About 31 process-hours, that is about 4–5 h with 8 workers.
 
-**Cost:** about 31 process-hours, about 4–5 h with 8 workers.
+**Interruption.** Each job saves every completed condition, so an interruption loses at most one condition. Re-running the same cell (same `REPO_COMMIT`, same `DRIVE_DIR`) skips every verified condition and job.
 
-**Analysis:**
-- `scripts/revision/analyse_c12.py`, already written and pinned to the pre-registration. It refuses to run
-  if the pre-registration changed.
-- Families: P (120 tests) and S (114 tests), each Holm-corrected; practical threshold −5 s; MAPPO
-  attribution rule.
+**Export.** Use the automatic ZIP. Then import it locally with `import_colab_results.py` and analyse it with `analyse_c12.py`. The analysis refuses to run if the pre-registration changed; its families are P (120 tests) and S (114), each Holm-adjusted.
 
-**Interpretation note (does not change the pre-registration):**
-- c12 evaluates the 250-episode c04 policies.
-- c05 showed that MAPPO and NashGAT-MARL change most with the training budget (−31 and −24 s at 1000
-  episodes, greedy fragility gone).
-- c12 conclusions are therefore stated for the 250-episode budget.
+**Interpretation note** (does not change the pre-registration). c12 evaluates the 250-episode c04 Jinan policies. Its findings therefore concern that budget and that network:
+- c05 showed that the team-reward methods change most with budget;
+- c11 showed that results on larger networks do not follow from those on Jinan.
 
-## 3. c09_conflict (protocol campaign, gated; exploratory)
+## 2. c09_conflict (protocol campaign, gated; exploratory)
 
 ```python
 REPO_COMMIT = "128ae4c022a4c14313676ca47ef672388c274d5b"
 REVISION_CAMPAIGNS = ["c09_conflict"]
+# other parameters as in 1.2 (same DRIVE_DIR, same validated CityFlow module and wheel)
 ```
 
-**Jobs (40):**
-- 20 trainings: IPPO, MAPPO, NashGAT-MARL and Mix-MAPPO × seeds 0–4, at demand × 1.5 with ±30 s jitter
-  (`--env-set demand_scale=1.5 departure_jitter=30`), 250 episodes, short evaluation.
-- 20 best responses: each depends on its own training job (`after`), budget 20, all 12 agents, 20 paired
-  evaluation episodes.
+**Jobs.** 40 in all:
+- 20 trainings: IPPO, MAPPO, NashGAT-MARL and Mix-MAPPO × seeds 0–4, at demand × 1.5 with ±30 s jitter, 250 episodes;
+- 20 best responses: 12 agents, budget 20, 20 paired evaluation episodes, each after its own training job.
 
-**Provenance:**
-- The models are produced in the same campaign at the same commit, and the best-response jobs load them
-  through `verify_run` (same commit, same build).
-- No c04 policy is used.
-- Gated like c04–c11.
+**Provenance.** The models are produced in the same campaign at the same commit, and no c04 policy is used. The campaign is gated like c04–c11.
 
-**Cost:**
-- About 48 process-hours: c08 measured 8.1 s per training episode per process, heavy demand is assumed at
-  × 1.3, and the best response runs at the c06 rate.
-- That is about 6–10.5 h with 8 workers.
+**Cost.** About 48 process-hours, that is about 6–10.5 h with 8 workers. c11 ran faster than its forecast (4.3 h against 8–14 h), so this estimate is probably conservative.
 
-**Interpretation:** c07 showed that a 20-episode best response gives strongly conservative lower estimates
-(6–12 × smaller than at 200 episodes, no plateau). c09 exploitability values are comparisons at an equal small
-budget, as in c06.
+**Interpretation.** The best-response values are comparisons at an equal small budget, which c07 showed to give strongly conservative lower estimates.
 
-## 4. Recommended order and sessions
+**Session.** c09 cannot share a session with c12 (different commit).
+
+## 3. Recommended order
 
 | Order | Session | `REPO_COMMIT` | `REVISION_CAMPAIGNS` | Expected wall-clock | Push needed |
 |---|---|---|---|---|---|
-| 1 | A | 128ae4c (full SHA above) | `["c11_scalability"]` (or `["c11_scalability", "c09_conflict"]`, ≈ 14–24 h) | 8–14 h | no |
-| 2 | B | pushed commit ≥ 794f11f | `["c12_operating_regimes"]` | 4–5 h | **yes** (authorisation required) |
-| 3 | A or C | 128ae4c | `["c09_conflict"]` | 6–10.5 h | no |
+| 1 | B | `f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65` | `["c12_operating_regimes"]` | 4–5 h | **yes** (author) |
+| 2 | C | `128ae4c022a4c14313676ca47ef672388c274d5b` | `["c09_conflict"]` | 6–10.5 h | no |
 
-c11 and c09 share the commit, so they can be chained. If the session ends, re-running the same cell skips
-every verified complete job. Export with the notebook's automatic ZIP. The archive is imported here with
-`import_colab_results.py`, which refuses any file whose hash, commit or execution log does not match.
+## Appendix: c11_scalability (done)
+
+c11 ran at 128ae4c with `REVISION_CAMPAIGNS = ["c11_scalability"]`, 40/40 jobs, on 2026-12-06 (13:35–17:50Z). It was imported from `NashGAT_revision_128ae4c022_20261206T175050Z.zip` and audited in `SCIENTIFIC_AUDIT.md` §O.

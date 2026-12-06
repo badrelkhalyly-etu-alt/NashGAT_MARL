@@ -283,3 +283,74 @@ The exploratory campaigns weaken the remaining advantages:
 - Discussion, Conclusions and Abstract were updated, each with one or two sentences.
 - No confirmatory conclusion changes.
 - c12 evaluates the 250-episode c04 policies, as pre-registered, so its findings concern that budget. c05 shows that the team-reward methods change most with budget.
+
+## O. c11_scalability (commit 128ae4c; Colab 2026-12-06; revision v11)
+
+Archive `NashGAT_revision_128ae4c022_20261206T175050Z.zip` (SHA-256 `dc236afec003b2039bfbfb8a3085167f41650a36cfddb168fea20c42d46e33c2`, 359 entries, 62 checkpoints). Imported with `import_colab_results.py` (manifest and commit verified) into `results/revision/colab/commit_128ae4c022/c11_scalability/` (352 files) and `session_logs/2026-12-06T175051Z/` (5 files). The 62 `*.pt` checkpoints are kept locally and verified, but not versioned (`.gitignore`). Independent audit `scripts/revision/analyse_c11.py` → `results/revision/analysis/c11_audit.json` (232 checks, 0 failures).
+
+| # | Check | Result |
+|---|---|---|
+| O1 | Manifest, producing commit, campaign status | Every manifest hash matches; commit 128ae4c022a4…, `git_dirty` false. 40/40 jobs complete, 0 failed or blocked. One attempt per job: no failure, interruption or resume. Session return code 0. |
+| O2 | Markers | 40/40 (rc 0, commit, output hash). |
+| O3 | Hangzhou training (25 runs) | `DONE.json` identity: commit, clean checkout, `deterministic-v1`, module `a48c3476…`, `crn` evaluation, 250 episodes. Every listed output hash matches (checkpoints verified locally). `RUN_IDENTITY.json` = `DONE.json`. Each `config.json` equals the c04 run of the same method and seed **except** the network (`args.city`, roadnet and flow files `Hangzhou/4_4`). Evaluation: 20 stochastic + 1 greedy episode, conservation holds, 2,983 scheduled vehicles. |
+| O4 | New York fine-tuning (6 runs) | Same identity checks. The config equals c04 except network (`NewYork/28_7`, flow `anon_28_7_newyork_real_double.json`), 50 episodes and 5 evaluation episodes. `init_actor_sha256` equals the `model.pt` hash in the `DONE.json` of the c04 run of the same method and seed (3/3 IPPO, 3/3 NashGAT-MARL). Evaluation seeds 20000–20004 (crn, condition 0) and 21000 (greedy). 10,675 scheduled vehicles. |
+| O5 | Zero-shot transfer (6 files) | Each file holds the 10 c04 runs of its method. Each run's identity equals its c04 `DONE.json` identity (loaded through `verify_run`). Seeds 80000–80004 for every run, method and city. 5 episodes per run, conservation holds. |
+| O6 | Benchmarks (3) | CityFlow, one torch thread, CPU, 5 methods. The three bench jobs ran one after the other **before** any other job (13:35–13:45Z, no overlap), as `exclusive` requires. |
+| O7 | Demand | Same scheduled vehicles within each city across training, transfer and fine-tuning: Hangzhou 2,983; New York 10,675. |
+| O8 | Simulator | Session module `a48c3476…`, wheel `59d87f03…` installed from the content-addressed cache (no recompilation). |
+| O9 | **Comparability of the New York evaluation seeds** | By construction at 128ae4c, the fine-tuned runs are evaluated on seeds 20000–20004 (`run_traffic.py --eval-protocol crn`), the zero-shot transfer on 80000–80004 (`transfer_eval.py`). The c04 Hangzhou transfer used 28000–28009. Fine-tuned and zero-shot values therefore start from the same model but are **not** paired by episode. The size of a pure seed-set effect was estimated rather than assumed. (i) The same 30 c04 models on Hangzhou, seeds 28000–28009 (c04) vs 80000–80004 (c11), paired by model: mean changes −0.22, −0.14 and +0.56 s (IPPO, MAPPO, NashGAT-MARL), at most 0.6 s. (ii) The first training episode of each fine-tuning run is collected with the unmodified c04 actor, before any update, on a third seed. Its ATT differs from the zero-shot value of the same model by +4.6 s [−24, 33] (IPPO) and +2.9 s [−41, 47] (NashGAT-MARL). The New York episode-to-episode SD is 7–9 s. The fine-tuning changes (−68 and +331 s) exceed these effects by one to two orders of magnitude. The comparison is reported as unpaired by episode, paired by model. |
+| O10 | Statistics | Protocol §9: exploratory, CIs only, no Holm family. The unit is the training run (Hangzhou 5, transfer 10, fine-tuning 3 per method). Between independent groups: Welch, plus Mann–Whitney and Hedges' g (bootstrap 10,000, seed 0) for the Hangzhou comparisons with NashGAT-MARL. Within the same model: paired t-intervals. TOST ±5 s only for equivalence. The hypotheses on generalisation are stated as hypotheses; none was tested by intervention. |
+| O11 | Costs | Single-episode, single-run benchmarks (Colab CPU, one thread). Inference is the median of 200 joint actor forward passes on one real observation, excluding the simulator. The memory value (`rss_mb`) is the process resident set size after each method, with methods run in sequence in one process: it is an upper bound and is not attributable exactly per method, so it is not interpreted. |
+
+**Results (exploratory).**
+- **Hangzhou training** (5 runs per method).
+  - *Means:* IPPO 311.5 s [310.7, 312.2], GNN-MAPPO 325.8, MAPPO 326.2, NashGAT-MARL 327.1 [322.1, 332.1], Nash-MAPPO 330.1.
+  - *NashGAT-MARL comparisons:*
+    - vs IPPO: +15.6 [10.6, 20.6] (Mann–Whitney p = 0.008, g = 4.9);
+    - vs MAPPO: +0.9 [−4.0, 5.9] (TOST p = 0.044, equivalent);
+    - vs GNN-MAPPO: +1.2 [−3.7, 6.2];
+    - vs Nash-MAPPO: −3.0 [−7.9, 1.9].
+  - *Gap to IPPO:* the NashGAT-MARL − IPPO gap is smaller than on Jinan for the same seeds (27.6 s).
+  - *Variability:* between-run SD on Hangzhou 0.6–1.9 s for four methods and 4.0 s for NashGAT-MARL, the only method more variable than on Jinan (1.5 s, seeds 0–4).
+  - *Greedy (one episode per run):* IPPO 309, NashGAT-MARL 338, GNN-MAPPO 372, MAPPO 402, Nash-MAPPO 549 s; between-run SD up to 109 s.
+  - *Convergence:* every method still improved by 0.9–1.9 s between training episodes 200–224 and 225–249, so training had not fully converged.
+- **Zero-shot transfer** (10 c04 runs per method, 5 episodes).
+  - *Hangzhou:* IPPO 330.3, MAPPO 349.4, NashGAT-MARL 345.0 s. Transfer gap (transferred − trained on Hangzhou): IPPO 18.8 [16.8, 20.8], MAPPO 23.2 [19.7, 26.8], NashGAT-MARL 17.9 [11.3, 24.6] s. The graph actor does not transfer better than the MLP actors.
+  - *New York:* IPPO 1240.8 [1204.9, 1276.8], MAPPO 1312.3, NashGAT-MARL 1312.4 s. NashGAT-MARL − IPPO is +71.5 [34.0, 109.1]; NashGAT-MARL − MAPPO is 0.1. The network is heavily oversaturated: 25–27 % of the scheduled vehicles complete their trip, and about 1,900 are still waiting to enter at the end.
+- **New York fine-tuning** (3 runs per method, 50 episodes).
+  - *IPPO:* −68.3 s [−123.5, −13.1], 3/3 runs improved; completed trips 2,873 → 3,349.
+  - *NashGAT-MARL:* +330.8 s [193.7, 467.8], 3/3 runs degraded; completed trips 2,661 → 678.
+  - *NashGAT-MARL training curves:* ATT left the zero-shot value by more than 50 s at episodes 4, 4 and 8. The approximate KL per update reached 0.06–0.5, against at most 0.004 for IPPO. Logged entropy is not used as evidence: IPPO's also rose during fine-tuning (0.6–0.9 → 1.4–1.5), and NashGAT-MARL's includes the gate.
+- **Costs** (Table `cf_cost`).
+  - *Inference* per network decision: NashGAT-MARL 0.77 / 0.69 / 1.26 ms (Jinan / Hangzhou / New York); GNN-MAPPO 0.66 / 0.53 / 0.94; MLP actors 0.11–0.19. From 12 to 196 intersections the time grows ×1.4–1.8, so it falls per agent. Against the 10 s decision interval it is negligible.
+  - *Parameters:* the MAPPO/Nash-MAPPO centralised critic grows by exactly 4,224 per intersection (59,785 / 76,681 / 837,001). The graph critic (36,361), the IPPO local critic (6,921) and every actor are independent of N.
+  - *Update time on New York:* IPPO 0.87, GNN-MAPPO 7.9, NashGAT-MARL 8.2, MAPPO 19.9 s per episode.
+  - *Simulator share:* 74–95 % of the episode time.
+  - *Training time:* 0.43–0.54 h per 250-episode Hangzhou run and 1.2–1.4 h per 50-episode New York fine-tuning, with 8 parallel workers.
+- **Architecture: specific or shared.**
+  - *Shared by all five methods:* a parameter-shared actor whose size is independent of the network, hence transfer to any topology.
+  - *Shared by GNN-MAPPO and NashGAT-MARL:* the constant-size graph critic, and message passing (without control value, c10).
+  - *Specific to NashGAT-MARL:* the gates (Hangzhou 0.51 vs 3.00 messages per agent and decision for GNN-MAPPO) and the regulariser.
+  - *Cost specific to NashGAT-MARL:* the largest actor (27,785 parameters) and the slowest inference (×1.35 GNN-MAPPO, ×7 IPPO on New York).
+  - *Not demonstrated:* a performance advantage of any graph component on the larger networks, or a smaller transfer gap.
+
+**Possible reasons for the poor generalisation (hypotheses, not tested).**
+1. Out-of-distribution observations: the fixed observation scale, with New York queues far beyond those seen on Jinan.
+2. Messages without control value (c10, c08), so a graph actor has no route to a transfer advantage.
+3. Dilution of team-reward credit over 196 agents (c05: the team reward costs 37 s on Jinan).
+4. Fine-tuning with an untrained critic and gap term (`--init-actor` copies the actor only).
+
+Hypotheses 3 and 4 are confounded with the architecture because MAPPO was not fine-tuned. Separating these explanations would need new runs outside the frozen protocol: a demand-matched New York, message removal on Hangzhou, MAPPO fine-tuning and critic pre-training.
+
+**Operations.** First start 13:35Z, last end 17:50Z: 4.26 h elapsed and 26.0 process-hours with 8 workers. Process-hours by part: benchmarks 0.16, Hangzhou training 13.2, transfer 4.1, New York fine-tuning 8.4.
+
+**Consequences.**
+- *Manuscript.* The c11 `\revpending` markers are replaced:
+  - Sec. 5 Complexity gives the measured costs;
+  - Robustness and Transfer points to the new paragraph;
+  - Sec. 7 has the new paragraph "Larger networks, transfer and fine-tuning", Tables `cf_scal` and `cf_cost` and Figure `cf_scal`;
+  - the practical-advantage paragraph, Discussion, Conclusions and Abstract each gain one or two sentences.
+- *Leftover marker.* A c05 `\revpending` left in the QueueSim "Congestion" paragraph (missed in v10) is replaced with the c05 results.
+- *Pending markers.* No `\revpending` remains.
+- *Reviewer matrix.* R2-21, R2-22, R2-24 and R2-25 are resolved: 39/39 comments resolved.
+- *Confirmatory conclusions.* No confirmatory conclusion changes.

@@ -1,0 +1,23 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Network} ($N$) & \textbf{Method} & \textbf{Actor} & \textbf{Critic} & \textbf{Episode (s)} & \textbf{Simulator (s)} & \textbf{Update (s)} & \textbf{Inference (ms)} \\
+\midrule
+Jinan 3$\times$4 (12) & IPPO & 10{,}952 & 6{,}921 & 11.9 & 11.1 & 0.17 & 0.12 \\
+ & MAPPO & 10{,}952 & 59{,}785 & 13.6 & 12.8 & 0.21 & 0.11 \\
+ & GNN-MAPPO & 19{,}336 & 36{,}361 & 10.9 & 9.4 & 0.68 & 0.66 \\
+ & Nash-MAPPO & 10{,}952 & 59{,}785 & 11.1 & 10.2 & 0.35 & 0.12 \\
+ & NashGAT-MARL & 27{,}785 & 36{,}361 & 14.2 & 12.5 & 0.67 & 0.77 \\
+\midrule
+Hangzhou 4$\times$4 (16) & IPPO & 10{,}952 & 6{,}921 & 7.6 & 6.9 & 0.15 & 0.12 \\
+ & MAPPO & 10{,}952 & 76{,}681 & 8.6 & 7.8 & 0.29 & 0.11 \\
+ & GNN-MAPPO & 19{,}336 & 36{,}361 & 8.5 & 7.1 & 0.62 & 0.53 \\
+ & Nash-MAPPO & 10{,}952 & 76{,}681 & 9.3 & 8.5 & 0.25 & 0.11 \\
+ & NashGAT-MARL & 27{,}785 & 36{,}361 & 9.7 & 8.1 & 0.66 & 0.69 \\
+\midrule
+New York 28$\times$7 (196) & IPPO & 10{,}952 & 6{,}921 & 65.4 & 62.4 & 0.87 & 0.18 \\
+ & MAPPO & 10{,}952 & 837{,}001 & 85.3 & 63.3 & 19.89 & 0.19 \\
+ & GNN-MAPPO & 19{,}336 & 36{,}361 & 74.6 & 64.2 & 7.94 & 0.93 \\
+ & Nash-MAPPO & 10{,}952 & 837{,}001 & 85.5 & 63.9 & 19.44 & 0.19 \\
+ & NashGAT-MARL & 27{,}785 & 36{,}361 & 77.9 & 67.0 & 8.20 & 1.26 \\
+\bottomrule
+\end{tabular}
