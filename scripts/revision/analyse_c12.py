@@ -120,7 +120,12 @@ def check_integrity(data: dict, man: dict) -> dict:
         keys_rule |= set(data["rules"][c][D.RULES[0]][0])
     eps = [ep for m in D.METHODS for s in D.SEEDS for c in conds for ep in data["learned"][m][s][c]]
     eps += [ep for c in conds for p in D.RULES for ep in data["rules"][c][p]]
-    if any(ep.get("schedule_mismatch", 0) != 0 or ep.get("conservation_ok", True) is not True for ep in eps):
+    # Learned-policy episodes come from the evaluator's per-episode averages, which store the boolean
+    # conservation flag as a float (1.0 = conserved); rule episodes store a bool. Both must equal exactly 1.
+    # (Deviation D1, 2026-12-07: the original test `is not True` rejected the float 1.0; the rule itself,
+    # "no episode with a schedule mismatch or a conservation failure", is unchanged.)
+    if any(float(ep.get("schedule_mismatch", 0)) != 0.0 or float(ep.get("conservation_ok", 1.0)) != 1.0
+           or not isinstance(ep.get("conservation_ok", True), (bool, int, float)) for ep in eps):
         raise IntegrityError("an episode reports a vehicle schedule mismatch or a conservation failure")
     need = {"avg_travel_time", "throughput", "J_sum", "avg_queue_per_intersection", "n_entry_backlog"}
     missing = need - (keys_learned & keys_rule)

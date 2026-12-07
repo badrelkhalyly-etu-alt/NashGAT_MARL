@@ -269,3 +269,56 @@ Because MAPPO was not fine-tuned, the last two are confounded with the architect
 
 **Revised proposed response to R2-15** (extends §5): add after "with 1000 episodes the advantage over MAPPO disappears":
 > on larger networks, it was no better than MAPPO on Hangzhou, transferred no better than the MLP actors and degraded when fine-tuned on New York; its constant-size critic, which keeps updates cheaper than MAPPO's on 196 intersections, is a property shared with GNN-MAPPO;
+
+## 7. Update 2026-12-07: what c12 changes (pre-registered, exploratory; commit f8a7a5d)
+
+Source: `results/revision/analysis/c12_analysis.json` (pre-registered analysis), `c12_supplementary.json` (descriptive companions), audit `c12_audit.json`; `revision/SCIENTIFIC_AUDIT.md` §P. c12 evaluates the 50 frozen c04 policies (NashGAT-MARL, IPPO, MAPPO, Mix-MAPPO, Mix-GAT-MAPPO; 10 runs each) and MaxPressure and FixedTime on Jinan 3×4, under 20 conditions with common seeds. The pre-registration (`C12_PREREGISTRATION.md`) is unchanged; its rules are applied as written: families P (absolute ATT, 120 tests) and S (degradation, 114), each Holm; practical threshold −5 s; attribution to NashGAT-MARL only if it is also "better, practical" than MAPPO; crossover = smallest level that is better-practical with no significantly worse level above it.
+
+| # | Use case | c12 evidence | Status (was → now) |
+|---|---|---|---|
+| U3 | Noisy detectors | Against IPPO, Mix-MAPPO and Mix-GAT-MAPPO: worse at σ ≤ 0.2; at σ = 0.3 and 0.5 the gap shrinks to +3 to +8 s and is no longer significant, but equivalence is not shown (TOST p 0.36–0.89). **No crossover.** Against MAPPO: −2 to −6 s, never significant. Against MaxPressure with the same SD of detector noise: crossover at σ = 0.3 (−12.0 [−17.3, −6.7] s; σ = 0.5: −21.9 s); interpolated sign change σ = 0.18 [0.17, 0.20]. **Not specific**: MAPPO is also below MaxPressure (−7.0, −19.8 s), and IPPO and the mixing controls are below it from σ = 0.1. Degradation at σ = 0.5: 28.8 s vs 48.4 (IPPO), smaller (p_Holm 0.040) but equal to MAPPO's (25.8). E1 asymmetry: the edge features of the graph actors are not perturbed. | H → **R vs every learned comparator; D, not specific, vs an unfiltered MaxPressure at σ ≥ 0.3 (≥ 6 vehicles SD per reading)** |
+| U4 | Controller failures | Gap to IPPO by number of failed intersections: 27.8 (k = 0), 21.9, 18.1, 17.3, 10.2 s (k = 6); significantly worse in all 10 placements, likewise against both mixing controls and MaxPressure. **No crossover.** Degradation significantly smaller than IPPO's in all 10 placements, not smaller than MAPPO's (larger in 2). Better-practical than MAPPO only at the c04 pair {4, 7} (−7.2 s). | H → **R**: degrades less, never better in absolute terms |
+| U5 | Heavy congestion | Gap to IPPO +38.8, +54.8, +79.6 s at ×1.15, ×1.3, ×1.5; worse than IPPO, both mixing controls and MaxPressure everywhere; rank 6/7 from ×1.3; degrades more than all of them (S family); largest learned entry backlog at ×1.5. | R at ×1.3 → **R at ×1.15–×1.5** |
+| U6 | Directional demand | W–E ×1.5: +51.2 s vs IPPO; N–S ×1.5: +50.8 s; worse than IPPO, both mixing controls and MaxPressure; rank 6/7. | H (weak prior) → **R** |
+| U16 (new) | Graceful degradation (robustness slope) | Smaller degradation than IPPO and Mix-MAPPO under observation noise (σ ≥ 0.1) and under every failure placement (S family, Holm). Never smaller than MAPPO's (equal, or larger in 2 failure placements). Under demand, larger than the degradation of IPPO, the mixing controls and MaxPressure. | **D as an effect of team-reward training, shared with MAPPO; not specific to NashGAT-MARL and never an absolute advantage** |
+
+**Pre-registered conclusions (§6 of the pre-registration).**
+- *No crossover* against any learned comparator was found within the tested ranges (σ ≤ 0.5, k ≤ 6, demand ≤ ×1.5).
+- The only better-practical results are against FixedTime (20 conditions), against MaxPressure under detector noise at σ = 0.3 and 0.5, and against MAPPO at the failure pair {4, 7}. None of the first two is specific to NashGAT-MARL. The third is a comparison with MAPPO itself and reflects the c04 robustness pattern; MAPPO is itself 25 s slower than IPPO there.
+- NashGAT-MARL is never first among the 7 controllers (best rank 4/7).
+- The advantage over MaxPressure is reported with its noise level: under Gaussian, independent, unfiltered detector noise of SD ≥ 6 vehicles per reading. A filtered or otherwise robust MaxPressure was not tested.
+
+**Verification of the preliminary reading (2026-12-07).**
+- "NashGAT-MARL beats MaxPressure from σ = 0.2": true on means (−2.8 s, not significant); better-practical and pre-registered crossover only from σ = 0.3.
+- σ = 0.5 values (340.62, 362.52, 332.47 s) and degradations (28.75 vs 48.36 s): confirmed.
+- E3 gap to IPPO shrinks without crossing: confirmed (worse in all 10 placements).
+- E4 unfavourable: confirmed.
+- Never first in 20 conditions: confirmed.
+
+## 8. Consolidated applicability matrix (final, 2026-12-07)
+
+Supersedes §2 and the update tables of §5–§7. D = demonstrated (significant: pre-registered, Holm-corrected, or exploratory CI where stated); R = rejected by the evidence; "not specific" = also obtained by a simpler method.
+
+| # | Use case | Final evidence (source) | Final status |
+|---|---|---|---|
+| U1 | Bandwidth-limited graph controller | 54 % fewer messages than GNN-MAPPO with −13 s ATT (F1); gates cut 54 % vs a static graph at equal ATT (c08). Removing all messages leaves ATT unchanged (c10); Mix-GAT-MAPPO sends fewer and is 26 s faster. | D vs GNN-MAPPO and the static graph, **without practical value**; R vs no-communication methods |
+| U2 | Unreliable communication | No degradation up to p = 1 for any graph method (c10). | R (robust only because messages are not used) |
+| U3 | Noisy detectors | No crossover vs any learned comparator; vs unfiltered MaxPressure, better from σ = 0.3, shared by all learned methods (c12). | R vs learned; D not specific vs MaxPressure at σ ≥ 0.3 |
+| U4 | Controller failures | Gap to IPPO shrinks from 27.8 to 10.2 s at k = 6, worse in all placements (c12). | R |
+| U5 | Heavy congestion | Gap to IPPO grows to +79.6 s at ×1.5 (c12); rank 6/7 at ×1.3 (c04). | R |
+| U6 | Directional demand | +51 s vs IPPO in both directions (c12). | R |
+| U7 | Strategic robustness | Less exploitable than GNN-MAPPO; more than its mixing control (+17.8), IPPO and both mixing controls (F2, F3; c06/c07). | D vs GNN-MAPPO; R vs IPPO and mixing |
+| U8 | Team-reward-only deployment | Premise inconsistent: NashGAT-MARL needs individual rewards. | R |
+| U9 | Transfer to unseen networks | Transfer gap 17.9 s vs 18.8 (IPPO); New York +71.5 s vs IPPO (c11). | R |
+| U10 | Deterministic (greedy) execution | Fragile at 250 episodes (c04), not at 1000 (c05). | R at 250 episodes; no problem at 1000 |
+| U11 | Longer training budget | Advantage over MAPPO reverses at 1000 episodes (+1.5 s); gap to IPPO 9.7 s (c05). | R |
+| U12 | Individual-credit mechanism | λ > 0: −15.1 s (Holm, c08); plain mixing faster at every α (c05). | D internal benefit of λ > 0; R vs mixing |
+| U13 | Larger network, trained in place | Hangzhou: +15.6 s vs IPPO, equivalent to MAPPO (c11). | R; least greedy-fragile team-reward method |
+| U14 | Fine-tuning on a very large network | New York: +331 s, 3/3 runs degraded (c11). | R |
+| U15 | Computational scaling | Constant graph critic; update 2.4× faster than MAPPO, 9× slower than IPPO; slowest inference (c11). | D vs MAPPO, shared with GNN-MAPPO; R vs IPPO |
+| U16 | Graceful degradation | Smaller degradation than IPPO/Mix-MAPPO under noise and failures, equal to MAPPO's (c12). | D, shared with MAPPO (team reward); never an absolute advantage |
+
+**Overall.** Across the 16 regimes, NashGAT-MARL has demonstrated advantages over GNN-MAPPO (efficiency, messages, exploitability), over MAPPO at the 250-episode budget (c04, not at 1000), over FixedTime everywhere and over an unfiltered MaxPressure under strong detector noise (shared with all learned methods). It has no demonstrated regime of absolute advantage over IPPO, Mix-MAPPO or Mix-GAT-MAPPO, its principal competitors. Its distinctive properties (gated messages, the regulariser's internal benefit, smaller degradation) either carry no measurable control value or are shared with team-reward training.
+
+**Final proposed response to R2-15** (replaces the bracketed placeholder of §5): add after "operating regimes beyond those tested are the subject of the exploratory campaign c12":
+> In that pre-registered campaign (20 conditions: observation noise up to σ = 0.5, up to 6 failed intersections, demand up to ×1.5 and directional demand; 10 frozen policies per method; Holm-corrected), no crossover against any learned comparator was found. NashGAT-MARL was never the fastest controller. It degraded less than IPPO under noise and failures, but no less than MAPPO, so this is an effect of team-reward training; it overtook a MaxPressure controller reading equally noisy detectors from σ = 0.3, as did all learned methods.

@@ -1,16 +1,15 @@
-# Next Colab campaigns: c12, then c09 (updated 2026-12-06 after c11; nothing run)
+# Next Colab campaigns: c09 only (updated 2026-12-07 after c12; nothing run)
 
 **Status.**
 - **Completed and audited at commit 128ae4c:** c04–c08, c10 and c11.
+- **Completed and audited at commit f8a7a5d:** c12_operating_regimes (153/153 jobs, 2026-12-07; `SCIENTIFIC_AUDIT.md` §P). Its first attempt stopped at the Jinan data check (line endings, §P2) before loading any policy; the second ran in full.
 - **Reviewer comments:** all 39 are resolved (`REVIEWER_TRACEABILITY_MATRIX.csv`).
-- **Remaining campaigns:** c12 and c09 are exploratory, and neither is needed to answer a comment.
-  - c12 (pre-registered) adds an operating-regime analysis to R2-15.
-  - c09 (frozen protocol §9) adds demand-stress training to R2-23.
+- **Remaining campaign:** c09 only (exploratory, frozen protocol §9; demand-stress training, a complement to R2-23). It is not needed to answer a comment.
 - **Authorisation:** nothing below may be run without the author's authorisation. **The author pushes the branch.**
 
-c11 is done (`SCIENTIFIC_AUDIT.md` §O); its section is kept at the end for the record.
+c11 and c12 are done (`SCIENTIFIC_AUDIT.md` §O, §P). Section 1 (c12) and the c11 appendix are kept for the record.
 
-## 1. c12_operating_regimes — complete configuration
+## 1. c12_operating_regimes — configuration used (done 2026-12-07)
 
 ### 1.1 Commit to use
 
@@ -133,8 +132,8 @@ REVISION_CAMPAIGNS = ["c09_conflict"]
 
 | Order | Session | `REPO_COMMIT` | `REVISION_CAMPAIGNS` | Expected wall-clock | Push needed |
 |---|---|---|---|---|---|
-| 1 | B | `f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65` | `["c12_operating_regimes"]` | 4–5 h | **yes** (author) |
-| 2 | C | `128ae4c022a4c14313676ca47ef672388c274d5b` | `["c09_conflict"]` | 6–10.5 h | no |
+| done | B | `f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65` | `["c12_operating_regimes"]` | 2.8 h (measured) | pushed |
+| 1 | C | `128ae4c022a4c14313676ca47ef672388c274d5b` | `["c09_conflict"]` | 6–10.5 h | no |
 
 ## Appendix: c11_scalability (done)
 

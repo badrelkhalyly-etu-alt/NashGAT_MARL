@@ -1,0 +1,10 @@
+{
+ "job": "reg_E1_ippo_s1",
+ "rc": 0,
+ "wall_s": 362.3281903266907,
+ "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+ "cmd_sha256": "ec6eefce22f686b699ab1aadcc78f063799bca1cccc68340dcbffa2f74adabd3",
+ "output": "ippo/seed1/E1/DONE.json",
+ "output_sha256": "2d23db211437714173e67ca87c185ca77c550b6b0edc720830fe34c857c82e51",
+ "finished_utc": "2026-12-07T00:32:28Z"
+}

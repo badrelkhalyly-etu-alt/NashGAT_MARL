@@ -1,0 +1,10 @@
+{
+ "job": "reg_E1_rules",
+ "rc": 0,
+ "wall_s": 655.5164108276367,
+ "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+ "cmd_sha256": "a5f98530cecf9a39e54a2adc60c4e061ca34c2dc9b448b9c589c7d4aeb82de5e",
+ "output": "rules/E1/DONE.json",
+ "output_sha256": "57ba46254a5ae07bd201d41709a4717616019170f947909f9233340b3613eaca",
+ "finished_utc": "2026-12-07T00:30:56Z"
+}

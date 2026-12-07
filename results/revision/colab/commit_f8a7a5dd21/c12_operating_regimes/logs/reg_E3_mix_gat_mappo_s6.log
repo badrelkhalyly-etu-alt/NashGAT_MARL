@@ -1,0 +1,29 @@
+
+=== start 2026-12-07T00:06:23Z commit f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65 cmd: /usr/bin/python3 scripts/revision/regime_eval.py model --run /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_gat_mappo/seed6 --experiment E3 --out /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/mix_gat_mappo/seed6/E3
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 359, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 327, in main
+    sim = check_environment(man)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 136, in check_environment
+    check_data(man, root)
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 90, in check_data
+    raise ProvenanceError(f"{p} differs from the file used at commit {man['source_commit'][:10]}")
+ProvenanceError: /content/nashgat_work/repo/data/raw/colight/data/Jinan/3_4/roadnet_3_4.json differs from the file used at commit 128ae4c022
+=== end rc=1 wall_s=3.4
+
+=== start 2026-12-07T02:03:10Z commit f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65 cmd: /usr/bin/python3 scripts/revision/regime_eval.py model --run /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_gat_mappo/seed6 --experiment E3 --out /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/mix_gat_mappo/seed6/E3
+c12 E3 mix_gat_mappo/seed6 (model af873a421971)
+  fail_10: ATT 313.8 s (70 s)
+  fail_7: ATT 367.0 s (71 s)
+  fail_6: ATT 294.2 s (68 s)
+  fail_4-7: ATT 382.2 s (75 s)
+  fail_0-2-3: ATT 353.6 s (71 s)
+  fail_1-7-8: ATT 378.3 s (74 s)
+  fail_6-8-10: ATT 328.2 s (71 s)
+  fail_0-2-3-7-8-10: ATT 439.8 s (81 s)
+  fail_0-1-5-6-9-11: ATT 354.4 s (74 s)
+  fail_0-1-2-8-10-11: ATT 399.6 s (74 s)
+wrote /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/mix_gat_mappo/seed6/E3/DONE.json
+=== end rc=0 wall_s=741.7

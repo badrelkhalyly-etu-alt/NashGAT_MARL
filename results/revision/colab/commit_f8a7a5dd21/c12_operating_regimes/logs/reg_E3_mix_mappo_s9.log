@@ -1,0 +1,29 @@
+
+=== start 2026-12-07T00:06:19Z commit f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65 cmd: /usr/bin/python3 scripts/revision/regime_eval.py model --run /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed9 --experiment E3 --out /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/mix_mappo/seed9/E3
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 359, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 327, in main
+    sim = check_environment(man)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 136, in check_environment
+    check_data(man, root)
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 90, in check_data
+    raise ProvenanceError(f"{p} differs from the file used at commit {man['source_commit'][:10]}")
+ProvenanceError: /content/nashgat_work/repo/data/raw/colight/data/Jinan/3_4/roadnet_3_4.json differs from the file used at commit 128ae4c022
+=== end rc=1 wall_s=3.5
+
+=== start 2026-12-07T01:56:24Z commit f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65 cmd: /usr/bin/python3 scripts/revision/regime_eval.py model --run /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/mix_mappo/seed9 --experiment E3 --out /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/mix_mappo/seed9/E3
+c12 E3 mix_mappo/seed9 (model 587d000185b8)
+  fail_10: ATT 309.7 s (64 s)
+  fail_7: ATT 360.4 s (67 s)
+  fail_6: ATT 290.1 s (60 s)
+  fail_4-7: ATT 375.8 s (66 s)
+  fail_0-2-3: ATT 350.7 s (64 s)
+  fail_1-7-8: ATT 375.6 s (66 s)
+  fail_6-8-10: ATT 324.5 s (64 s)
+  fail_0-2-3-7-8-10: ATT 437.7 s (68 s)
+  fail_0-1-5-6-9-11: ATT 352.0 s (65 s)
+  fail_0-1-2-8-10-11: ATT 397.6 s (67 s)
+wrote /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/mix_mappo/seed9/E3/DONE.json
+=== end rc=0 wall_s=666.2

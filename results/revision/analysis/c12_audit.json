@@ -1,0 +1,304 @@
+{
+ "label": "audit of c12_operating_regimes (commit f8a7a5d; evaluation of frozen c04 policies)",
+ "archives": {
+  "final": [
+   "NashGAT_revision_f8a7a5dd21_20261207T030608Z.zip",
+   "99842686c97beb8492a3ce7c26753551654ae037f4b968941b0fa38d0f6db6db"
+  ],
+  "attempt1_failed": [
+   "NashGAT_revision_f8a7a5dd21_20261207T000648Z.zip",
+   "bc0b0182f6a1a02d57863551f569e21eb023cd14689af792dab55976f313f165"
+  ]
+ },
+ "checks": [
+  {
+   "check": "status: 153/153 complete, none failed or blocked, commit f8a7a5d",
+   "ok": true,
+   "detail": {
+    "jobs": 153,
+    "complete": 153,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 0
+   }
+  },
+  {
+   "check": "manifest: every listed file present with its SHA-256",
+   "ok": true,
+   "detail": {
+    "files": 1634,
+    "bad": []
+   }
+  },
+  {
+   "check": "manifest: commit f8a7a5d, clean checkout",
+   "ok": true
+  },
+  {
+   "check": "markers: one per job (153)",
+   "ok": true,
+   "detail": 153
+  },
+  {
+   "check": "markers: rc 0, commit f8a7a5d, output DONE.json hash matches",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "logs: every job has exactly 2 attempts; attempt 1 rc 1 (ProvenanceError: Jinan roadnet hash), attempt 2 rc 0",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "attempt1_start": [
+     "2026-12-07T00:02:13Z",
+     "2026-12-07T00:06:44Z"
+    ],
+    "attempt2_start": [
+     "2026-12-07T00:20:01Z",
+     "2026-12-07T02:57:37Z"
+    ]
+   }
+  },
+  {
+   "check": "logs: all attempt-1 starts precede all attempt-2 starts",
+   "ok": true
+  },
+  {
+   "check": "attempt-1 archive: 0 complete, 153 failed, same commit",
+   "ok": true,
+   "detail": {
+    "jobs": 153,
+    "complete": 0,
+    "failed": 153,
+    "blocked": 0,
+    "pending": 0
+   }
+  },
+  {
+   "check": "attempt-1 archive logs = first block of the final logs",
+   "ok": true
+  },
+  {
+   "check": "attempt 1 and 2: same commit, clean, same code fingerprint",
+   "ok": true
+  },
+  {
+   "check": "identities: run commit, source commit 128ae4c, pinned pre-registration and manifest, CityFlow build, method and source run in all 153 results",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "source models: model SHA-256 = C12_SOURCE_MANIFEST = c04 DONE.json, 50/50 runs",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "conditions: 20 conditions per controller, definition and SHA-256 as regimes_design, eval seeds 90000-90009, 10 episodes each",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "pre-registration unchanged (SHA-256 458b19e3...)",
+   "ok": true
+  },
+  {
+   "check": "same vehicle list for all 52 controllers in every (condition, episode): 200/200",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "E1/E3: the nominal 6,295 vehicles, one vehicle list for all 10 episodes",
+   "ok": true
+  },
+  {
+   "check": "E4: a different demand realisation per episode; mean volume within 0.03 of the pre-registered factor",
+   "ok": true,
+   "detail": {
+    "demand_x1.15": 1.149,
+    "demand_x1.3": 1.297,
+    "demand_x1.5": 1.5,
+    "demand_WE_x1.5": 1.22,
+    "demand_NS_x1.5": 1.276
+   }
+  },
+  {
+   "check": "conservation and schedule: every episode conserved (flag = 1) with no schedule mismatch (10,400 episodes)",
+   "ok": true,
+   "detail": {
+    "episodes": 10400,
+    "conservation_flag_types": [
+     "bool",
+     "float"
+    ]
+   }
+  },
+  {
+   "check": "MaxPressure detector noise SD = sigma x 20 vehicles in E1 and 0 elsewhere; FixedTime reads nothing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "FixedTime and MaxPressure at noise_0 reproduce the c04 references (128ae4c) bit for bit",
+   "ok": true,
+   "detail": {
+    "maxpressure": [
+     280.0004765687053
+    ],
+    "fixedtime": [
+     477.23574265289915
+    ]
+   }
+  },
+  {
+   "check": "session: CityFlow module a48c3476..., validated wheel, campaign return code 0",
+   "ok": true,
+   "detail": {
+    "wheel": "59d87f03b8b2"
+   }
+  },
+  {
+   "check": "Jinan data: pinned SHA-256 = upstream CoLight file with LF converted to CRLF; parsed JSON identical",
+   "ok": true,
+   "detail": {
+    "roadnet": {
+     "colight_commit": "04440b722e7f36d7043a3f2ad8e40c3df301fad3",
+     "upstream_blob_lf_sha256": "55abc036ac4ac48705301f4cf46ea80d8d88a82abb9ed68404bedb96eb3cf81d",
+     "crlf_sha256": "93e6dfd16f18903b803e0ca2f3909d5a9e571b1a903cfcc7b27a6483e62b663c",
+     "pinned_sha256": "93e6dfd16f18903b803e0ca2f3909d5a9e571b1a903cfcc7b27a6483e62b663c",
+     "upstream_has_cr": false,
+     "json_identical": true
+    },
+    "flow": {
+     "colight_commit": "04440b722e7f36d7043a3f2ad8e40c3df301fad3",
+     "upstream_blob_lf_sha256": "233739633ef0b637125cb304dfffff9488503bac6e6861ca39243cc8ffdcebd5",
+     "crlf_sha256": "73d19e34806daa40b20f2e1216e01b1e675ea7f646cf55f590402183ad7f606e",
+     "pinned_sha256": "73d19e34806daa40b20f2e1216e01b1e675ea7f646cf55f590402183ad7f606e",
+     "upstream_has_cr": false,
+     "json_identical": true
+    }
+   }
+  }
+ ],
+ "ok": true,
+ "n_checks": 22,
+ "vehicles": {
+  "noise_0": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "noise_0.1": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "noise_0.2": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "noise_0.3": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "noise_0.5": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_10": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_7": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_6": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_4-7": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_0-2-3": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_1-7-8": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_6-8-10": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_0-2-3-7-8-10": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_0-1-5-6-9-11": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "fail_0-1-2-8-10-11": {
+   "distinct_vehicle_lists": 1,
+   "n_vehicles_mean": 6295.0,
+   "ratio_to_nominal": 1.0
+  },
+  "demand_x1.15": {
+   "distinct_vehicle_lists": 10,
+   "n_vehicles_mean": 7234.9,
+   "ratio_to_nominal": 1.1493089753772836
+  },
+  "demand_x1.3": {
+   "distinct_vehicle_lists": 10,
+   "n_vehicles_mean": 8167.2,
+   "ratio_to_nominal": 1.2974106433677521
+  },
+  "demand_x1.5": {
+   "distinct_vehicle_lists": 10,
+   "n_vehicles_mean": 9442.4,
+   "ratio_to_nominal": 1.4999841143764892
+  },
+  "demand_WE_x1.5": {
+   "distinct_vehicle_lists": 10,
+   "n_vehicles_mean": 7679.6,
+   "ratio_to_nominal": 1.2199523431294679
+  },
+  "demand_NS_x1.5": {
+   "distinct_vehicle_lists": 10,
+   "n_vehicles_mean": 8035.2,
+   "ratio_to_nominal": 1.276441620333598
+  }
+ },
+ "jinan_line_endings": {
+  "roadnet": {
+   "colight_commit": "04440b722e7f36d7043a3f2ad8e40c3df301fad3",
+   "upstream_blob_lf_sha256": "55abc036ac4ac48705301f4cf46ea80d8d88a82abb9ed68404bedb96eb3cf81d",
+   "crlf_sha256": "93e6dfd16f18903b803e0ca2f3909d5a9e571b1a903cfcc7b27a6483e62b663c",
+   "pinned_sha256": "93e6dfd16f18903b803e0ca2f3909d5a9e571b1a903cfcc7b27a6483e62b663c",
+   "upstream_has_cr": false,
+   "json_identical": true
+  },
+  "flow": {
+   "colight_commit": "04440b722e7f36d7043a3f2ad8e40c3df301fad3",
+   "upstream_blob_lf_sha256": "233739633ef0b637125cb304dfffff9488503bac6e6861ca39243cc8ffdcebd5",
+   "crlf_sha256": "73d19e34806daa40b20f2e1216e01b1e675ea7f646cf55f590402183ad7f606e",
+   "pinned_sha256": "73d19e34806daa40b20f2e1216e01b1e675ea7f646cf55f590402183ad7f606e",
+   "upstream_has_cr": false,
+   "json_identical": true
+  }
+ }
+}

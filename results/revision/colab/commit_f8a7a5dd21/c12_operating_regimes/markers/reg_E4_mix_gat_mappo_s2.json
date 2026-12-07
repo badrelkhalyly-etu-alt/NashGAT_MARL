@@ -1,0 +1,10 @@
+{
+ "job": "reg_E4_mix_gat_mappo_s2",
+ "rc": 0,
+ "wall_s": 452.5538513660431,
+ "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+ "cmd_sha256": "8b0ab7490b9e16db5c1a894485fe7560889913815cab72b8420f02cf5f1a67a7",
+ "output": "mix_gat_mappo/seed2/E4/DONE.json",
+ "output_sha256": "91f8b5aaa7f529a23481e694119983859c8248005aefd10d59f2c96b05864c77",
+ "finished_utc": "2026-12-07T02:58:54Z"
+}

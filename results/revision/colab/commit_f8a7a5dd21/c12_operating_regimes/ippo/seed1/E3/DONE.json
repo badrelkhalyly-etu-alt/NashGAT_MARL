@@ -1,0 +1,30 @@
+{
+  "identity": {
+    "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+    "experiment": "E3",
+    "source_commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "simulator": {
+      "cityflow_variant": "deterministic-v1",
+      "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+    },
+    "preregistration_sha256": "458b19e30d7c0f2e402009984f3c7ce8f68755a558e163ac4e0e93a482eb858d",
+    "manifest_sha256": "4bcc0c91c52e58302e5719a999a3aebba7f91b3f377fb386da47bd178dae4332",
+    "source_run": "ippo/seed1",
+    "model_sha256": "a8b1d1c9d97741fed5ee8f150e13f4bd7b057dfcda04cb5bd386b3a9a550cdb4",
+    "method": "ippo"
+  },
+  "finished_utc": "2026-12-07T01:25:57Z",
+  "outputs": {
+    "results.json": "561b7fe9d3f9760669180efc26bfe14ed66a2a39e11c2feb35fbdcdfa735d771",
+    "conditions/fail_10.json": "4fbf926ad906e83e2db2e95c629f175b8cda38e5ab0c34419999f3d080277724",
+    "conditions/fail_7.json": "4d019cfb857dc738356d7df410c2ca7460ad7737e265ceab0f6a52288c9aad3b",
+    "conditions/fail_6.json": "bdca4c40a9207824f1ea396b780696bb6297bd43325875f455a9f0091530bf06",
+    "conditions/fail_4-7.json": "2ba51bcc3739060085766951831f8e6ace8cff9f3a21bfab54f084a784cfbc34",
+    "conditions/fail_0-2-3.json": "ad726660b560efb1ae62ceb54dd58e85a8774a9b1a06dcee5660e1014bae2ec8",
+    "conditions/fail_1-7-8.json": "055259a15d903f851b521968c4ea20973f2afb616537878123e4e0d2fb8aaf4d",
+    "conditions/fail_6-8-10.json": "64d42e8189764e9c7fa788d664a113aaef809fbc4397c4586b3b3b0b8e2a4a2d",
+    "conditions/fail_0-2-3-7-8-10.json": "20134572e8e049e731f32c28c843496ad06fd5f4b5e5de2b8b4b85c2ade867b2",
+    "conditions/fail_0-1-5-6-9-11.json": "2cd5437c4bfc6e224381caaa4ec251e3a5ae08fd275282a360bd0a5c7e363298",
+    "conditions/fail_0-1-2-8-10-11.json": "58e49f0663a0e6394be36179757de7fdbeb45fb6bb8860b77d064fd9caa8b9a1"
+  }
+}

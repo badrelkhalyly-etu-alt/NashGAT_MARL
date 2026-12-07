@@ -305,3 +305,13 @@ The v0.9 assumptions for Hangzhou and New York per-episode costs were pessimisti
 | 1 | `c12_operating_regimes` (exploratory, derived, pre-registered) | `f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65` (to be pushed by the author) | ≈ 4 – 5 h | operating regimes (R2-15 complement) |
 | 2 | `c09_conflict` (exploratory, protocol §9) | 128ae4c | ≈ 6 – 10.5 h | demand-stress training and best response (R2-23 complement) |
 |  | **Everything still to run** | | **≈ 10 – 15.5 h** | |
+
+## Update v1.3 (2026-12-07, after c12_operating_regimes at commit f8a7a5d)
+
+**Measured** (8 workers, one Colab session). Source: `results/revision/analysis/c12_audit.json` and the job markers.
+
+| Campaign | Elapsed | Summed job time | Forecast (wall-clock) | Notes |
+|---|---|---|---|---|
+| `c12_operating_regimes` | 2.77 h (attempt 2, 00:20–03:06Z) | 21.7 process-h | 4–5 h (31 process-h) | 150 model jobs + 3 rule jobs; 10,400 episodes. Attempt 1 (00:02–00:07Z) stopped every job at the Jinan data check before any policy was loaded (`SCIENTIFIC_AUDIT.md` §P2), about 5 min. |
+
+**What is left.** Only `c09_conflict` (exploratory, protocol §9, commit 128ae4c, ≈ 6–10.5 h; probably less, given c11 and c12 ran faster than forecast). It is not needed for any reviewer comment (39/39 resolved).

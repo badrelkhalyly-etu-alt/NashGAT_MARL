@@ -354,3 +354,59 @@ Hypotheses 3 and 4 are confounded with the architecture because MAPPO was not fi
 - *Pending markers.* No `\revpending` remains.
 - *Reviewer matrix.* R2-21, R2-22, R2-24 and R2-25 are resolved: 39/39 comments resolved.
 - *Confirmatory conclusions.* No confirmatory conclusion changes.
+
+## P. c12_operating_regimes (commit f8a7a5d; evaluation of frozen c04 policies; Colab 2026-12-07; revision v12)
+
+Pre-registered, exploratory and post-confirmatory (`revision/C12_PREREGISTRATION.md`, SHA-256 `458b19e3…`, unchanged). Not one of the protocol campaigns c04–c11; F1–F4 are not affected.
+
+**Archives.**
+- Final: `NashGAT_revision_f8a7a5dd21_20261207T030608Z.zip` (SHA-256 `99842686c97beb8492a3ce7c26753551654ae037f4b968941b0fa38d0f6db6db`, 1,641 entries). Imported with `import_colab_results.py` (manifest and commit verified) into `results/revision/colab/commit_f8a7a5dd21/c12_operating_regimes/` (1,634 files) and `session_logs/2026-12-07T030608Z/` (5 files).
+- First attempt (failed): `NashGAT_revision_f8a7a5dd21_20261207T000648Z.zip` (SHA-256 `bc0b0182f6a1a02d57863551f569e21eb023cd14689af792dab55976f313f165`, 162 entries, no result). Kept as a record in `results/revision/colab/commit_f8a7a5dd21/c12_attempt1_failed_20261207T000648Z/`.
+
+Independent audit `scripts/revision/audit_c12.py` → `results/revision/analysis/c12_audit.json` (22 checks, 0 failures). Pre-registered analysis `scripts/revision/analyse_c12.py` → `c12_analysis.json`. Descriptive companions → `c12_supplementary.json`.
+
+| # | Check | Result |
+|---|---|---|
+| P1 | Status, manifest, markers | 153/153 jobs complete, 0 failed or blocked; every one of the 1,634 manifest hashes matches; commit f8a7a5dd2149…, `git_dirty` false. 153 markers with rc 0, the commit and the hash of their `DONE.json`. Session return code 0. |
+| P2 | **First attempt and Jinan line endings** | See P2 below. Every job log holds exactly two attempts. Attempt 1 (00:02–00:07Z) ended rc 1 with `ProvenanceError: …/Jinan/3_4/roadnet_3_4.json differs from the file used at commit 128ae4c022`, raised by `check_environment` **before any policy was loaded**; no episode was simulated. Attempt 2 (00:20–03:06Z) ended rc 0 in every job. The attempt-1 archive (0/153 complete, 153 failed) has the same commit, a clean checkout and the same code fingerprint, and its logs equal the first block of the final logs. |
+| P3 | Source models | For the 50 runs: `model_sha256` in every result = `C12_SOURCE_MANIFEST.json` = `model.pt` hash in the imported c04 `DONE.json` (50/50). Every result names source commit 128ae4c, CityFlow `deterministic-v1` / `a48c3476…`, the pinned pre-registration and the manifest hash. |
+| P4 | Evaluation seeds and conditions | Every condition of every controller: seeds 90000–90009, 10 episodes, definition and `condition_sha256` equal to `regimes_design.py`. |
+| P5 | Same vehicles | For each of the 200 (condition, episode) pairs, the vehicle list (SHA-256) is identical for the 50 models and both rules. E1/E3: 6,295 vehicles, one list for all episodes. E4: a different realisation per episode, mean volume ×1.149, ×1.297, ×1.500, ×1.220 (W–E), ×1.276 (N–S), as pre-registered. |
+| P6 | Conservation | 10,400 episodes, all conserved, no schedule mismatch. See deviation D1. |
+| P7 | Reproduction of c04 | At `noise_0`, FixedTime 477.23574265289915 s and MaxPressure 280.0004765687053 s in all 10 episodes, **bit-identical** to the c04 references computed at 128ae4c in Colab. The 50 learned models at `noise_0` differ from their c04 nominal value (other seeds, 20000–20009) by −0.57 to +0.03 s on average per method; at σ = 0.1 and at the failure pair {4, 7}, by at most 0.6 s. At ×1.3 demand the c12 values are 3.1–4.4 s lower for every method (other demand realisations). |
+| P8 | Perturbation levels | MaxPressure `detector_noise_sd_vehicles` = 20σ in every E1 episode and 0 elsewhere; FixedTime reads nothing. |
+| P9 | Simulator | Session module `a48c3476…`, wheel `59d87f03…` (validated build, no recompilation). |
+
+**P2. Jinan data: line endings (correction made in Colab by the author, documented here).**
+- *Cause.* The pinned data hashes in `C12_SOURCE_MANIFEST.json` (`roadnet 93e6dfd1…`, `flow 73d19e34…`) were taken by `make_c12_manifest.py` from `results/dataset_validation.json`. That file was produced on the Windows working copy, where Git (`core.autocrlf = true`) had converted the CoLight files to CRLF. The CoLight repository (commit `04440b72…`) stores them with LF, and the Colab notebook clones them with LF (`roadnet 55abc036…`, `flow 23373963…`). The c12 check therefore compared LF bytes with CRLF hashes and refused, correctly, to run. The error was in the preparation of the manifest (2026-12-04), not in Colab.
+- *Correction.* Before attempt 2, the author converted the two Jinan files of the Colab data directory from LF to CRLF. No JSON value was changed, the data check was not disabled or relaxed, and the manifest and pre-registration were not modified (both unchanged at f8a7a5d; the `nashgat` package and the checkout are clean). The data directory is outside Git (`data/raw/`), so the checkout stayed clean.
+- *Verification (local, reproducible).* Converting the upstream LF blobs to CRLF gives exactly the pinned hashes, and both versions parse to identical JSON (`c12_audit.json`, check "Jinan data"). The simulations are unaffected: the deterministic rule controllers reproduce the c04 values bit for bit (P7), and the learned models reproduce their c04 nominal travel times within 0.6 s.
+- *Limit.* The conversion itself was made by hand in the Colab session and is not logged in the archive; it is established by the author's account, by the attempt-1 error and by the bit-identical reproduction.
+- *Prevention.* For future manifests, data hashes should be taken with line endings normalised, or from the Colab session.
+
+**Deviation D1 (analysis script, 2026-12-07; pre-registration unchanged).** The pre-registered analysis stopped at its integrity check "an episode reports a vehicle schedule mismatch or a conservation failure". All 10,400 episodes were conserved. The learned-policy episodes store the conservation flag as the float 1.0 (the evaluator averages per-episode metrics), the rule episodes as the boolean `True`, and the script tested `is not True`. The test now requires the flag to equal exactly 1 (and the mismatch to equal 0), whatever its type. The rule itself (no episode may fail), every family, test, threshold and decision rule are unchanged; `analyse_c12.py` is not pinned by the manifest, and the change is marked in the code. c04 stored the same flag as 1.0.
+
+**Statistics.** As pre-registered: unit = training run (10 per method); Welch against learned comparators; one-sample t against rules (rule = fixed reference on the same episodes); families P (120 tests) and S (114), each Holm; practical threshold −5 s; attribution to NashGAT-MARL only if it is also "better, practical" than MAPPO in the same condition; crossover along E1, E3 (every placement of a k) and E4. Companion analyses (claims check, c04 consistency, noise comparability, secondary outcomes) are descriptive and outside P and S.
+
+**Results.**
+- **Counts (P, 120 tests):** 23 better-practical, 1 better below threshold, 25 not significant, 71 worse. Of the 23: 20 against FixedTime, 2 against MaxPressure (σ = 0.3, 0.5), 1 against MAPPO (failure pair {4, 7}).
+- **Rank:** NashGAT-MARL is never first among the 7 controllers. Best rank 4/7 (σ = 0.2, 0.3, 0.5); 5/7 in every failure condition, at the reference and at ×1.15; 6/7 at ×1.3, ×1.5 and both directional demands.
+- **E1, observation noise.**
+  - Against IPPO, Mix-MAPPO, Mix-GAT-MAPPO: worse at σ = 0, 0.1, 0.2 (+9 to +29 s); not significant at σ = 0.3 and 0.5 (+3.1 to +8.3 s), but not equivalent either (TOST p 0.36–0.89). No crossover.
+  - Against MAPPO: −2.1 to −6.1 s, never significant. No crossover.
+  - Against MaxPressure with detector noise: +31.9, +13.0, −2.8 (n.s.), **−12.0 [−17.3, −6.7]** (p_Holm 0.017), **−21.9 [−32.8, −11.0]** (p_Holm 0.037). Pre-registered crossover at **σ = 0.3** (6 vehicles SD per reading); interpolated sign change σ = 0.18 [0.17, 0.20]. **Not specific**: MAPPO is also below MaxPressure (−7.0 and −19.8 s), and IPPO and both mixing controls are further below it, already from σ = 0.1 (IPPO 294.8 vs 300.3 s).
+  - Degradation at σ = 0.5: NashGAT-MARL 28.8, MAPPO 25.8, Mix-GAT-MAPPO 46.8, IPPO 48.4, Mix-MAPPO 54.2, MaxPressure 82.5 s. S family: smaller than IPPO's (−19.6 [−30.2, −9.0], p_Holm 0.040) and Mix-MAPPO's, not different from MAPPO's (+3.0 [−8.3, 14.3]).
+- **E3, controller failures.** NashGAT-MARL − IPPO by number of failed intersections (mean over placements): 27.8 (k = 0), 21.9, 18.1, 17.3, 10.2 s (k = 6), significantly worse in all 10 placements; the same pattern against both mixing controls and MaxPressure. No crossover. Against MAPPO: better-practical only at the c04 pair {4, 7} (−7.2 [−10.9, −3.4]) and better below threshold at one k = 6 placement (−2.8). S family: degradation significantly smaller than IPPO's in all 10 placements (by ≥ 5 s in 8: −7.9 to −20.9 s; −4.4 and −2.0 s at the single failures 10 and 6); against MAPPO, not different in 8 placements and slightly larger in 2 ({6}: +1.3 s; {0, 1, 5, 6, 9, 11}: +3.6 s).
+- **E4, demand.** Worse than IPPO, both mixing controls and MaxPressure in all 5 conditions; the gap to IPPO grows with demand (38.8, 54.8, 79.6 s at ×1.15, ×1.3, ×1.5; +51.2 W–E, +50.8 N–S). At ×1.5 its entry backlog is the largest of the learned methods (161 vehicles vs 102 for IPPO). S family: it degrades more than IPPO, both mixing controls and MaxPressure in all 5 conditions (+6.5 to +51.9 s), not differently from MAPPO.
+- **Dominance on means** (descriptive; reference, mean and worst-condition ATT, c06 exploitability, messages): IPPO, Mix-MAPPO and Mix-GAT-MAPPO dominate NashGAT-MARL on every criterion; NashGAT-MARL and MAPPO do not dominate each other.
+
+**Comparability of the noise models (E1).**
+- The noise SD per reading is the same in vehicles (20σ), Gaussian, unclipped and independent, for the learned observations and for MaxPressure's detectors.
+- Asymmetries: (i) MaxPressure takes an unfiltered argmax of a sum of noisy readings at every decision, and its outgoing-road counts enter as occupancy ×10/capacity; (ii) **the graph actors with edge features (NashGAT-MARL, Mix-GAT-MAPPO) also read the edge features (occupancy of the connecting road, queued share), which E1 does not perturb**; the MLP actors have no such channel.
+- Descriptive contrasts (each confounds the channel with the actor): under the same mixed reward, Mix-GAT-MAPPO degrades 3.6–7.4 s less than Mix-MAPPO; NashGAT-MARL degrades like MAPPO, which has no edge channel. The smaller degradation goes mainly with the team-reward component, but the asymmetry is not negligible and is a limitation of E1. It was part of the pre-registered design and is not corrected retrospectively.
+
+**Consequences.**
+- Pre-registered interpretation (§6): no crossover against any learned comparator in E1, E3 or E4. The advantage over MaxPressure at σ ≥ 0.3 is not specific to NashGAT-MARL; it is an advantage of the learned controllers over an unfiltered MaxPressure under this sensor model. The smaller degradation is an effect of team-reward training (shared with MAPPO), not of the regulariser, and never turns into an absolute advantage.
+- c12 is limited to Jinan 3×4, the 250-episode c04 policies and these perturbation models.
+
+**Operations.** Attempt 2: first start 00:20Z, last end 03:06Z, 2.77 h elapsed and 21.7 process-hours with 8 workers (estimate 31). Attempt 1 cost about 5 min.
