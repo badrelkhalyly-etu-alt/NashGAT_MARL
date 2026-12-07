@@ -1,4 +1,4 @@
-# Next Colab campaigns: c09 only (updated 2026-12-07 after c12; nothing run)
+# Next Colab campaigns: c09 only (updated 2026-12-07; complete configuration in Section 2; nothing run)
 
 **Status.**
 - **Completed and audited at commit 128ae4c:** c04–c08, c10 and c11.
@@ -108,25 +108,93 @@ import os; os.environ["PYTHONPATH"] = "/content/nashgat_work/repo"
 - c05 showed that the team-reward methods change most with budget;
 - c11 showed that results on larger networks do not follow from those on Jinan.
 
-## 2. c09_conflict (protocol campaign, gated; exploratory)
+## 2. c09_conflict (protocol campaign, gated; exploratory) — complete configuration (2026-12-07)
+
+### 2.1 Parameter cell (replace the whole "experiment mode" cell of the notebook)
 
 ```python
-REPO_COMMIT = "128ae4c022a4c14313676ca47ef672388c274d5b"
+# ====== experiment mode ======
+MODE = "REVISION"
+USE_DRIVE = True
+PREFER_CITYFLOW = True
+REPO_URL = "https://github.com/badrelkhalyly-etu-alt/NashGAT_MARL.git"
+REPO_REF = "major-revision-mathematics-4691211"
+# ---- REVISION (Part 10)
+REPO_COMMIT = "128ae4c022a4c14313676ca47ef672388c274d5b"   # the frozen-protocol commit of c04-c11
 REVISION_CAMPAIGNS = ["c09_conflict"]
-# other parameters as in 1.2 (same DRIVE_DIR, same validated CityFlow module and wheel)
+REVISION_WORKERS = 8
+DRIVE_DIR = "/content/drive/MyDrive/NashGAT_revision"   # the SAME directory as c04-c12
+LOCAL_DIR = "/content/NashGAT_revision"
+RESTORE_ZIP = ""
+EXPORT_ZIP = True
+EXPORT_CHECKPOINTS = True        # c09 writes 20 model.pt (and training checkpoints): keep them for resume and audit
+# ---- validated execution environment (checked BEFORE anything is installed, Part 3.0)
+REQUIRED_PYTHON = "3.12"
+VALIDATED_PYTHON = "3.12.13"
+VALIDATED_RUNTIME = "2026.07"
+VALIDATED_CITYFLOW_MODULE_SHA256 = "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+VALIDATED_CITYFLOW_WHEEL_SHA256 = "59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791"
+
+REPRODUCE = MODE in ("REPRODUCE_PAPER", "REVISION")   # released runs are downloaded and re-checked
+if REPRODUCE:
+    CFG = dict(seeds=[0, 1, 2, 3, 4], episodes=250, horizon=3600, eval_episodes=3, robustness=True,
+               br_agents=(0, 1, 5), br_episodes=20, br_eval_episodes=5, gg_steps=1500, gg_seeds=5,
+               ablations=["nashgat_no_gnn", "nashgat_no_attention", "nashgat_no_nash",
+                          "nashgat_no_comm_penalty", "nashgat_static_graph"])
+    PREFER_CITYFLOW = MODE == "REVISION"
+elif MODE == "FAST_DEMO":
+    CFG = dict(seeds=[0], episodes=4, horizon=900, eval_episodes=1, robustness=True,
+               br_agents=(0, 5), br_episodes=2, br_eval_episodes=2, gg_steps=300, gg_seeds=2,
+               ablations=["nashgat_no_nash", "nashgat_static_graph"])
+elif MODE == "FULL_EXPERIMENT":
+    CFG = dict(seeds=[0, 1, 2, 3, 4], episodes=250, horizon=3600, eval_episodes=3, robustness=True,
+               br_agents=(0, 1, 5), br_episodes=20, br_eval_episodes=5, gg_steps=1500, gg_seeds=5,
+               ablations=["nashgat_no_gnn", "nashgat_no_attention", "nashgat_no_nash",
+                          "nashgat_no_comm_penalty", "nashgat_static_graph"])
+else:
+    raise ValueError(MODE)
+METHODS = ["ippo", "mappo", "gnn_mappo", "nash_mappo", "nashgat"]
+print(MODE, CFG)
 ```
 
-**Jobs.** 40 in all:
-- 20 trainings: IPPO, MAPPO, NashGAT-MARL and Mix-MAPPO × seeds 0–4, at demand × 1.5 with ±30 s jitter, 250 episodes;
-- 20 best responses: 12 agents, budget 20, 20 paired evaluation episodes, each after its own training job.
+**`CFG` and `METHODS`** are the notebook's own values, reproduced verbatim; they configure Parts 6–8 (re-checks of the released QueueSim paper runs) and are **not** read by the c09 campaign. The c09 methods (IPPO, MAPPO, NashGAT-MARL, Mix-MAPPO), seeds (0–4), episodes (250), demand and best-response settings come from `run_campaign.py` at 128ae4c; nothing in the notebook can change them. Do not edit `CFG` or `METHODS`.
 
-**Provenance.** The models are produced in the same campaign at the same commit, and no c04 policy is used. The campaign is gated like c04–c11.
+**`PYTHONPATH`** (as for c10/c11, harmless):
+```python
+import os; os.environ["PYTHONPATH"] = "/content/nashgat_work/repo"
+```
 
-**Cost.** About 48 process-hours, that is about 6–10.5 h with 8 workers. c11 ran faster than its forecast (4.3 h against 8–14 h), so this estimate is probably conservative.
+### 2.2 Checks (done locally on 2026-12-07)
+- The c09 job block and its helpers (`_traffic`, `_br`, `EVAL_SHORT`, `SEEDS5`) are byte-identical at 128ae4c and at HEAD.
+- 128ae4c is on GitHub (pushed with the c04-c11 work).
+- The notebook last changed in 794f11f; it is the version that ran c11 at 128ae4c.
+- The technical gate (`c02_determinism`, `c02_pilot`) passed at 128ae4c in `DRIVE_DIR/commit_128ae4c022a4/` (imported).
+- `run_br.py` rebuilds the environment from each run's `config.json`, so the best response is computed under the same ×1.5 demand and jitter.
+- The analysis plan is fixed before the run: `revision/C09_ANALYSIS_PLAN.md`.
 
-**Interpretation.** The best-response values are comparisons at an equal small budget, which c07 showed to give strongly conservative lower estimates.
+### 2.3 Jobs, episodes, dependencies
+- **40 jobs:** 20 trainings `cityflow_<m>_dx1.5_s<k>` (IPPO, MAPPO, NashGAT-MARL, Mix-MAPPO × seeds 0–4; 250 episodes; CRN evaluation 20 episodes) and 20 best responses `br_<m>_s<k>` (12 agents, budget 20, 20 paired evaluation episodes), each starting after its own training.
+- **Episodes (simulated):** training 5,000; evaluation 400; best response about 20 × (20 baseline + 12 × (20 + 20)) = 10,000; total about 15,400.
+- **Dependencies:** none on earlier results at run time (no c04 policy is loaded). The analysis compares with c04 (seeds 0–4) and c06 (budget 20), already imported.
+- **Outputs:** `DRIVE_DIR/commit_128ae4c022a4/c09_conflict/runs/<m>_dx1.5/seed<k>/` and `.../br/<m>/seed<k>/`.
 
-**Session.** c09 cannot share a session with c12 (different commit).
+### 2.4 Checkpoints and resume
+- Training saves a verified checkpoint every 10 episodes; a restart resumes bit-exactly from the last one (identity and hash checked).
+- The best response saves after every agent (`br_state.json`) and resumes at the next agent.
+- The runner skips every job whose `DONE.json` and artifacts verify. After a disconnection, re-run the same cell with the same `REPO_COMMIT` and `DRIVE_DIR`.
+- Keep `EXPORT_CHECKPOINTS = True` so that the ZIP carries the 20 models for the audit.
+
+### 2.5 Cost (updated with measured rates)
+- c04, nominal demand, 8 parallel workers: training plus evaluation 0.6–0.8 h per run (IPPO 0.80, MAPPO 0.80, NashGAT-MARL 0.70, Mix-MAPPO 0.60).
+- c06, budget 20, 12 agents, 8 workers: 0.9–1.4 h per job (IPPO 1.17, MAPPO 0.91, NashGAT-MARL 1.37, Mix-MAPPO 1.39).
+- Heavy demand: in c12, a ×1.5 evaluation episode took 1.51 times as long as a nominal one (100.1 vs 66.1 s per 10 episodes, median).
+- Estimate: trainings 20 × (0.9–1.2) h ≈ 18–24 process-h; best responses 20 × (1.4–2.1) h ≈ 27–42 process-h; **≈ 45–66 process-h, ≈ 6–9 h wall-clock with 8 workers** (conservative ≈ 10.5 h, including the tail of the last best responses). c11 and c12 ran faster than forecast.
+
+### 2.6 Interpretation limits
+- Best-response sums at budget 20 are conservative lower estimates (c07); they are compared only at equal budget with c06.
+- c09 is not part of F1–F4 and cannot change the answers already given; the resubmission does not depend on it.
+
+**Session.** c09 cannot share a session with another commit's campaign.
 
 ## 3. Recommended order
 
