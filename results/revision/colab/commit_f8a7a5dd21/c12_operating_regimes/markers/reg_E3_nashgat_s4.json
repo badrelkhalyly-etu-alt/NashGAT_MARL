@@ -1,0 +1,10 @@
+{
+ "job": "reg_E3_nashgat_s4",
+ "rc": 0,
+ "wall_s": 774.8346571922302,
+ "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+ "cmd_sha256": "0958e02b823784485cb692fb9bef053ac74df27b365cf21ab96c803ff19b5b1c",
+ "output": "nashgat/seed4/E3/DONE.json",
+ "output_sha256": "3734218ae10d44331b1339f6e7559bd79e8b55ec0dd34c5781565a47ddc3f68e",
+ "finished_utc": "2026-12-07T01:14:16Z"
+}

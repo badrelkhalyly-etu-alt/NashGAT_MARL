@@ -22,6 +22,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .accounting import Accumulators, jam_storage, route_free_flow_time, summarise
 from .roadnet import RoadNet
 
 
@@ -74,6 +75,8 @@ class QueueSim:
         self.n_mov = len(self.mov_key)
         self.mov_rate = np.array(self.mov_lanes, dtype=float) / self.cfg.sat_headway
         self.failed_agents: set[int] = set()
+        self.veh_fft = np.array([route_free_flow_time(net, rt) for _, rt in departures])
+        self.acc = Accumulators(jam_storage(net, self.road_ids))
         self.reset()
 
     # ------------------------------------------------------------------ state
@@ -103,6 +106,7 @@ class QueueSim:
         self.n_missing_links = 0
         self.green_time = np.zeros(nA, dtype=np.int64)
         self._fixed_timer = np.zeros(nA, dtype=np.int64)
+        self.acc.reset()
 
     # --------------------------------------------------------------- control
     def set_phases(self, phases: np.ndarray) -> None:
@@ -205,6 +209,8 @@ class QueueSim:
                 self.pos[v] += 1
                 self._enter_road(v, r_out)
         self.t += 1
+        halted = sum(len(q) for q in self.queues) + sum(len(q) for q in self.free_queues.values())
+        self.acc.add(halted, sum(len(b) for b in self.entry.values()), self.count)
 
     # ------------------------------------------------------------ read-outs
     def queue_lengths(self) -> np.ndarray:
@@ -228,8 +234,16 @@ class QueueSim:
         for buf in self.entry.values():
             for v in buf:
                 w[v] += self.t - self.depart[v]
+        n = self.next_dep
+        backlog = np.zeros(n, dtype=bool)
+        for buf in self.entry.values():
+            backlog[list(buf)] = True
+        h = summarise(self.t, started, fin, backlog, self.veh_fft[:n], self.acc, int(q.sum()), len(self.depart),
+                      int(self.count.sum()))
         return {
+            **h,
             "time": self.t,
+            "vehicles_in_network": h["n_in_network"],
             "vehicles_departed": int(self.next_dep),
             "throughput": int((fin >= 0).sum()),
             "avg_travel_time": float(tt.mean()) if len(tt) else 0.0,

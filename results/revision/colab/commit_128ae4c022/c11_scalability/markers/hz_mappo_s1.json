@@ -1,0 +1,10 @@
+{
+ "job": "hz_mappo_s1",
+ "rc": 0,
+ "wall_s": 1766.8821623325348,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "90a816eac4a4335847377cf354bd19338187d815f2a0944691ed782e163de726",
+ "output": "hangzhou/mappo/seed1/DONE.json",
+ "output_sha256": "bce11e0c45c62aff2f03abf1aa3a0f9f59265a4667fc8e294954ec0d778f643a",
+ "finished_utc": "2026-12-06T14:14:32Z"
+}

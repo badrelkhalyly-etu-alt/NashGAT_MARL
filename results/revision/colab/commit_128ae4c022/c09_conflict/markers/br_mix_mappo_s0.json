@@ -1,0 +1,10 @@
+{
+ "job": "br_mix_mappo_s0",
+ "rc": 0,
+ "wall_s": 1011.1967775821686,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "9265d2884bd366cbbff6bcb82bf5df6fe85bd4f769efbf049785de36377853c8",
+ "output": "br/mix_mappo/seed0/DONE.json",
+ "output_sha256": "2986029595dde9707fc5b18e2aaca8a98d85f64348dd65c8f6e613200dab02f6",
+ "finished_utc": "2026-12-07T20:27:17Z"
+}

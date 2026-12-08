@@ -1,0 +1,9 @@
+{
+ "job": "scaling_cityflow_nashgat",
+ "rc": 0,
+ "wall_s": 270.4448037147522,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "scaling.json",
+ "output_sha256": "81fd73b818a10556de10cec08aa595c03537d5c1a495f737c6f2cd1ca1cdb194",
+ "finished_utc": "2026-12-02T01:45:06Z"
+}

@@ -1,0 +1,9 @@
+{
+ "job": "qs_mappo_s0",
+ "rc": 0,
+ "wall_s": 347.74024653434753,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "qs_runs/mappo/seed0/DONE.json",
+ "output_sha256": "ca7d94a30a94157997427640e00db6ecd35964718023091e16ab37b420bb294d",
+ "finished_utc": "2026-12-02T02:04:53Z"
+}

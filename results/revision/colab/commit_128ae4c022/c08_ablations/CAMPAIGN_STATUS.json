@@ -1,0 +1,15 @@
+{
+ "campaign": "c08_ablations",
+ "updated_utc": "2026-12-06T02:04:30Z",
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "counts": {
+  "jobs": 70,
+  "complete": 70,
+  "failed": 0,
+  "blocked": 0,
+  "pending": 0
+ },
+ "complete": true,
+ "failed": [],
+ "blocked": []
+}

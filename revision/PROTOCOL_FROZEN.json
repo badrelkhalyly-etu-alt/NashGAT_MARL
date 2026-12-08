@@ -1,0 +1,14 @@
+{
+ "protocol_sha256": "c66da5b4a55f53cab09e9ab7255335a800deabd1bceba74ff72fc7bbcd4740bc",
+ "version": "v1.1",
+ "date": "2026-12-02",
+ "worker_count": 8,
+ "based_on": "Colab results of commit 8035f7e26559037f42c0e45f2a1988e080833440 (c02_scaling, c02_pilot, c03_simulator_validation); revision/ANALYSIS_C02_C03.md",
+ "technical_gate": "c02_determinism and c02_pilot must pass at the executing commit before any long campaign (run_campaign.technical_validation)",
+ "previous": {
+  "version": "v1.0",
+  "protocol_sha256": "50204e0fb63a09f57646634360b67fa79d167357d7d2477f97827ee7656441d2"
+ },
+ "changes": "Exploratory additions only (R1-04, R2-17, R2-25, R2-26), vehicle-level determinism check and patch-impact report, DONE.json artefact verification; confirmatory content unchanged (see the header of EXPERIMENTAL_PROTOCOL.md and section 12)",
+ "reviewer_comments_sha256": "afeafdb1f0f59741ea37067a1dbc0fbaf3a2f51d260296cf9920a9633f4a6575"
+}

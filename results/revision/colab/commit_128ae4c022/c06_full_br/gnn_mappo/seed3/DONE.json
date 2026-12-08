@@ -1,0 +1,28 @@
+{
+  "identity": {
+    "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "source_identity": {
+      "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+      "dirty": false,
+      "config_sha256": "c51a93fe03cb698ad2fb6869dc232318caea8ed0898c4437a842b1dfc6860ba5",
+      "simulator": {
+        "cityflow_variant": "deterministic-v1",
+        "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+      }
+    },
+    "model_sha256": "5cb4fc6711877ca873e4e7b16dffb2f2a53a8d043819616e15f253e787edfaf8",
+    "args": {
+      "agents": "all",
+      "dev_seed_offset": 0,
+      "episodes": 20,
+      "eval_episodes": 20,
+      "eval_seed_base": 50000,
+      "lr": 0.0005
+    }
+  },
+  "outputs": {
+    "nashconv.json": "e01ecb1820cf526b941a98c62fc4912ce46909a41cab26efd32fb01d9f5fd4cd",
+    "br_state.json": "41c20d4596906d07ed36a55e9fd22baefdcfd73efe096f1b6d00b5ccdfb70df3"
+  },
+  "finished_utc": "2026-12-03T11:32:09Z"
+}

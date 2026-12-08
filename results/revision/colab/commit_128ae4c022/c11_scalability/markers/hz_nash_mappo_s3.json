@@ -1,0 +1,10 @@
+{
+ "job": "hz_nash_mappo_s3",
+ "rc": 0,
+ "wall_s": 1831.2062425613403,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "4d1aded719dae0c6115de2ebedf034b1644c9289fb81add3a1f5581c745415d0",
+ "output": "hangzhou/nash_mappo/seed3/DONE.json",
+ "output_sha256": "586832c46c995a71df02e3922dfaf3c1eff0deae991fd48bd5795abedf8a6135",
+ "finished_utc": "2026-12-06T15:15:41Z"
+}

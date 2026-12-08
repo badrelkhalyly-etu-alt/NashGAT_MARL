@@ -1,0 +1,10 @@
+{
+ "job": "br_mappo_s7",
+ "rc": 0,
+ "wall_s": 3052.446273088455,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "14c1ad6c3c151e5c78f688566e39b2b05e70cb6c0ab6fd987608b906c8e87d55",
+ "output": "mappo/seed7/DONE.json",
+ "output_sha256": "a2cbbf19b0be84e5800768d55f30c228d008d06dea3e71efa5f058f933e0bb93",
+ "finished_utc": "2026-12-03T11:23:56Z"
+}

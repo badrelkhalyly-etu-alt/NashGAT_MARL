@@ -1,0 +1,76 @@
+{
+ "audit": {
+  "checks": {
+   "manifest_files": 272,
+   "manifest_mismatch": [],
+   "manifest_commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+   "manifest_dirty": false,
+   "campaign_status": {
+    "jobs": 54,
+    "complete": 54,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 0,
+    "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "updated_utc": "2026-12-05T06:37:29Z"
+   },
+   "run_output_hashes_verified": 126,
+   "markers_verified": 54,
+   "source_models_verified": 63,
+   "br_state_consistent": 63,
+   "agent_records": 756,
+   "c07_best_responses": 648,
+   "c07_deviation_training_episodes": 56160,
+   "baseline_bit_identical_to_c06": "54/54",
+   "simulator_last_session": {
+    "module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143",
+    "module_matches_validated": true,
+    "session_wheel_sha256": "59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791",
+    "wheel_matches_content_addressed_store": true,
+    "wheel_reused_from_cache_not_recompiled": true
+   },
+   "campaign_return_codes_last_session": {
+    "c07_br_sensitivity": 0
+   }
+  },
+  "problems": [],
+  "ok": true
+ },
+ "operations": {
+  "first_start_utc": "2026-12-03T23:24:30Z",
+  "final_status_utc": "2026-12-05T06:37:29Z",
+  "elapsed_h": 31.21638888888889,
+  "n_jobs_with_two_starts": 16,
+  "jobs_with_two_starts": {
+   "br_ippo_s0_b200_i0": 2,
+   "br_ippo_s1_b200_i0": 2,
+   "br_ippo_s2_b100_i0": 2,
+   "br_ippo_s2_b100_i1": 2,
+   "br_ippo_s2_b200_i0": 2,
+   "br_mappo_s0_b20_i1": 2,
+   "br_mappo_s0_b50_i0": 2,
+   "br_mappo_s0_b50_i1": 2,
+   "br_nashgat_s0_b200_i0": 2,
+   "br_nashgat_s1_b100_i0": 2,
+   "br_nashgat_s1_b100_i1": 2,
+   "br_nashgat_s1_b200_i0": 2,
+   "br_nashgat_s2_b100_i0": 2,
+   "br_nashgat_s2_b100_i1": 2,
+   "br_nashgat_s2_b50_i0": 2,
+   "br_nashgat_s2_b50_i1": 2
+  },
+  "sum_job_time_h": 189.78008076275327,
+  "median_job_h_by_method": {
+   "ippo": 3.1355963191984757,
+   "mappo": 3.1445299714966666,
+   "nashgat": 3.0845172957790283
+  },
+  "s_per_episode_median_by_budget": {
+   "20": 10.110727859999997,
+   "50": 9.88425888510714,
+   "100": 9.789062395816686,
+   "200": 9.550246646388624
+  },
+  "note": "A job interrupted by the end of a Colab session resumes at the next agent; agents already finished are kept and the interrupted agent is recomputed from its own seed (deterministic)."
+ }
+}

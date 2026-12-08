@@ -1,0 +1,10 @@
+{
+ "job": "cross_mix_gat_mappo",
+ "rc": 0,
+ "wall_s": 1142.8697128295898,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "5086dfc3d9ff0acec3ee06cee359b7ea79352558ccc261aec391f82a8b725c4b",
+ "output": "cross_mix_gat_mappo.json",
+ "output_sha256": "e75fd0e61099ef4444417697d6660f339be023a144430e272778ea4ec3c49133",
+ "finished_utc": "2026-12-03T00:35:38Z"
+}

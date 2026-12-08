@@ -1,0 +1,16 @@
+
+=== start 2026-12-05T09:57:38Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/comm_eval.py --runs /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed0 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed1 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed2 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed3 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed4 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed5 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed6 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed7 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed8 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed9 --episodes 10 --traffic-analysis --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c10_communication/comm_nashgat.json
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/comm_eval.py", line 100, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/comm_eval.py", line 82, in main
+    done = verify_run(Path(r))
+           ^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/scripts/revision/common.py", line 44, in verify_run
+    from nashgat.envs.cityflow_backend import simulator_build
+ModuleNotFoundError: No module named 'nashgat'
+=== end rc=1 wall_s=3.4
+
+=== start 2026-12-05T19:30:50Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/comm_eval.py --runs /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed0 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed1 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed2 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed3 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed4 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed5 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed6 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed7 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed8 /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed9 --episodes 10 --traffic-analysis --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c10_communication/comm_nashgat.json
+wrote /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c10_communication/comm_nashgat.json
+=== end rc=0 wall_s=3610.3

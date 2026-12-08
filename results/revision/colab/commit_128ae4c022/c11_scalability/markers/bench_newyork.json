@@ -1,0 +1,10 @@
+{
+ "job": "bench_newyork",
+ "rc": 0,
+ "wall_s": 414.8193271160126,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "e3cc0203da6f4aa3c618a78271198f61da4ae4e21035602e3a488e9c847753e7",
+ "output": "benchmark_newyork.json",
+ "output_sha256": "7f2e0e04690570c3fea58da7483b39634b191132f11667bfe83c8dd3c090a255",
+ "finished_utc": "2026-12-06T13:45:05Z"
+}

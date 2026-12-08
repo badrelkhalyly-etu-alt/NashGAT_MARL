@@ -1,0 +1,102 @@
+
+=== start 2026-12-02T12:06:21Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/determinism_probe.py --out /content/NashGAT_revision/commit_128ae4c022a4/c02_determinism
+{
+ "horizon": 3600,
+ "action_seed": 12345,
+ "processes": 2,
+ "limits": [
+  "test, not proof: 2 processes, 1 heap-perturbation condition, 1 demand (Jinan real), 1 environment seed, open-loop actions",
+  "digest = observable vehicle state (lane order, speed, distance, waiting set, clock); internal RNG state and private buffers are not compared",
+  "closed-loop determinism (policy, learning, checkpoint/resume) is tested by c02_pilot, not here",
+  "the lane-change sort fixed by the patch is inactive (laneChange = false)",
+  "aggregate impact: a few open-loop seeds; a descriptive comparison, not an equivalence test"
+ ],
+ "aggregate_impact": {
+  "rows": [
+   {
+    "action_seed": 101,
+    "avg_travel_time_stock": [
+     603.317077045274,
+     603.317077045274
+    ],
+    "avg_travel_time_patched": [
+     603.317077045274,
+     603.317077045274
+    ],
+    "avg_travel_time_stock_cross_process_absdiff": 0.0,
+    "avg_travel_time_patched_cross_process_absdiff": 0.0,
+    "avg_travel_time_patched_minus_stock": 0.0,
+    "throughput_stock": [
+     4653,
+     4653
+    ],
+    "throughput_patched": [
+     4653,
+     4653
+    ],
+    "throughput_stock_cross_process_absdiff": 0,
+    "throughput_patched_cross_process_absdiff": 0,
+    "throughput_patched_minus_stock": 0.0
+   },
+   {
+    "action_seed": 102,
+    "avg_travel_time_stock": [
+     584.7772835583796,
+     584.7772835583796
+    ],
+    "avg_travel_time_patched": [
+     584.7772835583796,
+     584.7772835583796
+    ],
+    "avg_travel_time_stock_cross_process_absdiff": 0.0,
+    "avg_travel_time_patched_cross_process_absdiff": 0.0,
+    "avg_travel_time_patched_minus_stock": 0.0,
+    "throughput_stock": [
+     4682,
+     4682
+    ],
+    "throughput_patched": [
+     4682,
+     4682
+    ],
+    "throughput_stock_cross_process_absdiff": 0,
+    "throughput_patched_cross_process_absdiff": 0,
+    "throughput_patched_minus_stock": 0.0
+   },
+   {
+    "action_seed": 103,
+    "avg_travel_time_stock": [
+     578.585226370135,
+     578.585226370135
+    ],
+    "avg_travel_time_patched": [
+     578.585226370135,
+     578.585226370135
+    ],
+    "avg_travel_time_stock_cross_process_absdiff": 0.0,
+    "avg_travel_time_patched_cross_process_absdiff": 0.0,
+    "avg_travel_time_patched_minus_stock": 0.0,
+    "throughput_stock": [
+     4720,
+     4720
+    ],
+    "throughput_patched": [
+     4720,
+     4720
+    ],
+    "throughput_stock_cross_process_absdiff": 0,
+    "throughput_patched_cross_process_absdiff": 0,
+    "throughput_patched_minus_stock": 0.0
+   }
+  ],
+  "avg_travel_time_max_abs_patched_minus_stock": 0.0,
+  "avg_travel_time_max_stock_cross_process_absdiff": 0.0,
+  "throughput_max_abs_patched_minus_stock": 0.0,
+  "throughput_max_stock_cross_process_absdiff": 0
+ },
+ "installed_variant": "deterministic-v1",
+ "failures": [],
+ "stock": true,
+ "installed": true
+}
+=== end rc=0 wall_s=407.1

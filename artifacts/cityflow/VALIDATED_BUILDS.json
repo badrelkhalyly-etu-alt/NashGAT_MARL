@@ -1,0 +1,19 @@
+{
+ "description": "Content-addressed store of validated CityFlow wheels. A wheel is stored under sha256/<wheel SHA-256>/ and is never replaced: a different binary gets a different directory. The notebook installs a wheel only if its module SHA-256 matches; it never recompiles in REVISION mode when a validated hash is set.",
+ "builds": [
+  {
+   "variant": "deterministic-v1",
+   "wheel": "sha256/59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791/CityFlow-0.1-cp312-cp312-linux_x86_64.whl",
+   "wheel_sha256": "59d87f03b8b24b36bc3d062e6c3fbfb7db57972a5347afa8ae5559ef3b47a791",
+   "module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143",
+   "cityflow_commit": "81ee0f47659ca66177a71f81676691c58ee89184",
+   "pybind11": "v2.13.6",
+   "python": "3.12.13 (cp312, linux_x86_64)",
+   "toolchain": "g++ 11.4.0, cmake 3.31.10, Colab runtime 2026.07",
+   "compiled": "2026-12-02T11:57Z, Colab session of the technical validation (commit 128ae4c); build log results/revision/colab/commit_128ae4c022/session_logs/2026-12-02T131207Z/cityflow_build_20261202T115744Z.log",
+   "validated_by": ["c02_determinism", "c02_pilot (commit 128ae4c)"],
+   "used_by": ["c04_cityflow_main (70/70 run identities)"],
+   "source_of_this_copy": "session_logs/ of NashGAT_revision_128ae4c022_20261203T003622Z.zip (SHA-256 bbec520959b534f0479d8dda8db5756df5b6bf70030478649d3fd8fe8947ef31)"
+  }
+ ]
+}

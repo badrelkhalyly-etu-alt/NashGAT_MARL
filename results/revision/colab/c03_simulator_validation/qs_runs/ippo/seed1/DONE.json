@@ -1,0 +1,19 @@
+{
+  "label": "ippo",
+  "seed": 1,
+  "backend": "queuesim",
+  "episodes": 250,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 312.0415289402008,
+    "eval_s": 6.69985818862915
+  },
+  "finished_utc": "2026-12-02T02:02:31Z",
+  "outputs": {
+    "config.json": "ad2cffe47482bb9955ebd7c8650b6a9d0e62cb67ffba6ca991764d34bbf61850",
+    "history.csv": "42824b4db990143ef677bfb9524095937ede82900e137f3ab1fb4c86f9c159da",
+    "model.pt": "817f5d695b0a3abc77b1bb9bfcce256ffa973ed24d3ee8cd4b087efcdeb853ba",
+    "training_state.pt": "f35a9ee77569a8101c87b9076e760f14e0cc6eeba91252ddb882aa6bae108209",
+    "eval.json": "14f57d54cd8e30a3159fa239f22918eca256c17c10662fa537c1e2571c1e2068"
+  }
+}

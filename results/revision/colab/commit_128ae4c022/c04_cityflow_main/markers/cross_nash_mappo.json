@@ -1,0 +1,10 @@
+{
+ "job": "cross_nash_mappo",
+ "rc": 0,
+ "wall_s": 1180.008334159851,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "7977631c82f38b3884b1410911ee5c0c4c3d5e30158f036c9fc854af73a2b2c8",
+ "output": "cross_nash_mappo.json",
+ "output_sha256": "95a776f15945f9d381393ea59e0de11293a41ffb11a1a2d3047879c7fd6471cb",
+ "finished_utc": "2026-12-03T00:06:23Z"
+}

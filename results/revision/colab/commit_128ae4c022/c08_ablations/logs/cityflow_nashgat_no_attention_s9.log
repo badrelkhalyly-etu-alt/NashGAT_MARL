@@ -1,0 +1,4 @@
+
+=== start 2026-12-05T21:56:01Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat_no_attention --seed 9 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c08_ablations/runs --episodes 250 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "nashgat_no_attention", "seed": 9, "train_time_s": 1717, "att": 311.3544559173948}
+=== end rc=0 wall_s=1860.4

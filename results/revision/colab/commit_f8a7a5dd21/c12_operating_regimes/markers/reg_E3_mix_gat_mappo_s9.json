@@ -1,0 +1,10 @@
+{
+ "job": "reg_E3_mix_gat_mappo_s9",
+ "rc": 0,
+ "wall_s": 746.5917716026306,
+ "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+ "cmd_sha256": "0aa0b0126eac79066f4eec4fb52a56f3c74d4bbaa70a086f09f78760eae8a850",
+ "output": "mix_gat_mappo/seed9/E3/DONE.json",
+ "output_sha256": "349ee548fe2aadd167322c0bad17749709569d949539df49bafb8aad11ae4baa",
+ "finished_utc": "2026-12-07T02:21:14Z"
+}

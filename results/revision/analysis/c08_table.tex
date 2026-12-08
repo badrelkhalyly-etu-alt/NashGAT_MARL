@@ -1,0 +1,18 @@
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Variant} ($n$) & \textbf{ATT (s)} & $\boldsymbol{\Delta}$ \textbf{vs.\ full (s)} & $\boldsymbol{p_{\mathrm{Holm}}}$ / TOST & \textbf{Greedy ATT (s)} & \textbf{Msgs/agent} \\
+\midrule
+NashGAT-MARL, full (10) & 312.0\ci{311.2}{312.9} & --- & --- & 436 (3) & 1.29 \\
+w/o Nash reg. ($\lambda=0$) (10) & 327.2\ci{319.9}{334.4} & +15.1\ci{7.9}{22.4} & 0.005 & 431 (2) & 1.13 \\
+w/o attention (mean agg.) (10) & 313.1\ci{311.1}{315.1} & +1.1\ci{$-$1.1}{3.2} & 1.000 / eq. & 668 (9) & 1.22 \\
+w/o GNN (MLP actor) (10) & 311.5\ci{308.7}{314.4} & $-$0.5\ci{$-$3.4}{2.4} & 1.000 / eq. & 472 (3) & 0.00 \\
+static graph (no gates) (10) & 313.5\ci{310.9}{316.1} & +1.4\ci{$-$1.2}{4.1} & 1.000 / eq. & 438 (3) & 2.83 \\
+w/o comm.\ penalty ($\mu=0$) (10) & 311.3\ci{309.3}{313.3} & $-$0.7\ci{$-$2.8}{1.3} & 1.000 / eq. & 416 (1) & 1.39 \\
+\midrule
+NashGAT-MARL, full, seeds 0--4 (5) & 311.8\ci{310.0}{313.7} & --- & --- & 472 (2) & 1.34 \\
+$\lambda=0.25$ (5) & 312.0\ci{309.1}{315.0} & +0.2\ci{$-$2.8}{3.2} & CI only / eq. & 390 (1) & 1.09 \\
+$\lambda=1.0$ (5) & 313.2\ci{311.2}{315.3} & +1.4\ci{$-$0.9}{3.7} & CI only / eq. & 412 (1) & 1.29 \\
+$\mu=0.01$ (5) & 311.7\ci{310.1}{313.3} & $-$0.1\ci{$-$2.1}{1.9} & CI only / eq. & 370 (1) & 1.67 \\
+$\mu=0.2$ (5) & 311.7\ci{308.2}{315.2} & $-$0.1\ci{$-$3.6}{3.3} & CI only / eq. & 464 (2) & 0.68 \\
+\bottomrule
+\end{tabular}

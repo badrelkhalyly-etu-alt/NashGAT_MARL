@@ -1,0 +1,15 @@
+{
+ "campaign": "c10_communication",
+ "updated_utc": "2026-12-05T20:31:01Z",
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "counts": {
+  "jobs": 8,
+  "complete": 8,
+  "failed": 0,
+  "blocked": 0,
+  "pending": 0
+ },
+ "complete": true,
+ "failed": [],
+ "blocked": []
+}

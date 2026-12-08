@@ -1,0 +1,9 @@
+{
+ "job": "cross_gnn_mappo",
+ "rc": 0,
+ "wall_s": 350.1617851257324,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "cross_gnn_mappo.json",
+ "output_sha256": "172f9783c6b7af7ca5ac1903b4c5b51c819f458dccf6fb17550b770c5a7a450b",
+ "finished_utc": "2026-12-02T02:30:32Z"
+}

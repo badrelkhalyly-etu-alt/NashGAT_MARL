@@ -1,0 +1,8 @@
+
+=== start 2026-12-02T00:31:16Z cmd: /usr/bin/python3 scripts/revision/benchmark.py --backend cityflow --episodes 3 --out /content/nashgat_work/revision_runs/c01_benchmark/benchmark_cityflow.json
+ippo {"wall_s": 8.217, "rollout_s": 8.059, "sim_s": 7.495, "update_s": 0.166, "n_agents": 12, "actor_params": 10952, "critic_params": 6921, "br_wall_s_for_1_train_plus_2_eval_episodes": 24.499, "rss_mb": 511.594, "est_hours_250_episodes": 0.571}
+mappo {"wall_s": 8.444, "rollout_s": 8.156, "sim_s": 7.583, "update_s": 0.273, "n_agents": 12, "actor_params": 10952, "critic_params": 59785, "br_wall_s_for_1_train_plus_2_eval_episodes": 24.413, "rss_mb": 525.961, "est_hours_250_episodes": 0.586}
+gnn_mappo {"wall_s": 9.76, "rollout_s": 9.099, "sim_s": 8.202, "update_s": 0.664, "n_agents": 12, "actor_params": 19336, "critic_params": 36361, "br_wall_s_for_1_train_plus_2_eval_episodes": 27.869, "rss_mb": 571.332, "est_hours_250_episodes": 0.678}
+nash_mappo {"wall_s": 8.633, "rollout_s": 8.364, "sim_s": 7.788, "update_s": 0.276, "n_agents": 12, "actor_params": 10952, "critic_params": 59785, "br_wall_s_for_1_train_plus_2_eval_episodes": 25.088, "rss_mb": 558.445, "est_hours_250_episodes": 0.6}
+nashgat {"wall_s": 9.312, "rollout_s": 8.592, "sim_s": 7.546, "update_s": 0.697, "n_agents": 12, "actor_params": 27785, "critic_params": 36361, "br_wall_s_for_1_train_plus_2_eval_episodes": 27.263, "rss_mb": 570.871, "est_hours_250_episodes": 0.647}
+=== end rc=0 wall_s=277.0

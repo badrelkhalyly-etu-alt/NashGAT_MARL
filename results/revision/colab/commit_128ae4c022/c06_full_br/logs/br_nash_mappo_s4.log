@@ -1,0 +1,4 @@
+
+=== start 2026-12-03T12:48:23Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nash_mappo/seed4 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c06_full_br/nash_mappo/seed4 --agents all --episodes 20 --eval-episodes 20
+{"run": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nash_mappo/seed4", "sum_gain_raw": 0.5374368172789146, "time_s": 3661.4617906560015}
+=== end rc=0 wall_s=3675.4

@@ -1,0 +1,10 @@
+{
+ "job": "cf_nashgat_s8",
+ "rc": 0,
+ "wall_s": 2626.151752948761,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "880c1646993ed4c5f28aace631041f80383e4788495a6b575795101e17c3b67c",
+ "output": "runs/nashgat/seed8/DONE.json",
+ "output_sha256": "27d91466acd6d5840e5a313eb461dce9e4574adfd1e37ed1d76a33c515dcfd3d",
+ "finished_utc": "2026-12-02T20:53:00Z"
+}

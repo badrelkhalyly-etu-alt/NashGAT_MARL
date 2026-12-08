@@ -1,0 +1,51 @@
+MDPI Mathematics — mathematics-4691211
+Round 1 — Reviewer comments as supplied by the author in ChatGPT (official reviewer numbering from the submission-system excerpt). Comment IDs below are added for traceability; comment wording is preserved. This is a transcription of the supplied text, not an independently downloaded editorial report.
+
+REVIEWER 1 — 6 comments
+R1-01 Action-space description: Section 3 describes eight selectable signal phases, whereas Section 6 mentions nine light phases, with phase 0 reserved for transitions. The distinction should be explicitly stated.
+R1-02 Simulation duration: The manuscript describes 3,600-second episodes and 360 decisions. It should clarify the treatment of the final decision interval and vehicles remaining in the network at termination.
+R1-03 Communication measurement: The manuscript reports messages per agent per decision, but does not sufficiently explain whether failed transmissions, self-loops and repeated messages are included.
+R1-04 Figure interpretation: Figures 6–8 illustrate communication patterns for only one seed. These visualisations cannot establish that the learned communication structure is stable across training runs.
+R1-05 Ablation reliability: Table 3 uses only three seeds. Several confidence intervals are extremely wide, particularly for Nash-MAPPO with \(\lambda=2.0\). The conclusions should not overstate the ablation findings.
+R1-06 Reference chronology: Reference [11] lists a 2027 journal volume in a manuscript dated 2026. Its online-publication status and bibliographic details should be clarified.
+
+REVIEWER 2 — 26 comments
+The authors introduce NashGAT-MARL, a graph-attention actor-critic framework incorporating an exploitability-based regularization term and a communication penalty. They investigate the mathematical properties of the proposed regularization and demonstrate that, when the critic is detached, the exploitability penalty is equivalent to reward mixing rather than genuine Nash-equilibrium optimization.
+
+Here are my detailed comments and suggestions to help authors improve their manuscript:
+
+R2-01 Explain what new theoretical understanding is obtained from Proposition 1 beyond the standard performance-difference argument.
+R2-02 Clarify whether the proposed exploitability bound can be made practically informative. In particular, the concentrability coefficient may be unbounded, making the bound vacuous.
+R2-03 Discuss whether tighter bounds can be established under additional assumptions on the transition dynamics, policy class, or state distribution.
+R2-04 Clarify the distinction between exploitability estimation and exploitability optimization.
+R2-05 Explain whether the proposed method should be interpreted as a reward-shaping mechanism rather than a Nash-equilibrium learning algorithm.
+R2-06 Provide a more rigorous discussion of the implications of Proposition 4 for the claimed contribution.
+R2-07 Explain what advantage the proposed formulation offers over explicitly optimizing a weighted combination of team and individual rewards.
+R2-08 Provide a much stronger justification for using QueueSim instead of CityFlow.
+R2-09 Validate QueueSim against CityFlow using identical network configurations, traffic demand, and control policies.
+R2-10 Report comparative results for queue lengths, throughput, travel times, and spill-back behavior.
+R2-11 Demonstrate that the relative performance ranking of the evaluated algorithms is preserved under a more realistic simulator.
+R2-12 Provide a deeper analysis of why independent PPO consistently outperforms the cooperative methods.
+R2-13 Explain why graph attention does not provide a measurable advantage over the MLP-based MAPPO.
+R2-14 Investigate whether the observed performance is caused by the training budget, reward design, critic architecture, or simulator characteristics.
+R2-15 Clarify the practical advantage of NashGAT-MARL when compared with simpler alternatives.
+R2-16 The manuscript estimates exploitability by fine-tuning an individual agent's policy for 20 episodes and evaluating the resulting policy over five additional episodes. However, only three agents are considered. Justify the selection of these three particular intersections.
+R2-17 Explain whether their locations and traffic conditions make them representative of the entire network.
+R2-18 Evaluate exploitability across all agents, or provide a statistically justified sampling strategy.
+R2-19 Investigate the sensitivity of the estimated exploitability to the number of best-response training episodes.
+R2-20 Report uncertainty associated with best-response optimization and evaluation.
+R2-21 Clarify the distinction between architectural scalability and performance generalization.
+R2-22 Provide repeated evaluations on the larger networks.
+R2-23 Report variability across different demand conditions.
+R2-24 Explain why zero-shot transfer does not provide a performance advantage.
+R2-25 Include computational measurements for training and inference as network size increases.
+R2-26 Provide a more detailed analysis of the relationship between communication, traffic conditions, and agent decisions.
+
+REVIEWER 3 — 7 comments
+R3-01 1) In the abstract recommend to change from "jointly learned plan…" to "jointly learned policy”
+R3-02 2) Also suggest to change from "penalized for messages…" to "penalized for message transmission….."
+R3-03 3) Also suggest to change from "so this form..." to "; thus, this form..." to improve academic sentence structure.
+R3-04 4) Also suggest changing from "real-derived….." to "real-world derived…."
+R3-05 5) In the conclusion section, recommend changes from “It did not outperform team-reward MAPPO, and it did not outperform..." to "However, it did not outperform team-reward MAPPO, nor did it outperform..."
+R3-06 6) Also recommend to change from "reduced messages by 68% against an always-on graph" to "...reduced message transmission by 68% against an always-on graph baseline"
+R3-07 7) Also suggest to change from "requires two things" to "requires two conditions" (or requirements).

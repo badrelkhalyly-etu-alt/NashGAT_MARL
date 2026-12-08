@@ -1,0 +1,15 @@
+
+=== start 2026-12-02T02:27:27Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/sim_validation.py cross --episodes 10 --out /content/NashGAT_revision_8035f7e/c03_simulator_validation/cross_nash_mappo.json --runs /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/nash_mappo/seed0 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/nash_mappo/seed1 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/nash_mappo/seed2
+{"method": "nash_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 286.4851469420175, "wall_s": 1.02}
+{"method": "nash_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 284.2275774424146, "wall_s": 10.63}
+{"method": "nash_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 310.80619539316916, "wall_s": 8.36}
+{"method": "nash_mappo", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 307.69790309769655, "wall_s": 85.56}
+{"method": "nash_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 306.73296266878475, "wall_s": 0.93}
+{"method": "nash_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 288.0149642573471, "wall_s": 10.93}
+{"method": "nash_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 342.56425734710086, "wall_s": 7.51}
+{"method": "nash_mappo", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 308.73158061953933, "wall_s": 69.27}
+{"method": "nash_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 339.01413820492456, "wall_s": 0.9}
+{"method": "nash_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 289.94247815726766, "wall_s": 9.82}
+{"method": "nash_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 380.62605242255756, "wall_s": 7.04}
+{"method": "nash_mappo", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 312.01505957108816, "wall_s": 66.33}
+=== end rc=0 wall_s=296.5

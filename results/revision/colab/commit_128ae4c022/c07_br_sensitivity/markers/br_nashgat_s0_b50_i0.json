@@ -1,0 +1,10 @@
+{
+ "job": "br_nashgat_s0_b50_i0",
+ "rc": 0,
+ "wall_s": 9749.012469530106,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "d2178d2c234d85592064248e74c5c356e64cc4bf17304f5fc8ba3607d359dec4",
+ "output": "nashgat/seed0/b50_init0/DONE.json",
+ "output_sha256": "3788c5b9d050f20e3e6aecdee05cc7d8fdf0df0c78484448a1e23473cb24c462",
+ "finished_utc": "2026-12-04T16:15:49Z"
+}

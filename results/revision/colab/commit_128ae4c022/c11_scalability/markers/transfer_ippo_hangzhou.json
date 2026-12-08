@@ -1,0 +1,10 @@
+{
+ "job": "transfer_ippo_hangzhou",
+ "rc": 0,
+ "wall_s": 330.60364866256714,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "7e72419cafafad284c95e983eb0b8cfdf468087e43c52e96ec12205b780c80c0",
+ "output": "transfer_ippo_hangzhou.json",
+ "output_sha256": "01ee8929047e7c116d46a5667f8f0142f928218af845ee936d3d034f052cc688",
+ "finished_utc": "2026-12-06T15:20:27Z"
+}

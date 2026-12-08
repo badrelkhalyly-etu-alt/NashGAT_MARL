@@ -1,0 +1,10 @@
+{
+ "job": "cityflow_ippo_ep1000_s0",
+ "rc": 0,
+ "wall_s": 4989.563928604126,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "03ddd39711b9c77a1d3bd7a1fb98a718943196a743e3fb044e8482f1275b77ab",
+ "output": "budget/ippo_ep1000/seed0/DONE.json",
+ "output_sha256": "23496d7949e43f341c95f26d418e611d778f0f429e4daff14b78cb03f2b75cce",
+ "finished_utc": "2026-12-05T13:41:05Z"
+}

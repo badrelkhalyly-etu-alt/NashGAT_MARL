@@ -1,0 +1,10 @@
+{
+ "job": "cityflow_nashgat_no_attention_s7",
+ "rc": 0,
+ "wall_s": 1855.2534499168396,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "63b013d88170882d6c62ea5056657ebef87efd5833f4154d550aab834dd9af60",
+ "output": "runs/nashgat_no_attention/seed7/DONE.json",
+ "output_sha256": "f125571b92a2a9454d6cb67d210a5135c21a43ef2631f9a7ff050c276600271f",
+ "finished_utc": "2026-12-05T22:25:27Z"
+}

@@ -1,0 +1,24 @@
+
+=== start 2026-12-07T00:02:13Z commit f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65 cmd: /usr/bin/python3 scripts/revision/regime_eval.py rules --experiment E1 --out /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/rules/E1
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 359, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 327, in main
+    sim = check_environment(man)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 136, in check_environment
+    check_data(man, root)
+  File "/content/nashgat_work/repo/scripts/revision/regime_eval.py", line 90, in check_data
+    raise ProvenanceError(f"{p} differs from the file used at commit {man['source_commit'][:10]}")
+ProvenanceError: /content/nashgat_work/repo/data/raw/colight/data/Jinan/3_4/roadnet_3_4.json differs from the file used at commit 128ae4c022
+=== end rc=1 wall_s=2.6
+
+=== start 2026-12-07T00:20:01Z commit f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65 cmd: /usr/bin/python3 scripts/revision/regime_eval.py rules --experiment E1 --out /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/rules/E1
+c12 E1 rules
+  noise_0: ATT maxpressure 280.0 s, fixedtime 477.2 s (127 s)
+  noise_0.1: ATT maxpressure 300.3 s, fixedtime 477.2 s (131 s)
+  noise_0.2: ATT maxpressure 321.1 s, fixedtime 477.2 s (127 s)
+  noise_0.3: ATT maxpressure 336.9 s, fixedtime 477.2 s (130 s)
+  noise_0.5: ATT maxpressure 362.5 s, fixedtime 477.2 s (135 s)
+wrote /content/drive/MyDrive/NashGAT_revision/commit_f8a7a5dd2149/c12_operating_regimes/rules/E1/DONE.json
+=== end rc=0 wall_s=655.5

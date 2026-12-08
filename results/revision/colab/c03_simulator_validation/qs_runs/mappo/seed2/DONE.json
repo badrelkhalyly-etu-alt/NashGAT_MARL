@@ -1,0 +1,19 @@
+{
+  "label": "mappo",
+  "seed": 2,
+  "backend": "queuesim",
+  "episodes": 250,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 324.3838059902191,
+    "eval_s": 5.814661026000977
+  },
+  "finished_utc": "2026-12-02T02:08:19Z",
+  "outputs": {
+    "config.json": "9b785b58bbe00955e44a5399e5b2899160be32e73659d63ddbe6b01787697b79",
+    "history.csv": "6e37c9bbba50672155eff87c02826a8c6fb68d2b30637a19b956f62361ea2e1c",
+    "model.pt": "9d47c790764a9f153b47223c13499ade4e8ca2ce88814ce0ff8a855308febc96",
+    "training_state.pt": "88902f97289d8c816ffc8c538e4e6a5e16f6afa5bdcf47f85a0d74bb799dd43c",
+    "eval.json": "0ace6210fc8514874dc0a7301a23aa1c9a09cbe81526726580bf1341e5d6f5ff"
+  }
+}

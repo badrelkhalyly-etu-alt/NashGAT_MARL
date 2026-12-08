@@ -1,0 +1,10 @@
+{
+ "job": "cross_mix_mappo",
+ "rc": 0,
+ "wall_s": 1093.6133365631104,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "3acbe4fdda494bc76bd1a7a5e6c944578d4facc82ac87f3751ea1801f397b6a6",
+ "output": "cross_mix_mappo.json",
+ "output_sha256": "2ebfbb230402d416be7c88c6898f8ade07c4b9912eaa120a71f7be26bbc7347f",
+ "finished_utc": "2026-12-03T00:19:28Z"
+}

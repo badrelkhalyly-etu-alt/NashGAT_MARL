@@ -1,0 +1,9 @@
+{
+ "job": "cross_nashgat",
+ "rc": 0,
+ "wall_s": 315.78414368629456,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "cross_nashgat.json",
+ "output_sha256": "aa4456d2b0d0a64166514764fd71e1c1ba0cb355f3e3e78dd4bad2c83fc60d23",
+ "finished_utc": "2026-12-02T02:33:35Z"
+}

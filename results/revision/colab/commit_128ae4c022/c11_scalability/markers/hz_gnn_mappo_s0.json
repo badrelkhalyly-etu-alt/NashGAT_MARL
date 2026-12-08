@@ -1,0 +1,10 @@
+{
+ "job": "hz_gnn_mappo_s0",
+ "rc": 0,
+ "wall_s": 2065.236110687256,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "9787fd1aa0acd60f3f777ac3372ec3f6185a39d6a813683e3ee986edb7601424",
+ "output": "hangzhou/gnn_mappo/seed0/DONE.json",
+ "output_sha256": "edb3cb8fb0b3bd6549344aa62ae58c72696cd13bb177be881965e2b309efb194",
+ "finished_utc": "2026-12-06T14:48:04Z"
+}

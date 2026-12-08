@@ -1,0 +1,10 @@
+{
+ "job": "reg_E3_mappo_s8",
+ "rc": 0,
+ "wall_s": 692.4811017513275,
+ "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+ "cmd_sha256": "d5ad206365ac32f93d30345e1f7b10f5786a5f1d24c977d515d62c3581b0a228",
+ "output": "mappo/seed8/E3/DONE.json",
+ "output_sha256": "60ab08d194f21b303f8d844f1c80b1b5a36e592df19b5186ae7d74c3b58ceb2c",
+ "finished_utc": "2026-12-07T01:49:13Z"
+}

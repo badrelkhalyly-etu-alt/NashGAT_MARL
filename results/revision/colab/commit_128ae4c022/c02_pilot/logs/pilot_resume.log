@@ -1,0 +1,40 @@
+
+=== start 2026-12-02T12:15:18Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/pilot_resume.py --backend cityflow --out /content/NashGAT_revision/commit_128ae4c022a4/c02_pilot/resume
+{"label": "nashgat", "seed": 0, "train_time_s": 89, "att": null}
+{"label": "nashgat", "seed": 0, "train_time_s": 90, "att": null}
+{"label": "nashgat", "seed": 0, "stopped_at_episode": 3}
+{"label": "nashgat", "seed": 0, "resumed_at_episode": 3}
+{"label": "nashgat", "seed": 0, "train_time_s": 101, "att": null}
+{
+ "backend": "cityflow",
+ "method": "nashgat",
+ "checks": {
+  "repeat_history_identical": true,
+  "repeat_weights_identical": true,
+  "training_history_identical": true,
+  "final_weights_identical": true,
+  "br_resume_identical": true
+ },
+ "failures": [],
+ "simulator": {
+  "cityflow_variant": "deterministic-v1",
+  "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+ },
+ "return_codes": {
+  "uninterrupted": 0,
+  "repeat": 0,
+  "interrupted_first": 75,
+  "interrupted_resumed": 0
+ },
+ "br_gains": {
+  "uninterrupted": [
+   5.425633685849704,
+   -0.3440578322604537
+  ],
+  "resumed": [
+   5.425633685849704,
+   -0.3440578322604537
+  ]
+ }
+}
+=== end rc=0 wall_s=570.3

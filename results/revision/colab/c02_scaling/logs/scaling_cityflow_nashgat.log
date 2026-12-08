@@ -1,0 +1,8 @@
+
+=== start 2026-12-02T01:40:36Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/scaling.py --workers 1,2,4,8 --method nashgat --backend cityflow --episodes 3 --out /content/NashGAT_revision_8035f7e/c02_scaling/scaling.json
+{"k": 1, "total_wall_s": 43.964128581000296, "median_episode_wall_s": 9.67339563369751, "max_episode_wall_s": 9.67339563369751, "median_episode_sim_s": 7.89342200900046, "episodes_per_hour": 372.1547361775747}
+{"k": 2, "total_wall_s": 44.67714183699991, "median_episode_wall_s": 11.127196311950684, "max_episode_wall_s": 11.127196311950684, "median_episode_sim_s": 9.254336754999713, "episodes_per_hour": 652.7801871245857}
+{"k": 4, "total_wall_s": 93.67386457599969, "median_episode_wall_s": 27.437575101852417, "max_episode_wall_s": 27.618751764297485, "median_episode_sim_s": 23.74090725899896, "episodes_per_hour": 531.1175988313939}
+{"k": 8, "total_wall_s": 87.9942674469994, "median_episode_wall_s": 18.220256567001343, "max_episode_wall_s": 18.467263221740723, "median_episode_sim_s": 14.605864984980144, "episodes_per_hour": 1591.3965109245419}
+recommended workers: 8
+=== end rc=0 wall_s=270.4

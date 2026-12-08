@@ -8,12 +8,20 @@ on agent k's individual reward while every other agent keeps pi_-k frozen. Then
 
 is estimated from independent evaluation episodes. Because pi_k' is only an
 approximate best response, delta_k estimates a LOWER bound on agent k's true
-exploitability within the policy class; sum_k delta_k over the sampled agents is
-reported as "approximate NashConv (sampled agents)".
+exploitability within the policy class.
+
+Two protocols are provided:
+  * `sampled_nash_conv` / `approximate_best_response`: the submitted paper's protocol
+    (agents 0, 1, 5; unpaired evaluation). Kept unchanged for reproduction.
+  * `network_best_response`: the revision protocol (all agents, paired evaluation under
+    common random numbers, per-agent confidence intervals, resumable per agent).
 """
 from __future__ import annotations
 
 import copy
+import json
+import time
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -45,11 +53,10 @@ def estimate_J(tr: MAPPOTrainer, agent: int, n_episodes: int, dev_actor=None) ->
     return out
 
 
-def approximate_best_response(tr: MAPPOTrainer, agent: int, episodes: int = 20, eval_episodes: int = 5,
-                              lr: float = 5e-4, seed: int = 0) -> dict:
+def _train_deviation(tr: MAPPOTrainer, agent: int, episodes: int, lr: float):
+    """PPO fine-tuning of a copy of the shared actor, used for agent `agent` only, on that
+    agent's own reward while all other agents keep the frozen joint policy."""
     cfg, dev = tr.cfg, tr.device
-    torch.manual_seed(seed)
-    base_J = estimate_J(tr, agent, eval_episodes)
     dev_actor = copy.deepcopy(tr.actor)
     vnet = _ValueNet(tr.N * tr.D + 1, cfg.hidden).to(dev)
     opt_a = torch.optim.Adam(dev_actor.parameters(), lr=lr)
@@ -99,6 +106,15 @@ def approximate_best_response(tr: MAPPOTrainer, agent: int, episodes: int = 20, 
                 lv.backward()
                 opt_v.step()
         curve.append(_discounted(r, cfg.gamma))
+    return dev_actor, curve
+
+
+def approximate_best_response(tr: MAPPOTrainer, agent: int, episodes: int = 20, eval_episodes: int = 5,
+                              lr: float = 5e-4, seed: int = 0) -> dict:
+    """Submitted-paper protocol (random-number call order unchanged)."""
+    torch.manual_seed(seed)
+    base_J = estimate_J(tr, agent, eval_episodes)
+    dev_actor, curve = _train_deviation(tr, agent, episodes, lr)
     br_J = estimate_J(tr, agent, eval_episodes, dev_actor=dev_actor)
     gain = np.array(br_J).mean() - np.array(base_J).mean()
     se = np.sqrt(np.var(br_J, ddof=1) / len(br_J) + np.var(base_J, ddof=1) / len(base_J)) if eval_episodes > 1 else np.nan
@@ -111,3 +127,102 @@ def sampled_nash_conv(tr: MAPPOTrainer, agents: list[int], **kw) -> dict:
     gains = np.array([r["gain"] for r in res])
     return {"agents": agents, "per_agent": res, "nash_conv_sampled": float(np.maximum(gains, 0).sum()),
             "nash_conv_sampled_raw": float(gains.sum())}
+
+
+# ----------------------------------------------------------------- revision protocol
+def episode_returns(tr: MAPPOTrainer, seeds: list[int], dev_actor=None, dev_agent: int | None = None) -> np.ndarray:
+    """Discounted return of every agent, one episode per seed -> array (len(seeds), N).
+    Episode e runs under tr.seed_episode(seeds[e]) (common random numbers), so a baseline
+    and a deviation evaluated on the same seeds are paired."""
+    out = []
+    for s in seeds:
+        tr.seed_episode(s)
+        b = tr.rollout(dev_actor=dev_actor, dev_agent=dev_agent)
+        disc = tr.cfg.gamma ** np.arange(b["r"].shape[0])
+        out.append((disc[:, None] * b["r"]).sum(0))
+    return np.asarray(out)
+
+
+def _t95(df: int) -> float:
+    from scipy import stats
+
+    return float(stats.t.ppf(0.975, df)) if df > 0 else float("nan")
+
+
+def network_best_response(tr: MAPPOTrainer, agents: list[int], episodes: int = 20, eval_episodes: int = 20,
+                          eval_seed_base: int = 50_000, lr: float = 5e-4, state_path=None,
+                          identity: dict | None = None, dev_seed_offset: int = 0) -> dict:
+    """Approximate best response for every agent in `agents` (revision protocol).
+
+    * Separate episodes: deviation training uses its own random stream; evaluation uses
+      `eval_episodes` fresh seeds shared by the baseline and every deviation (paired, CRN).
+    * No model selection: the last iterate of the deviation is evaluated.
+    * `dev_seed_offset` selects an independent deviation-training stream (second initialisation of
+      the best-response learner for the budget-sensitivity study); 0 is the default protocol.
+    * Per agent: paired gain delta_k = mean_e [J_k(pi_k', pi_-k; e) - J_k(pi; e)] with a
+      t-interval over evaluation episodes (uncertainty of the evaluation of THIS model and
+      THIS deviation only; seed-to-seed variation is assessed across training runs).
+    * Each agent's result is a pure function of (model, k, seeds) and is saved as soon as
+      it is computed, so an interrupted run resumes at the next agent with identical results.
+    Sums are reported raw (estimate of the sum of per-agent lower bounds) and clipped at 0
+    per agent (biased upwards). Neither is a certificate of exploitability.
+    """
+    seeds = [eval_seed_base + e for e in range(eval_episodes)]
+    st = {"agents_done": {}, "base_J": None, "seeds": seeds, "episodes": episodes, "lr": lr,
+          "identity": identity or {}, "dev_seed_offset": dev_seed_offset}
+    if state_path is not None and Path(state_path).exists():
+        prev = json.loads(Path(state_path).read_text())
+        same = (prev.get("seeds") == seeds and prev.get("episodes") == episodes and prev.get("lr") == lr
+                and prev.get("identity", {}) == (identity or {})
+                and prev.get("dev_seed_offset", 0) == dev_seed_offset)
+        if not same:  # never combine agents computed for another model, commit or protocol
+            raise RuntimeError(f"{state_path} belongs to another model/commit/protocol: "
+                               f"{prev.get('identity')} vs {identity}; delete it to recompute")
+        st = prev
+
+    def _save():
+        if state_path is not None:
+            tmp = Path(str(state_path) + ".tmp")
+            tmp.write_text(json.dumps(st))
+            tmp.replace(state_path)
+
+    if st["base_J"] is None:
+        t0 = time.perf_counter()
+        st["base_J"] = episode_returns(tr, seeds).tolist()
+        st["base_eval_s"] = time.perf_counter() - t0
+        _save()
+    base = np.asarray(st["base_J"])
+    for k in agents:
+        if str(k) in st["agents_done"]:
+            continue
+        t0 = time.perf_counter()
+        # deviation-training stream, disjoint from evaluation (offset 0 = default protocol)
+        tr.seed_episode(10_000_000 + 1000 * tr.seed + k + 100_000_000 * dev_seed_offset)
+        dev_actor, curve = _train_deviation(tr, k, episodes, lr)
+        t1 = time.perf_counter()
+        brJ = episode_returns(tr, seeds, dev_actor=dev_actor, dev_agent=k)
+        d = brJ[:, k] - base[:, k]
+        n = len(d)
+        se = float(d.std(ddof=1) / np.sqrt(n)) if n > 1 else float("nan")
+        others = (brJ.sum(1) - brJ[:, k]) - (base.sum(1) - base[:, k])
+        st["agents_done"][str(k)] = {
+            "agent": k, "J_base": float(base[:, k].mean()), "J_br": float(brJ[:, k].mean()), "gain": float(d.mean()),
+            "gain_se_paired": se,
+            "gain_ci95": [float(d.mean() - _t95(n - 1) * se), float(d.mean() + _t95(n - 1) * se)],
+            "gain_se_unpaired": float(np.sqrt(brJ[:, k].var(ddof=1) / n + base[:, k].var(ddof=1) / n))
+            if n > 1 else float("nan"),
+            "others_J_change": float(others.mean()),  # externality of the deviation on the other agents
+            "train_curve": curve, "train_s": t1 - t0, "eval_s": time.perf_counter() - t1}
+        _save()
+    per = [st["agents_done"][str(k)] for k in agents]
+    gains = np.array([r["gain"] for r in per])
+    ses = np.array([r["gain_se_paired"] for r in per])
+    return {"protocol": "network_br_v1", "dev_seed_offset": dev_seed_offset, "agents": list(agents), "n_agents_total": tr.N, "br_episodes": episodes,
+            "eval_episodes": eval_episodes, "eval_seeds": seeds, "per_agent": per,
+            "sum_gain_raw": float(gains.sum()),
+            "sum_gain_raw_se_indep": float(np.sqrt((ses ** 2).sum())),  # treats agents' errors as independent
+            "sum_gain_clipped": float(np.maximum(gains, 0).sum()),
+            "mean_gain_per_agent": float(gains.mean()),
+            "n_agents_ci_above_zero": int(sum(r["gain_ci95"][0] > 0 for r in per)),
+            "base_eval_s": st.get("base_eval_s"),
+            "time_s": float((st.get("base_eval_s") or 0) + sum(r["train_s"] + r["eval_s"] for r in per))}

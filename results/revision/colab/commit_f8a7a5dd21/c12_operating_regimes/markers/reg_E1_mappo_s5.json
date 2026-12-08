@@ -1,0 +1,10 @@
+{
+ "job": "reg_E1_mappo_s5",
+ "rc": 0,
+ "wall_s": 342.90992403030396,
+ "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+ "cmd_sha256": "f56c1e0714b85f8c4c225583d39bd87dfd2a98b24ab11b65208903fbb5150d7c",
+ "output": "mappo/seed5/E1/DONE.json",
+ "output_sha256": "b5b9f015749be6759630c1d09551a6b87983d9e124437ecc6aee491b1accbbaa",
+ "finished_utc": "2026-12-07T00:43:56Z"
+}

@@ -1,0 +1,4 @@
+
+=== start 2026-12-02T02:17:10Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 1 --backend queuesim --out /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs --episodes 250 --eval-protocol crn --eval-episodes 5 --skip-robustness --skip-br
+{"label": "nashgat", "seed": 1, "train_time_s": 585, "att": 284.9601588562351}
+=== end rc=0 wall_s=616.7

@@ -1,0 +1,10 @@
+{
+ "job": "hz_nashgat_s0",
+ "rc": 0,
+ "wall_s": 2106.49827337265,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "9805f952dc35fc400cc5310a5df6224db4a3a95a7d5f5d4ea825b689f47e7b99",
+ "output": "hangzhou/nashgat/seed0/DONE.json",
+ "output_sha256": "40b7868c896bb682acbb9d20622637bbe32961d471e4da3be470c856058fa8a3",
+ "finished_utc": "2026-12-06T15:23:10Z"
+}

@@ -1,0 +1,10 @@
+{
+ "job": "br_ippo_s7",
+ "rc": 0,
+ "wall_s": 4230.969295978546,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "6a0539107426433ab494dc7a979927d687fffb6b298e6cbda487cfc4f7673ecf",
+ "output": "ippo/seed7/DONE.json",
+ "output_sha256": "c695cb4961a88ce87a4ec587c565c17ab3eaa718e741cf8e5ca3e80613ef8ccc",
+ "finished_utc": "2026-12-03T09:38:53Z"
+}

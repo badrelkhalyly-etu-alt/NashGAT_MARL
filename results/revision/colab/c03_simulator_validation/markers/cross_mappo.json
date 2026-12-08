@@ -1,0 +1,9 @@
+{
+ "job": "cross_mappo",
+ "rc": 0,
+ "wall_s": 330.4564208984375,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "cross_mappo.json",
+ "output_sha256": "040eb949e2b865817f0bfa2a3074531d74037cb7823ffcde3c6cc2e798d1b1be",
+ "finished_utc": "2026-12-02T02:29:29Z"
+}

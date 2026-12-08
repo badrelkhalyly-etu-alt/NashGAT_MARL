@@ -1,0 +1,10 @@
+{
+ "job": "transfer_mappo_newyork",
+ "rc": 0,
+ "wall_s": 4632.833527088165,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "6ebef74d6016acb818edefeac1f025ea11f8b03167de7fda2e2b4381710b67ad",
+ "output": "transfer_mappo_newyork.json",
+ "output_sha256": "b42973738902f061dcc321ba5b80dd8f84656a0f867b3ffc32b8abd7ebd5f789",
+ "finished_utc": "2026-12-06T16:37:41Z"
+}

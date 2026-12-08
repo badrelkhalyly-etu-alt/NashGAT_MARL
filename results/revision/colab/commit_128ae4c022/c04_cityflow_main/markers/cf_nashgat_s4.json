@@ -1,0 +1,10 @@
+{
+ "job": "cf_nashgat_s4",
+ "rc": 0,
+ "wall_s": 2538.377361059189,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "78ba8851a674f288a3f3d31c7b310afedadcbdc1e89ab6c42fe7327f4d6b5e30",
+ "output": "runs/nashgat/seed4/DONE.json",
+ "output_sha256": "7b597cd0fbf3639f1006ab4af50d02b5c640306352832add75a5d78d7978967b",
+ "finished_utc": "2026-12-02T20:12:47Z"
+}

@@ -1,0 +1,4 @@
+
+=== start 2026-12-07T21:28:35Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/mix_mappo_dx1.5/seed3 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/br/mix_mappo/seed3 --agents all --episodes 20 --eval-episodes 20 --dev-seed-offset 0
+{"run": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/mix_mappo_dx1.5/seed3", "sum_gain_raw": -1.6483156401578678, "time_s": 5524.726694872981}
+=== end rc=0 wall_s=5540.2

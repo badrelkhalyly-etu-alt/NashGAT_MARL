@@ -1,0 +1,17 @@
+{
+  "label": "nashgat",
+  "seed": 0,
+  "backend": "cityflow",
+  "episodes": 4,
+  "eval_protocol": "legacy",
+  "timings_s": {
+    "train_s": 47.95889902114868
+  },
+  "finished_utc": "2026-12-02T01:47:44Z",
+  "outputs": {
+    "config.json": "8eb3aae986897b594d308ca97b9e4a01695f7c1bf4b9b73b98563ca364e6e4f9",
+    "history.csv": "165f737b152f4e83dee6aeca1e5910b22f2586d4ef2d17c67cdd62471e1a07b5",
+    "model.pt": "d1076c9fab9afdf67f7f38f8fbfe5f3a5a2d221e3d57cdfa1ef7d89d3bcea5a7",
+    "training_state.pt": "3366cff7c965c23257c3bd8173d10cf78b633e331b68f8fd8c0a1aed9c9dd465"
+  }
+}

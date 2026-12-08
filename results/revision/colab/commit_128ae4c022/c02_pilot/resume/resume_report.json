@@ -1,0 +1,32 @@
+{
+  "backend": "cityflow",
+  "method": "nashgat",
+  "checks": {
+    "repeat_history_identical": true,
+    "repeat_weights_identical": true,
+    "training_history_identical": true,
+    "final_weights_identical": true,
+    "br_resume_identical": true
+  },
+  "failures": [],
+  "simulator": {
+    "cityflow_variant": "deterministic-v1",
+    "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+  },
+  "return_codes": {
+    "uninterrupted": 0,
+    "repeat": 0,
+    "interrupted_first": 75,
+    "interrupted_resumed": 0
+  },
+  "br_gains": {
+    "uninterrupted": [
+      5.425633685849704,
+      -0.3440578322604537
+    ],
+    "resumed": [
+      5.425633685849704,
+      -0.3440578322604537
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "job": "cityflow_nashgat_fail0.3_s0",
+ "rc": 0,
+ "wall_s": 2662.603112220764,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "ffd599c56ff6d7fe0d825c19c5b748ab4b4f5f477a59efb4fbdaeef770f407cc",
+ "output": "runs/nashgat_fail0.3/seed0/DONE.json",
+ "output_sha256": "46ee97a4593884b7d7e1205e4477fcfe208937c2f2c3451d4c493409ce7b26b4",
+ "finished_utc": "2026-12-05T10:42:01Z"
+}

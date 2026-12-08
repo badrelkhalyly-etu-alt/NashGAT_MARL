@@ -1,0 +1,9 @@
+{
+ "job": "summary",
+ "rc": 0,
+ "wall_s": 6.439895868301392,
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "output": "summary.json",
+ "output_sha256": "3855b7982d6f899ce5aefa92e1c73fbcd0f992da148b14f27e09ba5cc36b332f",
+ "finished_utc": "2026-12-02T02:33:41Z"
+}

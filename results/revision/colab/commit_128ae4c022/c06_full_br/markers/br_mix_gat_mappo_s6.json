@@ -1,0 +1,10 @@
+{
+ "job": "br_mix_gat_mappo_s6",
+ "rc": 0,
+ "wall_s": 5564.117509841919,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "81856ccbeb70652aa090586f45066f2c803c22214ebaad0709634a75a6ab7a29",
+ "output": "mix_gat_mappo/seed6/DONE.json",
+ "output_sha256": "3140ddec83a9c9c98f8ddd631ff3370f4b1ce1574d1a0866fcb8ec15e62512cc",
+ "finished_utc": "2026-12-03T19:54:53Z"
+}

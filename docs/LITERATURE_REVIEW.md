@@ -60,7 +60,7 @@ Legend for the last five columns: **Graph** = uses a GNN or attention over an ag
 | 36 | yang2025storeforward | 2025 | Eng. Appl. AI | PR | GAT + store-and-forward, emergency TSC | Y | ? | - | ? | Y |
 | 37 | yang2026heterodist | 2026 | Expert Syst. Appl. | PR | Hetero-graph distributional RL, OOD TSC | Y | ? | - | ? | Y |
 | 38 | zhang2026sanis | 2026 | Scientific Reports | PR | GATv2 + LSTM neighbourhood sharing | Y | Y | - | P | Y |
-| 39 | ji2027stackelbergtsc | 2027 (issue) | Applied Soft Computing | PR | Stackelberg asynchronous MARL TSC | ? | ? | P (Stackelberg) | ? | Y |
+| 39 | shen2023nashstackelberg | 2023 | IEEE Access | PR | Nash-Stackelberg hierarchical game, MARL (NSHG-QL, NSHG-DQN), network-wide TSC | ? | ? | P (Nash-Stackelberg) | ? | Y |
 | 40 | zhang2023nashdqn | 2023 | IEEE ITSC | PR | Nash DQN, fictitious play | - | - | Y | P (action sharing) | Y (SUMO) |
 | 41 | yan2024dcnpg | 2024 | Electronics | PR | Mixed-strategy NE policy gradient TSC | P (neighbour aggregation) | - | Y | P | Y |
 | 42 | zhang2025tgcnet | 2025 | AAAI | PR | Dynamic directed graph comm. | Y | Y | - | Y | - |
@@ -292,7 +292,7 @@ All 6 seed DOIs resolved on Crossref and are on-topic. None failed.
 - *Limitation stated (of prior work):* static spatial assumptions and dependence on centralised global information.
 - *Relation:* the closest recent "dynamic GAT, decentralised TSC" design. It has no equilibrium term.
 
-**[39] ji2027stackelbergtsc.** A. Ji et al. "Asynchronous multi-agent reinforcement learning for network-wide traffic signal control via Stackelberg game prioritization." *Applied Soft Computing* 204:116565 (Crossref issue date Jan 2027). DOI 10.1016/j.asoc.2026.116565. PR. Scopus: venue typically indexed (requires verification).
+**[39] shen2023nashstackelberg.** H. Shen, H. Zhao, Z. Zhang, X. Yang, Y. Song, X. Liu. "Network-wide traffic signal control based on MARL with hierarchical Nash-Stackelberg game model." *IEEE Access* 11:145085-145100 (2023), DOI 10.1109/ACCESS.2023.3345448. Abstract (OpenAlex): important intersections of two sub-areas play the upper-layer game, secondary intersections the lower layer; two RL algorithms (NSHG-QL, NSHG-DQN); compared with basic game-model solvers, lower travel time and time loss. No exploitability measurement is mentioned in the abstract. Replaces the former reference [39] (Ji et al., Applied Soft Computing vol. 204) at the authors' request (revision, 2026-12-02).
 - *Abstract:* not available. **Not extracted** beyond the title.
 - *Relation:* a game-theoretic (leader-follower) TSC precedent, and an important novelty-check item.
 
@@ -387,7 +387,7 @@ All 6 seed DOIs resolved on Crossref and are on-topic. None failed.
 | 4 | zhang2023nashdqn [40] | Neighbourhood NE via fictitious play in deep RL for TSC | DQN; no attention; no exploitability metric or penalty; SUMO not CityFlow |
 | 5 | yan2024dcnpg [41] | Regional mixed-strategy NE in MADDPG for TSC with neighbour aggregation | No GAT; no exploitability; no communication budget |
 | 6 | li2026evpricing [47] | Hierarchical attention MARL approximating NE of a general-sum Markov game | Not TSC; no exploitability regulariser stated |
-| 7 | ji2027stackelbergtsc [39] | Game-theoretic (Stackelberg) prioritisation for network-wide TSC | Abstract unavailable; Stackelberg rather than Nash |
+| 7 | shen2023nashstackelberg [39] | Hierarchical Nash-Stackelberg game with MARL for network-wide TSC | Abstract available; Stackelberg leaders are important intersections; no exploitability measurement |
 | 8 | zhou2023networkedmpg [23] (preprint) | Localized actor-critic with Nash-regret guarantees in networked games | Theory only; no attention; no TSC |
 | 9 | lockhart2019exploitability [20] / perolat2022stratego [21] | Exploitability or regularised Nash dynamics as a training objective | Two-player zero-sum; no graph |
 
@@ -443,7 +443,7 @@ All checks ran on 2026-10-19. "CR" = Crossref REST API `api.crossref.org/works/<
 | 36 | yang2025storeforward | 10.1016/j.engappai.2025.111602 | CR + OA (W4412102495) | none available |
 | 37 | yang2026heterodist | 10.1016/j.eswa.2026.132707 | CR + OA (W7160396645) | none available |
 | 38 | zhang2026sanis | 10.1038/s41598-026-65802-z | CR + OA (W7202366197) | OA |
-| 39 | ji2027stackelbergtsc | 10.1016/j.asoc.2026.116565 | CR + OA (W7215037705) | none available |
+| 39 | shen2023nashstackelberg | 10.1109/ACCESS.2023.3345448 | CR + OA | abstract (OpenAlex) |
 | 40 | zhang2023nashdqn | 10.1109/ITSC57777.2023.10422534 | CR + OA (W4391770468) | OA |
 | 41 | yan2024dcnpg | 10.3390/electronics13101910 | CR + OA (W4396858723) | OA |
 | 42 | zhang2025tgcnet | 10.1609/aaai.v39i22.34507 | CR + OA (W4409348008) | OA |

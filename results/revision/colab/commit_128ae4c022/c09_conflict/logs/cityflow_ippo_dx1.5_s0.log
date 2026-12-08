@@ -1,0 +1,4 @@
+
+=== start 2026-12-07T12:06:42Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method ippo --seed 0 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs --tag dx1.5 --episodes 250 --env-set demand_scale=1.5 departure_jitter=30 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "ippo_dx1.5", "seed": 0, "train_time_s": 2260, "att": 373.40287137105315}
+=== end rc=0 wall_s=2453.8

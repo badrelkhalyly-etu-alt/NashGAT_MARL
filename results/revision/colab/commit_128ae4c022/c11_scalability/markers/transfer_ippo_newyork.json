@@ -1,0 +1,10 @@
+{
+ "job": "transfer_ippo_newyork",
+ "rc": 0,
+ "wall_s": 4556.404395580292,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "ef823de37beb856a2cc2a51ccad2f815a8285846f79a668625df9c2eae7599eb",
+ "output": "transfer_ippo_newyork.json",
+ "output_sha256": "d4308a703aa556217bd6004fea5bbd6e9ba88115e9d3f0ceb066dd8da9b73242",
+ "finished_utc": "2026-12-06T16:31:39Z"
+}

@@ -1,0 +1,81 @@
+{
+  "algo": {
+    "name": "nashgat_fail0.3",
+    "actor_encoder": "gat",
+    "edge_features": true,
+    "comm_gate": true,
+    "critic": "graph",
+    "reward_mode": "welfare",
+    "mix_alpha": 0.3333333333333333,
+    "nash_lambda": 0.5,
+    "nash_term": "gap",
+    "comm_mu": 0.05,
+    "hidden": 64,
+    "heads": 4,
+    "lr_actor": 0.0005,
+    "lr_critic": 0.001,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "epochs": 4,
+    "minibatches": 4,
+    "ent_coef": 0.01,
+    "max_grad_norm": 0.5,
+    "episodes": 250,
+    "comm_fail_prob": 0.3
+  },
+  "env": {
+    "roadnet": "/content/nashgat_work/repo/data/raw/colight/data/Jinan/3_4/roadnet_3_4.json",
+    "flow": "/content/nashgat_work/repo/data/raw/colight/data/Jinan/3_4/anon_3_4_jinan_real.json",
+    "backend": "cityflow",
+    "horizon": 3600,
+    "decision_interval": 10,
+    "yellow_time": 3,
+    "reward_scale": 20.0,
+    "obs_scale": 20.0,
+    "obs_noise_std": 0.0,
+    "demand_scale": 1.0,
+    "departure_jitter": 0,
+    "failed_agents": [],
+    "seed": 1
+  },
+  "args": {
+    "method": "nashgat",
+    "seed": 1,
+    "episodes": 250,
+    "horizon": 3600,
+    "eval_episodes": 20,
+    "robust_eval_episodes": 0,
+    "eval_protocol": "crn",
+    "eval_seed_base": 20000,
+    "br_episodes": 20,
+    "br_eval_episodes": 5,
+    "br_agents": "0,1,5",
+    "skip_br": true,
+    "skip_robustness": true,
+    "skip_eval": false,
+    "tag": "fail0.3",
+    "set": [
+      "comm_fail_prob=0.3"
+    ],
+    "out": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c10_communication/runs",
+    "device": "cpu",
+    "backend": "cityflow",
+    "checkpoint_every": 10,
+    "city": "jinan",
+    "flow": "real",
+    "env_set": [],
+    "init_state": "",
+    "init_actor": "",
+    "stop_after": 0
+  },
+  "identity": {
+    "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "dirty": false,
+    "config_sha256": "e79a16796b67d1dbcde74488cd39c0af35c60ccf4b69ca17da8dc1a9ca2bbedb",
+    "simulator": {
+      "cityflow_variant": "deterministic-v1",
+      "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+    }
+  }
+}

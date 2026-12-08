@@ -1,0 +1,10 @@
+{
+ "job": "br_gnn_mappo_s0",
+ "rc": 0,
+ "wall_s": 3563.3492982387543,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "3e6df1e7dbb2affa334626495e8a53fc1f85964c9856323c48ae6674ff88aa09",
+ "output": "gnn_mappo/seed0/DONE.json",
+ "output_sha256": "9ba9f80534618cf880d4c253cb96e95c89b8cc0da56e5a012c0a38602907c0fb",
+ "finished_utc": "2026-12-03T11:33:46Z"
+}

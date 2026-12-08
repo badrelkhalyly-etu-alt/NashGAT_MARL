@@ -1,0 +1,25 @@
+{
+  "identity": {
+    "commit": "f8a7a5dd2149ccb17baed82a0c06ae218d0ecd65",
+    "experiment": "E4",
+    "source_commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "simulator": {
+      "cityflow_variant": "deterministic-v1",
+      "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+    },
+    "preregistration_sha256": "458b19e30d7c0f2e402009984f3c7ce8f68755a558e163ac4e0e93a482eb858d",
+    "manifest_sha256": "4bcc0c91c52e58302e5719a999a3aebba7f91b3f377fb386da47bd178dae4332",
+    "source_run": "mix_gat_mappo/seed8",
+    "model_sha256": "82420a1662498a4c0a462d9de3d37c8fe0b55e2fc165127576c8c8116c528ce4",
+    "method": "mix_gat_mappo"
+  },
+  "finished_utc": "2026-12-07T03:05:49Z",
+  "outputs": {
+    "results.json": "ee997c8b81167ed397a8ca8c19aebd84bb253947a705fc163a3ebc68f169d12f",
+    "conditions/demand_x1.15.json": "7087605ddc67aeae4ba1f5e35ad59051762b67fb7a52feb76663e34aee1df418",
+    "conditions/demand_x1.3.json": "b564e0a7305036fb7cd4d83689ad3bfd1f12aefa97d0d9945d3d9a6d55358bb7",
+    "conditions/demand_x1.5.json": "27ffe1d0595e3e74849222d4e1753d7dfaa37c0cb5a5d759f5da156a4d90a7d8",
+    "conditions/demand_WE_x1.5.json": "ea467b9eab230ec9bc63c65ae038e9e4b627563c722701d9378cdc2e1c091b7c",
+    "conditions/demand_NS_x1.5.json": "33375b6f3354ca80b87c5902553b38e8e2e2502a69638daa91f288d4eaa2537a"
+  }
+}

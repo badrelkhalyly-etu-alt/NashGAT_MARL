@@ -41,8 +41,13 @@ class AlgoConfig:
     edge_features: bool = True  # traffic-coupling edge features in actor attention
     comm_gate: bool = True  # learned dynamic communication graph
     critic: str = "graph"  # local | central | graph
-    reward_mode: str = "welfare"  # individual | welfare
+    reward_mode: str = "welfare"  # individual | welfare | mixed
+    mix_alpha: float = 1.0 / 3.0  # mixed: r_i^mix = (1 - alpha) * team + alpha * own (alpha = lambda/(1+lambda) at lambda=0.5)
     nash_lambda: float = 0.5
+    # 'gap': lambda * E[max_a Q_i - sum_a pi Q_i] / sigma_A (submitted method);
+    # 'matched_pg': lambda * E[-sum_a pi Q_i] / sigma_A, the gradient-matched control: by Prop. 4 its gradient is
+    # identical to the gap term's (the max does not depend on theta), but it carries no "exploitability" reading
+    nash_term: str = "gap"
     comm_mu: float = 0.05
     hidden: int = 64
     heads: int = 4
@@ -81,6 +86,17 @@ PRESETS: dict[str, dict] = {
                                     reward_mode="welfare", nash_lambda=0.5, comm_mu=0.0),
     "nashgat_static_graph": dict(actor_encoder="gat", edge_features=True, comm_gate=False, critic="graph",
                                  reward_mode="welfare", nash_lambda=0.5, comm_mu=0.0),
+    # --- major revision: explicit reward-mixing baselines (Prop. 4) -------------------------------------
+    # plain reward mixing inside PPO: r_mix = (1 - alpha) team + alpha own, no regulariser
+    "mix_mappo": dict(actor_encoder="mlp", edge_features=False, comm_gate=False, critic="central",
+                      reward_mode="mixed", nash_lambda=0.0, comm_mu=0.0),
+    "mix_gat_mappo": dict(actor_encoder="gat", edge_features=True, comm_gate=True, critic="graph",
+                          reward_mode="mixed", nash_lambda=0.0, comm_mu=0.05),
+    # gradient-matched controls: same update as Nash-MAPPO / NashGAT-MARL, written without the max (gap) term
+    "pgmatch_mappo": dict(actor_encoder="mlp", edge_features=False, comm_gate=False, critic="central",
+                          reward_mode="welfare", nash_lambda=0.5, nash_term="matched_pg", comm_mu=0.0),
+    "pgmatch_gat_mappo": dict(actor_encoder="gat", edge_features=True, comm_gate=True, critic="graph",
+                              reward_mode="welfare", nash_lambda=0.5, nash_term="matched_pg", comm_mu=0.05),
 }
 
 
@@ -140,9 +156,11 @@ class MAPPOTrainer:
         self.graph.reset()
         T = int(np.ceil(env.cfg.horizon / env.cfg.decision_interval))
         E = self.edge_index.shape[1]
-        buf = {k: [] for k in ("obs", "eattr", "mask", "act", "gate", "logp", "logits", "r", "comm", "tfeat")}
+        buf = {k: [] for k in ("obs", "eattr", "mask", "act", "gate", "logp", "logits", "r", "comm", "tfeat",
+                               "comm_attempt")}
         attention = {}
         t = 0
+        sim_s = 0.0  # wall time spent inside the simulator (separates simulator from network cost)
         while True:
             mask = self.graph.active_mask() if self.uses_messages else np.zeros(E, bool)
             eattr = env.edge_features()
@@ -171,6 +189,7 @@ class MAPPOTrainer:
             else:
                 g = torch.ones(self.N, device=self.device)
             comm = self.graph.comm_cost(mask) if self.uses_messages else np.zeros(self.N)
+            buf["comm_attempt"].append(self.graph.attempt_cost() if self.uses_messages else np.zeros(self.N))
             buf["obs"].append(obs)
             buf["eattr"].append(eattr)
             buf["mask"].append(mask)
@@ -181,7 +200,9 @@ class MAPPOTrainer:
             buf["comm"].append(comm)
             buf["tfeat"].append(t / T)
             self.graph.update(g.cpu().numpy().astype(np.int64))
+            ts = time.perf_counter()
             obs, r, _, trunc, info = env.step(a.cpu().numpy())
+            sim_s += time.perf_counter() - ts
             buf["r"].append(r)
             t += 1
             if trunc:
@@ -193,6 +214,7 @@ class MAPPOTrainer:
         out["last_tfeat"] = t / T
         out["metrics"] = info["metrics"]
         out["attention"] = attention
+        out["sim_s"] = sim_s
         return out
 
     # --------------------------------------------------------------- update
@@ -212,10 +234,15 @@ class MAPPOTrainer:
         cfg = self.cfg
         r = buf["r"]
         c = buf["gate"] * self.graph.out_degree[None, :] / self.max_out if cfg.comm_gate else np.zeros_like(r)
+        own = r - cfg.comm_mu * c
         if cfg.reward_mode == "individual":
-            return r - cfg.comm_mu * c
-        team = r.mean(1, keepdims=True) - cfg.comm_mu * c.mean(1, keepdims=True)
-        return np.repeat(team, self.N, axis=1)
+            return own
+        team = np.repeat(r.mean(1, keepdims=True) - cfg.comm_mu * c.mean(1, keepdims=True), self.N, axis=1)
+        if cfg.reward_mode == "welfare":
+            return team
+        if cfg.reward_mode == "mixed":  # explicit reward mixing baseline (Phase 3B)
+            return (1.0 - cfg.mix_alpha) * team + cfg.mix_alpha * own
+        raise ValueError(cfg.reward_mode)
 
     def update(self, buf: dict) -> dict:
         cfg, dev = self.cfg, self.device
@@ -268,7 +295,13 @@ class MAPPOTrainer:
                 gap = qd.max(-1).values - (pi * qd).sum(-1)  # (B,N), >= 0
                 loss_a = pg - cfg.ent_coef * ent.mean()
                 if cfg.nash_lambda > 0:
-                    loss_a = loss_a + cfg.nash_lambda * gap.mean() / adv_std
+                    if cfg.nash_term == "gap":
+                        reg = gap.mean()
+                    elif cfg.nash_term == "matched_pg":
+                        reg = -(pi * qd).sum(-1).mean()
+                    else:
+                        raise ValueError(cfg.nash_term)
+                    loss_a = loss_a + cfg.nash_lambda * reg / adv_std
                 self.opt_a.zero_grad()
                 loss_a.backward()
                 nn.utils.clip_grad_norm_(self.actor.parameters(), cfg.max_grad_norm)
@@ -293,9 +326,11 @@ class MAPPOTrainer:
     # ---------------------------------------------------------------- loops
     def train(self, episodes: int | None = None, log_every: int = 10, callback=None) -> list[dict]:
         episodes = episodes or self.cfg.episodes
-        for ep in range(episodes):
+        start = len(self.history)  # > 0 when resuming from a training-state checkpoint
+        for ep in range(start, episodes):
             t0 = time.time()
             buf = self.rollout()
+            t_roll = time.time() - t0
             st = self.update(buf)
             rec = {"episode": ep, "seed": self.seed, "method": self.cfg.name,
                    "ep_return_ind_mean": float(buf["r"].sum(0).mean()),
@@ -304,29 +339,52 @@ class MAPPOTrainer:
                    "gate_rate": float(buf["gate"].mean()),
                    **{f"loss_{k}": v for k, v in st.items()},
                    **{k: v for k, v in buf["metrics"].items() if k != "time"},
-                   "wall_s": time.time() - t0}
+                   "wall_s": time.time() - t0, "rollout_s": t_roll, "sim_s": buf["sim_s"],
+                   "update_s": time.time() - t0 - t_roll}
             self.history.append(rec)
             if callback:
                 callback(rec)
         return self.history
 
-    def evaluate(self, n_episodes: int = 3, greedy: bool = False, env: TrafficMAEnv | None = None) -> dict:
-        """Average traffic metrics, discounted individual returns J_i and comm cost."""
-        mets, J, comm, queue = [], [], [], []
+    def seed_episode(self, s: int) -> None:
+        """Common random numbers: reset every random stream an episode uses (action
+        sampling, gates, link failures, observation noise) to a state that depends on s only."""
+        torch.manual_seed(int(s))
+        self.rng.bit_generator.state = np.random.default_rng(int(s)).bit_generator.state  # shared with the graph
+        self.env.rng.bit_generator.state = np.random.default_rng(int(s) + 1).bit_generator.state
+
+    def evaluate(self, n_episodes: int = 3, greedy: bool = False, env: TrafficMAEnv | None = None,
+                 seeds: list[int] | None = None) -> dict:
+        """Average traffic metrics, discounted individual returns J_i and comm cost.
+        With `seeds`, episode e runs under seed_episode(seeds[e]): paired across methods
+        and across deviation/baseline evaluations (common random numbers)."""
+        mets, J, comm, queue, attempt = [], [], [], [], []
         env = env or self.env
-        for _ in range(n_episodes):
+        if seeds is not None:
+            n_episodes = len(seeds)
+        for e in range(n_episodes):
+            if seeds is not None:
+                self.seed_episode(seeds[e])
+                env.rng.bit_generator.state = np.random.default_rng(int(seeds[e]) + 1).bit_generator.state
             b = self.rollout(greedy=greedy, env=env)
             disc = self.cfg.gamma ** np.arange(b["r"].shape[0])
             J.append((disc[:, None] * b["r"]).sum(0))
             mets.append(b["metrics"])
             comm.append(b["comm"].mean())
+            attempt.append(b["comm_attempt"].mean())
             queue.append(-b["r"].mean() * env.cfg.reward_scale)
         keys = [k for k in mets[0] if k != "time"]
         out = {k: float(np.mean([m[k] for m in mets])) for k in keys}
         out["J_per_agent"] = np.mean(J, 0).tolist()
         out["J_sum"] = float(np.mean(J, 0).sum())
-        out["comm_per_agent_step"] = float(np.mean(comm))
+        out["comm_per_agent_step"] = float(np.mean(comm))  # delivered messages (after link failures)
+        out["comm_attempted_per_agent_step"] = float(np.mean(attempt))
+        out["comm_failed_per_agent_step"] = out["comm_attempted_per_agent_step"] - out["comm_per_agent_step"]
         out["avg_queue_per_intersection"] = float(np.mean(queue))
+        out["n_episodes"] = n_episodes
+        for k in ("avg_travel_time", "avg_waiting_time", "throughput"):  # spread across episodes (sub-samples)
+            if k in mets[0]:
+                out[f"{k}_episode_sd"] = float(np.std([m[k] for m in mets], ddof=1)) if n_episodes > 1 else 0.0
         return out
 
     def save(self, path: str | Path) -> None:
@@ -339,3 +397,36 @@ class MAPPOTrainer:
         ck = torch.load(path, map_location=self.device, weights_only=False)
         self.actor.load_state_dict(ck["actor"])
         self.critic.load_state_dict(ck["critic"])
+
+    # ------------------------------------------------- resumable training state
+    def save_training_state(self, path: str | Path, identity: dict | None = None) -> None:
+        """Everything needed to continue training bit-for-bit after an interruption
+        (Colab disconnects): networks, optimisers, all RNG streams and the history."""
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        state = {"cfg": asdict(self.cfg), "seed": self.seed, "actor": self.actor.state_dict(),
+                 "critic": self.critic.state_dict(), "opt_a": self.opt_a.state_dict(),
+                 "opt_c": self.opt_c.state_dict(), "history": self.history,
+                 "rng": self.rng.bit_generator.state, "graph_rng": self.graph.rng.bit_generator.state,
+                 "env_rng": self.env.rng.bit_generator.state, "gen": self.gen.get_state(),
+                 "torch_rng": torch.get_rng_state(), "np_global": np.random.get_state(),
+                 "identity": identity or {}}
+        tmp = path.with_suffix(".tmp")
+        torch.save(state, tmp)
+        tmp.replace(path)  # atomic on POSIX and Windows: never leaves a half-written checkpoint
+
+    def load_training_state(self, path: str | Path) -> int:
+        st = torch.load(path, map_location=self.device, weights_only=False)
+        self.loaded_identity = st.get("identity", {})
+        self.actor.load_state_dict(st["actor"])
+        self.critic.load_state_dict(st["critic"])
+        self.opt_a.load_state_dict(st["opt_a"])
+        self.opt_c.load_state_dict(st["opt_c"])
+        self.history = list(st["history"])
+        self.rng.bit_generator.state = st["rng"]
+        self.graph.rng.bit_generator.state = st["graph_rng"]
+        self.env.rng.bit_generator.state = st["env_rng"]
+        self.gen.set_state(st["gen"])
+        torch.set_rng_state(st["torch_rng"])
+        np.random.set_state(st["np_global"])
+        return len(self.history)

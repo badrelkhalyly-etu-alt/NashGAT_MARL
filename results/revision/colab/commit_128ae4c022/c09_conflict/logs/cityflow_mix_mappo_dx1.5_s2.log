@@ -1,0 +1,4 @@
+
+=== start 2026-12-07T20:29:58Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method mix_mappo --seed 2 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs --tag dx1.5 --episodes 250 --env-set demand_scale=1.5 departure_jitter=30 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "mix_mappo_dx1.5", "seed": 2, "train_time_s": 2781, "att": 382.38279518835077}
+=== end rc=0 wall_s=3003.7

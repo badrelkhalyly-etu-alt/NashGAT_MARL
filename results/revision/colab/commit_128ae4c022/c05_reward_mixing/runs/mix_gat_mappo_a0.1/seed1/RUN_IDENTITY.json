@@ -1,0 +1,9 @@
+{
+  "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+  "dirty": false,
+  "config_sha256": "30c534d1755a17efa876ecc3305863aeaebd6d19cf82f7d19b47e06759ec4e1a",
+  "simulator": {
+    "cityflow_variant": "deterministic-v1",
+    "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+  }
+}

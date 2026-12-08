@@ -1,0 +1,28 @@
+{
+  "backend": "cityflow",
+  "method": "nashgat",
+  "checks": {
+    "training_history_identical": false,
+    "final_weights_identical": false,
+    "br_resume_identical": true
+  },
+  "failures": [
+    "training history differs after resume",
+    "final weights differ after resume"
+  ],
+  "return_codes": {
+    "uninterrupted": 0,
+    "interrupted_first": 75,
+    "interrupted_resumed": 0
+  },
+  "br_gains": {
+    "uninterrupted": [
+      3.668829389619347,
+      -1.216161235275333
+    ],
+    "resumed": [
+      3.668829389619347,
+      -1.216161235275333
+    ]
+  }
+}

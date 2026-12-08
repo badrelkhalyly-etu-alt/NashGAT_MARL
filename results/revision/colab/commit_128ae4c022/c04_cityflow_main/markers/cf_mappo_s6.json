@@ -1,0 +1,10 @@
+{
+ "job": "cf_mappo_s6",
+ "rc": 0,
+ "wall_s": 3156.3175547122955,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "3427ef42e371924a9fd4123994f24d1b409b3e174599b027a4ac23f2b9ba1cce",
+ "output": "runs/mappo/seed6/DONE.json",
+ "output_sha256": "5a5a9b0a3afd38dd4e441acd769b7014fc67ec3385405c98dbab09b32ae0d81a",
+ "finished_utc": "2026-12-02T18:07:02Z"
+}

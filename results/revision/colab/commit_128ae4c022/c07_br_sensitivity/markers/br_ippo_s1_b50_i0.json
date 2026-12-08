@@ -1,0 +1,10 @@
+{
+ "job": "br_ippo_s1_b50_i0",
+ "rc": 0,
+ "wall_s": 8567.862472772598,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "76c9ba2e8d8962bc42868b9781fe59737332b5b68985c0f23329754c8298e394",
+ "output": "ippo/seed1/b50_init0/DONE.json",
+ "output_sha256": "7a2c2d923996709c2a89cbe247df2fc878f4deca7ac66c75ba828da9f153f2d0",
+ "finished_utc": "2026-12-04T01:47:18Z"
+}

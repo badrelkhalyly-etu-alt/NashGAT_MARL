@@ -1,0 +1,35 @@
+
+=== start 2026-12-02T01:45:06Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/pilot_resume.py --backend cityflow --out /content/NashGAT_revision_8035f7e/c02_pilot/resume
+{"label": "nashgat", "seed": 0, "train_time_s": 52, "att": null}
+{"label": "nashgat", "seed": 0, "stopped_at_episode": 2}
+{"label": "nashgat", "seed": 0, "resumed_at_episode": 2}
+{"label": "nashgat", "seed": 0, "train_time_s": 48, "att": null}
+{
+ "backend": "cityflow",
+ "method": "nashgat",
+ "checks": {
+  "training_history_identical": false,
+  "final_weights_identical": false,
+  "br_resume_identical": true
+ },
+ "failures": [
+  "training history differs after resume",
+  "final weights differ after resume"
+ ],
+ "return_codes": {
+  "uninterrupted": 0,
+  "interrupted_first": 75,
+  "interrupted_resumed": 0
+ },
+ "br_gains": {
+  "uninterrupted": [
+   3.668829389619347,
+   -1.216161235275333
+  ],
+  "resumed": [
+   3.668829389619347,
+   -1.216161235275333
+  ]
+ }
+}
+=== end rc=1 wall_s=289.0

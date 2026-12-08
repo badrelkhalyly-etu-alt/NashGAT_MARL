@@ -1,0 +1,10 @@
+{
+ "job": "bench_jinan",
+ "rc": 0,
+ "wall_s": 101.84416627883911,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "25b11fbac630d302cf13825f253b68df5b1b36455aff1d075bda78cfdb1c506f",
+ "output": "benchmark_jinan.json",
+ "output_sha256": "807cac52956e92dd242c472085f4abeec650a83b28172e20ff68067a0682bdb6",
+ "finished_utc": "2026-12-06T13:37:08Z"
+}

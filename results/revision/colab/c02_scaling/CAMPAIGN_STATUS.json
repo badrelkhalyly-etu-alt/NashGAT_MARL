@@ -1,0 +1,15 @@
+{
+ "campaign": "c02_scaling",
+ "updated_utc": "2026-12-02T01:45:06Z",
+ "commit": "8035f7e26559037f42c0e45f2a1988e080833440",
+ "counts": {
+  "jobs": 1,
+  "complete": 1,
+  "failed": 0,
+  "blocked": 0,
+  "pending": 0
+ },
+ "complete": true,
+ "failed": [],
+ "blocked": []
+}

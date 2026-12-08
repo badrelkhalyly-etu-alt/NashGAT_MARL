@@ -1,0 +1,22 @@
+{
+  "label": "ippo",
+  "seed": 0,
+  "backend": "cityflow",
+  "episodes": 6,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 70.14039421081543,
+    "eval_s": 178.4406921863556,
+    "br_s": 382.77918180399865
+  },
+  "finished_utc": "2026-12-02T01:55:53Z",
+  "outputs": {
+    "config.json": "cd689a7495144182826e4f36fd10ffdc447d36a618fe35ab0bf0ea1f01dd4498",
+    "history.csv": "11dbfe9388c9c2f0982e81dc16c547dd9ece9db3a15ae77367bdb7eb443b7a23",
+    "model.pt": "6baae76b52d793ec72a2f075d7a9ea577580db10dc8cf9589199a790a96919ea",
+    "training_state.pt": "5c3a5abcf7e879dad0d0c1fd5aa8dee1549110e062e6b226c90889d40ad0853c",
+    "eval.json": "6d870704fb717c5b5a10c0b2faf2d28ab439240a620e6485187e3c5ba481ec07",
+    "nashconv.json": "9ce88335b19b4723ab69eb3d1c4769aae602c32f7e84a3dfb1a451f5e9921a69",
+    "br_state.json": "64db9bcc820e22871f5ea3be9dc934c19c25d6a1717edd153f88292a071c6f84"
+  }
+}

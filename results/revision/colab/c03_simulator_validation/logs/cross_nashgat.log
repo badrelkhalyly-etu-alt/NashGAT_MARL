@@ -1,0 +1,15 @@
+
+=== start 2026-12-02T02:28:19Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/sim_validation.py cross --episodes 10 --out /content/NashGAT_revision_8035f7e/c03_simulator_validation/cross_nashgat.json --runs /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/nashgat/seed0 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/nashgat/seed1 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/nashgat/seed2
+{"method": "nashgat", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 292.49610802223987, "wall_s": 1.73}
+{"method": "nashgat", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 283.0452899126291, "wall_s": 17.7}
+{"method": "nashgat", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 320.04241461477363, "wall_s": 8.51}
+{"method": "nashgat", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 309.6940111199364, "wall_s": 84.5}
+{"method": "nashgat", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 333.1080222398729, "wall_s": 1.58}
+{"method": "nashgat", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 284.37154884829226, "wall_s": 14.99}
+{"method": "nashgat", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 410.17235901509133, "wall_s": 7.35}
+{"method": "nashgat", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 309.5057347100874, "wall_s": 71.39}
+{"method": "nashgat", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 357.1953931691819, "wall_s": 1.34}
+{"method": "nashgat", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 286.9682287529786, "wall_s": 14.73}
+{"method": "nashgat", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 398.81397934868943, "wall_s": 7.81}
+{"method": "nashgat", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 314.1632565528197, "wall_s": 70.7}
+=== end rc=0 wall_s=315.8

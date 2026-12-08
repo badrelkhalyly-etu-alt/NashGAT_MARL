@@ -1,0 +1,139 @@
+=== install_cityflow.sh 2026-12-02T12:06:21Z variant=stock python=3.12.13 Linux 6.6.159+ x86_64
+toolchain: g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0 | cmake version 3.31.10
+source diff against CityFlow 81ee0f47659ca66177a71f81676691c58ee89184 (empty for stock):
+ extern/pybind11 | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/extern/pybind11 b/extern/pybind11
+index a8ee79d..a2e59f0 160000
+--- a/extern/pybind11
++++ b/extern/pybind11
+@@ -1 +1 @@
+-Subproject commit a8ee79d08e9705e2903d5c20327d343ad1b70870
++Subproject commit a2e59f0e7065404b44dfe92a28aca47ba1378dc4
+CityFlow 81ee0f47659ca66177a71f81676691c58ee89184 (stock), pybind11 v2.13.6 (a2e59f0), cp312
+Processing /tmp/tmp.9hy9OuHhK5/CityFlow
+  Preparing metadata (setup.py): started
+  Running command python setup.py egg_info
+  running egg_info
+  creating /tmp/pip-pip-egg-info-bsww5iz5/CityFlow.egg-info
+  writing /tmp/pip-pip-egg-info-bsww5iz5/CityFlow.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-pip-egg-info-bsww5iz5/CityFlow.egg-info/dependency_links.txt
+  writing top-level names to /tmp/pip-pip-egg-info-bsww5iz5/CityFlow.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-pip-egg-info-bsww5iz5/CityFlow.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-pip-egg-info-bsww5iz5/CityFlow.egg-info/SOURCES.txt'
+  adding license file 'LICENSE.txt'
+  writing manifest file '/tmp/pip-pip-egg-info-bsww5iz5/CityFlow.egg-info/SOURCES.txt'
+  Preparing metadata (setup.py): finished with status 'done'
+Building wheels for collected packages: CityFlow
+  Building wheel for CityFlow (setup.py): started
+  Running command python setup.py bdist_wheel
+  running bdist_wheel
+  running build
+  running build_ext
+  CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+    Compatibility with CMake < 3.10 will be removed from a future version of
+    CMake.
+
+    Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+    to tell CMake that the project requires at least <min> but has been updated
+    to work with policies introduced by <max> or earlier.
+
+
+  -- The C compiler identification is GNU 11.4.0
+  -- The CXX compiler identification is GNU 11.4.0
+  -- Detecting C compiler ABI info
+  -- Detecting C compiler ABI info - done
+  -- Check for working C compiler: /usr/bin/cc - skipped
+  -- Detecting C compile features
+  -- Detecting C compile features - done
+  -- Detecting CXX compiler ABI info
+  -- Detecting CXX compiler ABI info - done
+  -- Check for working CXX compiler: /usr/bin/c++ - skipped
+  -- Detecting CXX compile features
+  -- Detecting CXX compile features - done
+  -- Found Submodule: extern/pybind11/CMakeLists.txt
+  -- Found Submodule: extern/rapidjson/include
+  CMake Deprecation Warning at extern/pybind11/CMakeLists.txt:13 (cmake_minimum_required):
+    Compatibility with CMake < 3.10 will be removed from a future version of
+    CMake.
+
+    Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+    to tell CMake that the project requires at least <min> but has been updated
+    to work with policies introduced by <max> or earlier.
+
+
+  -- pybind11 v2.13.6
+  -- Found PythonInterp: /usr/bin/python3 (found suitable version "3.12.13", minimum required is "3.7")
+  -- Found PythonLibs: /usr/lib/x86_64-linux-gnu/libpython3.12.so
+  -- Performing Test HAS_FLTO
+  -- Performing Test HAS_FLTO - Success
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+  -- Found Threads: TRUE
+  -- Could NOT find GTest (missing: GTEST_LIBRARY GTEST_INCLUDE_DIR GTEST_MAIN_LIBRARY)
+  -- Configuring done (1.6s)
+  -- Generating done (0.0s)
+  -- Build files have been written to: /tmp/tmp.9hy9OuHhK5/CityFlow/build/temp.linux-x86_64-cpython-312
+  [  7%] Building CXX object src/CMakeFiles/cityflow_lib.dir/utility/utility.cpp.o
+  [ 15%] Building CXX object src/CMakeFiles/cityflow_lib.dir/utility/barrier.cpp.o
+  [ 23%] Building CXX object src/CMakeFiles/cityflow_lib.dir/engine/archive.cpp.o
+  [ 30%] Building CXX object src/CMakeFiles/cityflow_lib.dir/engine/engine.cpp.o
+  [ 38%] Building CXX object src/CMakeFiles/cityflow_lib.dir/flow/flow.cpp.o
+  [ 46%] Building CXX object src/CMakeFiles/cityflow_lib.dir/roadnet/roadnet.cpp.o
+  [ 53%] Building CXX object src/CMakeFiles/cityflow_lib.dir/roadnet/trafficlight.cpp.o
+  [ 61%] Building CXX object src/CMakeFiles/cityflow_lib.dir/vehicle/router.cpp.o
+  [ 69%] Building CXX object src/CMakeFiles/cityflow_lib.dir/vehicle/vehicle.cpp.o
+  [ 76%] Building CXX object src/CMakeFiles/cityflow_lib.dir/vehicle/lanechange.cpp.o
+  [ 84%] Linking CXX static library libcityflow_lib.a
+  [ 84%] Built target cityflow_lib
+  [ 92%] Building CXX object CMakeFiles/cityflow.dir/src/cityflow.cpp.o
+  [100%] Linking CXX shared module /tmp/tmp.9hy9OuHhK5/CityFlow/build/lib.linux-x86_64-cpython-312/cityflow.cpython-312-x86_64-linux-gnu.so
+  lto-wrapper: warning: using serial compilation of 4 LTRANS jobs
+  [100%] Built target cityflow
+  /usr/local/lib/python3.12/dist-packages/setuptools/_distutils/cmd.py:66: SetuptoolsDeprecationWarning: setup.py install is deprecated.
+  !!
+
+          ********************************************************************************
+          Please avoid running ``setup.py`` directly.
+          Instead, use pypa/build, pypa/installer or other
+          standards-based tools.
+
+          See https://blog.ganssle.io/articles/2021/10/setup-py-deprecated.html for details.
+          ********************************************************************************
+
+  !!
+    self.initialize_options()
+  installing to build/bdist.linux-x86_64/wheel
+  running install
+  running install_lib
+  creating build/bdist.linux-x86_64/wheel
+  copying build/lib.linux-x86_64-cpython-312/cityflow.cpython-312-x86_64-linux-gnu.so -> build/bdist.linux-x86_64/wheel/.
+  running install_egg_info
+  running egg_info
+  creating CityFlow.egg-info
+  writing CityFlow.egg-info/PKG-INFO
+  writing dependency_links to CityFlow.egg-info/dependency_links.txt
+  writing top-level names to CityFlow.egg-info/top_level.txt
+  writing manifest file 'CityFlow.egg-info/SOURCES.txt'
+  reading manifest file 'CityFlow.egg-info/SOURCES.txt'
+  adding license file 'LICENSE.txt'
+  writing manifest file 'CityFlow.egg-info/SOURCES.txt'
+  Copying CityFlow.egg-info to build/bdist.linux-x86_64/wheel/./CityFlow-0.1-py3.12.egg-info
+  running install_scripts
+  creating build/bdist.linux-x86_64/wheel/CityFlow-0.1.dist-info/WHEEL
+  creating '/tmp/pip-wheel-ys516m17/CityFlow-0.1-cp312-cp312-linux_x86_64.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+  adding 'cityflow.cpython-312-x86_64-linux-gnu.so'
+  adding 'CityFlow-0.1.dist-info/LICENSE.txt'
+  adding 'CityFlow-0.1.dist-info/METADATA'
+  adding 'CityFlow-0.1.dist-info/WHEEL'
+  adding 'CityFlow-0.1.dist-info/top_level.txt'
+  adding 'CityFlow-0.1.dist-info/RECORD'
+  removing build/bdist.linux-x86_64/wheel
+  Building wheel for CityFlow (setup.py): finished with status 'done'
+  Created wheel for CityFlow: filename=CityFlow-0.1-cp312-cp312-linux_x86_64.whl size=267567 sha256=8c67204fb7dcb4625d638e5512434fde34023a99d1e5663a05555eb80ea907de
+  Stored in directory: /tmp/pip-ephem-wheel-cache-pqpy4vtw/wheels/ef/1a/30/67457c87a72b63a5e3cf1fde518aa8553a32a0bdb2c23fab68
+Successfully built CityFlow
+compiled in 29 s: /tmp/tmp.kJR2DAtv7Q/CityFlow-0.1-cp312-cp312-linux_x86_64.whl sha256=8c67204fb7dcb4625d638e5512434fde34023a99d1e5663a05555eb80ea907de
+cityflow build marker: /tmp/cityflow_stock__uvx85l0/cityflow_build.json {"variant": "stock", "cityflow_commit": "81ee0f47659ca66177a71f81676691c58ee89184", "pybind11": "v2.13.6"}
+module /tmp/cityflow_stock__uvx85l0/cityflow.cpython-312-x86_64-linux-gnu.so 52a9c23eac9178a25efbf770cf1f274b5107772b72cd7a4173e22d182295c4e8
+cityflow import OK

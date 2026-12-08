@@ -1,0 +1,4 @@
+
+=== start 2026-12-02T12:15:18Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 0 --backend cityflow --out /content/NashGAT_revision/commit_128ae4c022a4/c02_pilot/runs --episodes 6 --checkpoint-every 2 --eval-protocol crn --eval-episodes 2 --br-agents all --br-episodes 1 --br-eval-episodes 2
+{"label": "nashgat", "seed": 0, "train_time_s": 91, "att": 540.4152501985702}
+=== end rc=0 wall_s=970.0

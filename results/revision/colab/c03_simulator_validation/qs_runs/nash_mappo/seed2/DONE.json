@@ -1,0 +1,19 @@
+{
+  "label": "nash_mappo",
+  "seed": 2,
+  "backend": "queuesim",
+  "episodes": 250,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 323.33339858055115,
+    "eval_s": 6.410949230194092
+  },
+  "finished_utc": "2026-12-02T02:19:25Z",
+  "outputs": {
+    "config.json": "2a24a0e5579e3ab85ec19d2be87ac7c8a5f8700f7574f691e33159977740db05",
+    "history.csv": "e39952583197550f70a23d6cb38ef802b57ca3774c74461d77d4602fbcc4b42a",
+    "model.pt": "e8c59630a9e575a823ed32e514b484cf582820ff3688e727c3821c9624b74294",
+    "training_state.pt": "4dbaadfccc04b0189da3cc65680a0b5106a87af7b81ef825fa4340da95107771",
+    "eval.json": "230b8a6d2ea7b9022670481793084ed78f563d75613ff8d850f32bd3ab240efa"
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "job": "transfer_nashgat_newyork",
+ "rc": 0,
+ "wall_s": 4760.686850070953,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "dc683f8b22bb4ec0da423668c4b3e12722d1f8ded5be06f1d84c0d2abf3614d4",
+ "output": "transfer_nashgat_newyork.json",
+ "output_sha256": "0bef5973e3b1ac95a14fa6c27ffadb3540fcbb240c52b85647f86819c042b3b2",
+ "finished_utc": "2026-12-06T16:42:58Z"
+}

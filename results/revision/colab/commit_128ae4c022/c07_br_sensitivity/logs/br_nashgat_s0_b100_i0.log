@@ -1,0 +1,4 @@
+
+=== start 2026-12-04T14:54:20Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed0 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c07_br_sensitivity/nashgat/seed0/b100_init0 --agents all --episodes 100 --eval-episodes 20 --dev-seed-offset 0
+{"run": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c04_cityflow_main/runs/nashgat/seed0", "sum_gain_raw": 93.35928501858805, "time_s": 16372.792749431996}
+=== end rc=0 wall_s=16390.9

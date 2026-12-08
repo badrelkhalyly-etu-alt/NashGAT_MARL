@@ -1,0 +1,31 @@
+{
+  "label": "nashgat",
+  "seed": 1,
+  "identity": {
+    "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "dirty": false,
+    "config_sha256": "09e73516342966de3f24b4cbece07a235501ff41d4344cb4f650c10b0e0e6e91",
+    "simulator": {
+      "cityflow_variant": "deterministic-v1",
+      "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+    }
+  },
+  "backend": "cityflow",
+  "episodes": 250,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 1971.4842166900635,
+    "eval_s": 137.21919775009155
+  },
+  "finished_utc": "2026-12-06T15:23:34Z",
+  "outputs": {
+    "RUN_IDENTITY.json": "7f68751f11e266ac792ed8d4495c25308e4056d767cbb687788c161e85a62009",
+    "config.json": "9a5107f57bfc2d38bdf0ed84828472eb0715485d6d3ea84dfb53002480b40f94",
+    "history.csv": "b95c47de9359dae83df7f8bd06e4130c446d528fd1e89a14d86d870083a8f5e3",
+    "model.pt": "e0fa2fd5541d313b6afa23b3448e57039e5789e0a21aac92e6cb256c21b87126",
+    "training_state.pt": "493d1db306bfec4f7b9b2b8ec68edee90b4808188e34e6735b4ea21bd89c1384",
+    "training_state.sha256": "1132a99a4666c46ebeb1cf6171de198601b3f73380dfa6c324f4d787d14a3e60",
+    "eval.json": "372b2b32db47e166049baf9bed9a84a01ff6670e7c5cf3cd6f90ba9aecb710b5",
+    "attention.npz": "5a338b9f35e08dcae7044d7aaa7c7dac96910a9aae628a0106339e978b223aa6"
+  }
+}

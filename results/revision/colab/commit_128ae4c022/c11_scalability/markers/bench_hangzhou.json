@@ -1,0 +1,10 @@
+{
+ "job": "bench_hangzhou",
+ "rc": 0,
+ "wall_s": 62.61911702156067,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "825fe8ac5c02484cec578f3d8fef396214046943adf1c1ac344e6cd3315f7874",
+ "output": "benchmark_hangzhou.json",
+ "output_sha256": "02ccea8a61ad654b43436e68522b47e4b658de927eadc7285d515c4f3e0c6fc0",
+ "finished_utc": "2026-12-06T13:38:10Z"
+}

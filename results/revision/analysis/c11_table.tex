@@ -1,0 +1,12 @@
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Hangzhou, trained} & \textbf{Greedy} & \textbf{Hangzhou, zero-shot} & \textbf{New York, zero-shot} & \textbf{New York, fine-tuned} \\
+ & (5 runs) & (5 runs) & (10 runs) & (10 runs) & (3 runs) \\
+\midrule
+IPPO & 311.5\ci{310.7}{312.2} & 309 & 330.3\ci{328.3}{332.2} & 1240.8\ci{1204.9}{1276.8} & 1170 [1157, 1187] \\
+MAPPO & 326.2\ci{323.9}{328.5} & 402 & 349.4\ci{346.2}{352.6} & 1312.3\ci{1303.3}{1321.3} & --- \\
+GNN-MAPPO & 325.8\ci{323.6}{328.1} & 372 & --- & --- & --- \\
+Nash-MAPPO & 330.1\ci{328.7}{331.4} & 549 & --- & --- & --- \\
+NashGAT-MARL & 327.1\ci{322.1}{332.1} & 338 & 345.0\ci{339.4}{350.7} & 1312.4\ci{1297.2}{1327.6} & 1651 [1594, 1714] \\
+\bottomrule
+\end{tabular}

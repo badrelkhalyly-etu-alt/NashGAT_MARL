@@ -1,0 +1,10 @@
+{
+ "job": "pilot_resume",
+ "rc": 0,
+ "wall_s": 570.2716407775879,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "eeee90beb3620d576332a054de1343b29cd00b12874013b48c4d93e3378ec474",
+ "output": "resume/resume_report.json",
+ "output_sha256": "966d5fa63df26e5f841bc2a332a67f75ffd5f26301fe8ab78d83bb75e818e83e",
+ "finished_utc": "2026-12-02T12:24:49Z"
+}

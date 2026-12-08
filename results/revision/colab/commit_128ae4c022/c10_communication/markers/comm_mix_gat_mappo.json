@@ -1,0 +1,10 @@
+{
+ "job": "comm_mix_gat_mappo",
+ "rc": 0,
+ "wall_s": 3501.556410074234,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "c6e8edd734f234d06c2a44e83a22939f41497f09c3ecf0a84ff45885922f7d75",
+ "output": "comm_mix_gat_mappo.json",
+ "output_sha256": "91e8eedb2ac0f55c1c55b94c9bc4ada29f1c7dac6e95372c5458c13826e4ca03",
+ "finished_utc": "2026-12-05T20:29:13Z"
+}

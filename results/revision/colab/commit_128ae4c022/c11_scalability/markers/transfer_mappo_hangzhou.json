@@ -1,0 +1,10 @@
+{
+ "job": "transfer_mappo_hangzhou",
+ "rc": 0,
+ "wall_s": 326.5843677520752,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "6c4b21cb13ed18c37ec84bd80da0dac54d0d9fcdc96d29081aac505ae5bea1a3",
+ "output": "transfer_mappo_hangzhou.json",
+ "output_sha256": "4963e5903efa428c50887957203d9d082c8f84fdf2b5466e523c83cf07d53058",
+ "finished_utc": "2026-12-06T15:23:59Z"
+}

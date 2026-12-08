@@ -1,0 +1,15 @@
+
+=== start 2026-12-02T02:19:26Z commit 8035f7e26559037f42c0e45f2a1988e080833440 cmd: /usr/bin/python3 scripts/revision/sim_validation.py cross --episodes 10 --out /content/NashGAT_revision_8035f7e/c03_simulator_validation/cross_ippo.json --runs /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/ippo/seed0 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/ippo/seed1 /content/NashGAT_revision_8035f7e/c03_simulator_validation/qs_runs/ippo/seed2
+{"method": "ippo", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 267.75091342335185, "wall_s": 0.89}
+{"method": "ippo", "seed": 0, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 268.51861795075456, "wall_s": 10.34}
+{"method": "ippo", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 286.240031771247, "wall_s": 7.25}
+{"method": "ippo", "seed": 0, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 286.1568387609214, "wall_s": 79.7}
+{"method": "ippo", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 267.37903097696585, "wall_s": 1.04}
+{"method": "ippo", "seed": 1, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 268.78208101667985, "wall_s": 9.75}
+{"method": "ippo", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 287.7601270849881, "wall_s": 8.15}
+{"method": "ippo", "seed": 1, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 287.2728196981731, "wall_s": 80.14}
+{"method": "ippo", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "greedy", "avg_travel_time": 268.0255758538523, "wall_s": 0.9}
+{"method": "ippo", "seed": 2, "trained_on": "queuesim", "eval_backend": "queuesim", "mode": "stochastic", "avg_travel_time": 269.0176489277204, "wall_s": 10.37}
+{"method": "ippo", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "greedy", "avg_travel_time": 286.76409849086576, "wall_s": 7.82}
+{"method": "ippo", "seed": 2, "trained_on": "queuesim", "eval_backend": "cityflow", "mode": "stochastic", "avg_travel_time": 287.75783955520257, "wall_s": 80.94}
+=== end rc=0 wall_s=315.6

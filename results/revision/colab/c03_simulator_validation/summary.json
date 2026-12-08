@@ -1,0 +1,2373 @@
+{
+  "rules": [
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "avg_travel_time",
+      "queuesim": 369.60687285223366,
+      "cityflow": 401.4930126002291,
+      "diff_cf_minus_qs": 31.886139747995458
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "att_completed",
+      "queuesim": 378.1752526497412,
+      "cityflow": 410.002478314746,
+      "diff_cf_minus_qs": 31.82722566500479
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "delay_completed",
+      "queuesim": 142.02992841611925,
+      "cityflow": 174.20235079674217,
+      "diff_cf_minus_qs": 32.17242238062292
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "avg_wait_all",
+      "queuesim": 135.0799541809851,
+      "cityflow": 154.15303550973655,
+      "diff_cf_minus_qs": 19.073081328751442
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "avg_halt_in_network",
+      "queuesim": 135.0799541809851,
+      "cityflow": 154.150744558992,
+      "diff_cf_minus_qs": 19.070790378006876
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0,
+      "cityflow": 0.002290950744558992,
+      "diff_cf_minus_qs": 0.002290950744558992
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "n_completed",
+      "queuesim": "4057",
+      "cityflow": "4035",
+      "diff_cf_minus_qs": -22.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "n_in_network",
+      "queuesim": "308",
+      "cityflow": "330",
+      "diff_cf_minus_qs": 22.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "n_entry_backlog",
+      "queuesim": "0",
+      "cityflow": "0",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "mean_halting",
+      "queuesim": 163.78444444444443,
+      "cityflow": 186.90777777777777,
+      "diff_cf_minus_qs": 23.123333333333335
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "mean_backlog",
+      "queuesim": 0.0,
+      "cityflow": 0.002777777777777778,
+      "diff_cf_minus_qs": 0.002777777777777778
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "max_occupancy",
+      "queuesim": 0.15,
+      "cityflow": 0.25625,
+      "diff_cf_minus_qs": 0.10624999999999998
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "final_movement_queue",
+      "queuesim": "102",
+      "cityflow": "122",
+      "diff_cf_minus_qs": 20.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "J_sum",
+      "queuesim": -749.078844150452,
+      "cityflow": -800.4145672228663,
+      "diff_cf_minus_qs": -51.335723072414225
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "fixed",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "avg_travel_time",
+      "queuesim": 267.15715922107677,
+      "cityflow": 270.2810996563574,
+      "diff_cf_minus_qs": 3.1239404352806446
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "att_completed",
+      "queuesim": 272.11576413959085,
+      "cityflow": 275.11317120154104,
+      "diff_cf_minus_qs": 2.9974070619501845
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "delay_completed",
+      "queuesim": 34.30544379812029,
+      "cityflow": 37.543735550526705,
+      "diff_cf_minus_qs": 3.2382917524064183
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "avg_wait_all",
+      "queuesim": 29.347308132875142,
+      "cityflow": 23.735395189003437,
+      "diff_cf_minus_qs": -5.611912943871705
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "avg_halt_in_network",
+      "queuesim": 29.347308132875142,
+      "cityflow": 23.73310423825888,
+      "diff_cf_minus_qs": -5.614203894616264
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0,
+      "cityflow": 0.002290950744558992,
+      "diff_cf_minus_qs": 0.002290950744558992
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "n_completed",
+      "queuesim": "4155",
+      "cityflow": "4153",
+      "diff_cf_minus_qs": -2.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "n_in_network",
+      "queuesim": "210",
+      "cityflow": "212",
+      "diff_cf_minus_qs": 2.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "n_entry_backlog",
+      "queuesim": "0",
+      "cityflow": "0",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "mean_halting",
+      "queuesim": 35.58361111111111,
+      "cityflow": 28.77638888888889,
+      "diff_cf_minus_qs": -6.807222222222222
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "mean_backlog",
+      "queuesim": 0.0,
+      "cityflow": 0.002777777777777778,
+      "diff_cf_minus_qs": 0.002777777777777778
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "max_occupancy",
+      "queuesim": 0.09375,
+      "cityflow": 0.08125,
+      "diff_cf_minus_qs": -0.012499999999999997
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "final_movement_queue",
+      "queuesim": "22",
+      "cityflow": "15",
+      "diff_cf_minus_qs": -7.0
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "J_sum",
+      "queuesim": -167.71093980697702,
+      "cityflow": -151.13348064432216,
+      "diff_cf_minus_qs": 16.57745916265486
+    },
+    {
+      "demand": "flow_2000",
+      "controller": "maxpressure",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "avg_travel_time",
+      "queuesim": 362.49799781579907,
+      "cityflow": 425.73935202038587,
+      "diff_cf_minus_qs": 63.2413542045868
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "att_completed",
+      "queuesim": 375.76325524044387,
+      "cityflow": 426.8766859344894,
+      "diff_cf_minus_qs": 51.11343069404552
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "delay_completed",
+      "queuesim": 146.2887040214422,
+      "cityflow": 199.46015358034123,
+      "diff_cf_minus_qs": 53.17144955889904
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "avg_wait_all",
+      "queuesim": 139.10666181288678,
+      "cityflow": 193.531306880233,
+      "diff_cf_minus_qs": 54.424645067346205
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "avg_halt_in_network",
+      "queuesim": 139.10666181288678,
+      "cityflow": 177.32890425919186,
+      "diff_cf_minus_qs": 38.222242446305074
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0,
+      "cityflow": 16.202402621041134,
+      "diff_cf_minus_qs": 16.202402621041134
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "n_completed",
+      "queuesim": "4866",
+      "cityflow": "4671",
+      "diff_cf_minus_qs": -195.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "n_in_network",
+      "queuesim": "628",
+      "cityflow": "752",
+      "diff_cf_minus_qs": 124.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "n_entry_backlog",
+      "queuesim": "0",
+      "cityflow": "71",
+      "diff_cf_minus_qs": 71.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "mean_halting",
+      "queuesim": 212.29222222222222,
+      "cityflow": 270.62361111111113,
+      "diff_cf_minus_qs": 58.33138888888891
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "mean_backlog",
+      "queuesim": 0.0,
+      "cityflow": 24.726666666666667,
+      "diff_cf_minus_qs": 24.726666666666667
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "max_occupancy",
+      "queuesim": 0.25,
+      "cityflow": 0.375,
+      "diff_cf_minus_qs": 0.125
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "final_movement_queue",
+      "queuesim": "247",
+      "cityflow": "366",
+      "diff_cf_minus_qs": 119.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "J_sum",
+      "queuesim": -859.7583884918034,
+      "cityflow": -987.1385389846606,
+      "diff_cf_minus_qs": -127.38015049285718
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "fixed",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "avg_travel_time",
+      "queuesim": 259.2721150345832,
+      "cityflow": 264.9481252275209,
+      "diff_cf_minus_qs": 5.676010192937724
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "att_completed",
+      "queuesim": 267.33813375419214,
+      "cityflow": 272.8916187834357,
+      "diff_cf_minus_qs": 5.553485029243575
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "delay_completed",
+      "queuesim": 35.44155556568389,
+      "cityflow": 41.48926513239771,
+      "diff_cf_minus_qs": 6.04770956671382
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "avg_wait_all",
+      "queuesim": 30.37895886421551,
+      "cityflow": 27.006370586093922,
+      "diff_cf_minus_qs": -3.3725882781215866
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "avg_halt_in_network",
+      "queuesim": 30.37895886421551,
+      "cityflow": 27.004550418638516,
+      "diff_cf_minus_qs": -3.374408445576993
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0,
+      "cityflow": 0.0018201674554058974,
+      "diff_cf_minus_qs": 0.0018201674554058974
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "n_completed",
+      "queuesim": "5069",
+      "cityflow": "5047",
+      "diff_cf_minus_qs": -22.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "n_in_network",
+      "queuesim": "425",
+      "cityflow": "447",
+      "diff_cf_minus_qs": 22.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "n_entry_backlog",
+      "queuesim": "0",
+      "cityflow": "0",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "mean_halting",
+      "queuesim": 46.361666666666665,
+      "cityflow": 41.21194444444444,
+      "diff_cf_minus_qs": -5.149722222222223
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "mean_backlog",
+      "queuesim": 0.0,
+      "cityflow": 0.002777777777777778,
+      "diff_cf_minus_qs": 0.002777777777777778
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "max_occupancy",
+      "queuesim": 0.1,
+      "cityflow": 0.1,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "final_movement_queue",
+      "queuesim": "53",
+      "cityflow": "50",
+      "diff_cf_minus_qs": -3.0
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "J_sum",
+      "queuesim": -190.81203828097392,
+      "cityflow": -185.17746396210762,
+      "diff_cf_minus_qs": 5.634574318866299
+    },
+    {
+      "demand": "flow_2500",
+      "controller": "maxpressure",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "avg_travel_time",
+      "queuesim": 384.90293884034946,
+      "cityflow": 477.23574265289915,
+      "diff_cf_minus_qs": 92.33280381254968
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "att_completed",
+      "queuesim": 394.69805842859734,
+      "cityflow": 458.9277886497065,
+      "diff_cf_minus_qs": 64.22973022110915
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "delay_completed",
+      "queuesim": 164.06319900433624,
+      "cityflow": 233.17523758212138,
+      "diff_cf_minus_qs": 69.11203857778514
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "avg_wait_all",
+      "queuesim": 161.8811755361398,
+      "cityflow": 247.24273232724386,
+      "diff_cf_minus_qs": 85.36155679110405
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "avg_halt_in_network",
+      "queuesim": 161.8811755361398,
+      "cityflow": 211.67815726767276,
+      "diff_cf_minus_qs": 49.79698173153295
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0,
+      "cityflow": 35.56457505957109,
+      "diff_cf_minus_qs": 35.56457505957109
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "n_completed",
+      "queuesim": "5511",
+      "cityflow": "5110",
+      "diff_cf_minus_qs": -401.0
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "n_in_network",
+      "queuesim": "784",
+      "cityflow": "999",
+      "diff_cf_minus_qs": 215.0
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "n_entry_backlog",
+      "queuesim": "0",
+      "cityflow": "186",
+      "diff_cf_minus_qs": 186.0
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "mean_halting",
+      "queuesim": 283.0672222222222,
+      "cityflow": 370.1427777777778,
+      "diff_cf_minus_qs": 87.07555555555558
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "mean_backlog",
+      "queuesim": 0.0,
+      "cityflow": 62.18861111111111,
+      "diff_cf_minus_qs": 62.18861111111111
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "max_occupancy",
+      "queuesim": 0.3875,
+      "cityflow": 0.3625,
+      "diff_cf_minus_qs": -0.025000000000000022
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "final_movement_queue",
+      "queuesim": "353",
+      "cityflow": "538",
+      "diff_cf_minus_qs": 185.0
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "J_sum",
+      "queuesim": -1044.9320293085495,
+      "cityflow": -1231.7996590949197,
+      "diff_cf_minus_qs": -186.86762978637012
+    },
+    {
+      "demand": "real",
+      "controller": "fixed",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "avg_travel_time",
+      "queuesim": 265.0525814138205,
+      "cityflow": 280.0004765687053,
+      "diff_cf_minus_qs": 14.947895154884804
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "att_completed",
+      "queuesim": 272.40508940852817,
+      "cityflow": 287.5925155925156,
+      "diff_cf_minus_qs": 15.18742618398744
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "delay_completed",
+      "queuesim": 38.910319797833466,
+      "cityflow": 54.66295136963843,
+      "diff_cf_minus_qs": 15.752631571804962
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "avg_wait_all",
+      "queuesim": 33.72835583796664,
+      "cityflow": 37.49277204130262,
+      "diff_cf_minus_qs": 3.7644162033359834
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "avg_halt_in_network",
+      "queuesim": 33.72835583796664,
+      "cityflow": 37.49118347895155,
+      "diff_cf_minus_qs": 3.7628276409849093
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0,
+      "cityflow": 0.0015885623510722795,
+      "diff_cf_minus_qs": 0.0015885623510722795
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "n_completed",
+      "queuesim": "5816",
+      "cityflow": "5772",
+      "diff_cf_minus_qs": -44.0
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "n_in_network",
+      "queuesim": "479",
+      "cityflow": "523",
+      "diff_cf_minus_qs": 44.0
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "n_entry_backlog",
+      "queuesim": "0",
+      "cityflow": "0",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "mean_halting",
+      "queuesim": 58.977777777777774,
+      "cityflow": 65.5575,
+      "diff_cf_minus_qs": 6.57972222222223
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "mean_backlog",
+      "queuesim": 0.0,
+      "cityflow": 0.002777777777777778,
+      "diff_cf_minus_qs": 0.002777777777777778
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "max_occupancy",
+      "queuesim": 0.10625,
+      "cityflow": 0.14375,
+      "diff_cf_minus_qs": 0.03749999999999999
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "final_movement_queue",
+      "queuesim": "49",
+      "cityflow": "69",
+      "diff_cf_minus_qs": 20.0
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "J_sum",
+      "queuesim": -235.89760447812844,
+      "cityflow": -253.50506582539194,
+      "diff_cf_minus_qs": -17.607461347263495
+    },
+    {
+      "demand": "real",
+      "controller": "maxpressure",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "avg_travel_time",
+      "queuesim": 466.98415003024803,
+      "cityflow": 603.3837870538415,
+      "diff_cf_minus_qs": 136.39963702359347
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "att_completed",
+      "queuesim": 456.1937915742794,
+      "cityflow": 530.9087713424841,
+      "diff_cf_minus_qs": 74.71497976820473
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "delay_completed",
+      "queuesim": 228.9099222832583,
+      "cityflow": 312.5925607280847,
+      "diff_cf_minus_qs": 83.68263844482641
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "avg_wait_all",
+      "queuesim": 255.31603145795523,
+      "cityflow": 386.361887477314,
+      "diff_cf_minus_qs": 131.04585601935875
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "avg_halt_in_network",
+      "queuesim": 251.51143375680581,
+      "cityflow": 280.26642468239567,
+      "diff_cf_minus_qs": 28.75499092558985
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "avg_entry_delay",
+      "queuesim": 3.8045977011494254,
+      "cityflow": 106.09546279491833,
+      "diff_cf_minus_qs": 102.29086509376891
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "n_completed",
+      "queuesim": "6765",
+      "cityflow": "5974",
+      "diff_cf_minus_qs": -791.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "n_in_network",
+      "queuesim": "1438",
+      "cityflow": "1676",
+      "diff_cf_minus_qs": 238.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "n_entry_backlog",
+      "queuesim": "62",
+      "cityflow": "615",
+      "diff_cf_minus_qs": 553.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "mean_halting",
+      "queuesim": 577.4283333333333,
+      "cityflow": 643.445,
+      "diff_cf_minus_qs": 66.01666666666677
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "mean_backlog",
+      "queuesim": 8.734722222222222,
+      "cityflow": 243.5775,
+      "diff_cf_minus_qs": 234.84277777777777
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "spillback_frac",
+      "queuesim": 0.006738351254480287,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": -0.006738351254480287
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "max_occupancy",
+      "queuesim": 1.0,
+      "cityflow": 0.40625,
+      "diff_cf_minus_qs": -0.59375
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "final_movement_queue",
+      "queuesim": "899",
+      "cityflow": "1127",
+      "diff_cf_minus_qs": 228.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "J_sum",
+      "queuesim": -1818.4478045377298,
+      "cityflow": -1980.8686291450933,
+      "diff_cf_minus_qs": -162.42082460736356
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "fixed",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "avg_travel_time",
+      "queuesim": 280.4728372655777,
+      "cityflow": 347.1652752571083,
+      "diff_cf_minus_qs": 66.6924379915306
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "att_completed",
+      "queuesim": 288.53049102428724,
+      "cityflow": 348.49552033080636,
+      "diff_cf_minus_qs": 59.965029306519114
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "delay_completed",
+      "queuesim": 55.33597322905648,
+      "cityflow": 117.78556333461334,
+      "diff_cf_minus_qs": 62.449590105556865
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "avg_wait_all",
+      "queuesim": 50.113853599516034,
+      "cityflow": 97.70393224440411,
+      "diff_cf_minus_qs": 47.59007864488808
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "avg_halt_in_network",
+      "queuesim": 50.111070780399274,
+      "cityflow": 96.17943133696309,
+      "diff_cf_minus_qs": 46.06836055656382
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0027828191167574108,
+      "cityflow": 1.5245009074410163,
+      "diff_cf_minus_qs": 1.521718088324259
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "n_completed",
+      "queuesim": "7576",
+      "cityflow": "7255",
+      "diff_cf_minus_qs": -321.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "n_in_network",
+      "queuesim": "688",
+      "cityflow": "988",
+      "diff_cf_minus_qs": 300.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "n_entry_backlog",
+      "queuesim": "1",
+      "cityflow": "22",
+      "diff_cf_minus_qs": 21.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "mean_halting",
+      "queuesim": 115.04666666666667,
+      "cityflow": 220.81194444444444,
+      "diff_cf_minus_qs": 105.76527777777777
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "mean_backlog",
+      "queuesim": 0.006388888888888889,
+      "cityflow": 3.5,
+      "diff_cf_minus_qs": 3.493611111111111
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "max_occupancy",
+      "queuesim": 0.19375,
+      "cityflow": 0.34375,
+      "diff_cf_minus_qs": 0.15
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "final_movement_queue",
+      "queuesim": "101",
+      "cityflow": "354",
+      "diff_cf_minus_qs": 253.0
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "J_sum",
+      "queuesim": -419.87642941175994,
+      "cityflow": -670.1741611142527,
+      "diff_cf_minus_qs": -250.29773170249274
+    },
+    {
+      "demand": "x1.3_j30_s11",
+      "controller": "maxpressure",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "avg_travel_time",
+      "queuesim": 462.4792179045745,
+      "cityflow": 602.0185686178062,
+      "diff_cf_minus_qs": 139.53935071323167
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "att_completed",
+      "queuesim": 450.44871794871796,
+      "cityflow": 524.3539898132428,
+      "diff_cf_minus_qs": 73.90527186452488
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "delay_completed",
+      "queuesim": 222.7201437041204,
+      "cityflow": 305.9497684195857,
+      "diff_cf_minus_qs": 83.22962471546532
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "avg_wait_all",
+      "queuesim": 249.9399901623217,
+      "cityflow": 385.8647319232661,
+      "diff_cf_minus_qs": 135.9247417609444
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "avg_halt_in_network",
+      "queuesim": 247.00086079685195,
+      "cityflow": 280.3196015740285,
+      "diff_cf_minus_qs": 33.31874077717657
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "avg_entry_delay",
+      "queuesim": 2.939129365469749,
+      "cityflow": 105.54513034923758,
+      "diff_cf_minus_qs": 102.60600098376783
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "n_completed",
+      "queuesim": "6708",
+      "cityflow": "5890",
+      "diff_cf_minus_qs": -818.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "n_in_network",
+      "queuesim": "1374",
+      "cityflow": "1619",
+      "diff_cf_minus_qs": 245.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "n_entry_backlog",
+      "queuesim": "50",
+      "cityflow": "623",
+      "diff_cf_minus_qs": 573.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "mean_halting",
+      "queuesim": 557.9475,
+      "cityflow": 633.2108333333333,
+      "diff_cf_minus_qs": 75.26333333333332
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "mean_backlog",
+      "queuesim": 6.639166666666667,
+      "cityflow": 238.41472222222222,
+      "diff_cf_minus_qs": 231.77555555555557
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "spillback_frac",
+      "queuesim": 0.005954301075268818,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": -0.005954301075268818
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "max_occupancy",
+      "queuesim": 1.0,
+      "cityflow": 0.4,
+      "diff_cf_minus_qs": -0.6
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "final_movement_queue",
+      "queuesim": "855",
+      "cityflow": "1078",
+      "diff_cf_minus_qs": 223.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "J_sum",
+      "queuesim": -1768.8578122925164,
+      "cityflow": -1938.2117168861917,
+      "diff_cf_minus_qs": -169.35390459367522
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "fixed",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "avg_travel_time",
+      "queuesim": 278.3494835218888,
+      "cityflow": 345.64572060993606,
+      "diff_cf_minus_qs": 67.29623708804723
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "att_completed",
+      "queuesim": 286.39317269076304,
+      "cityflow": 346.63881514601087,
+      "diff_cf_minus_qs": 60.24564245524783
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "delay_completed",
+      "queuesim": 53.56674804097439,
+      "cityflow": 116.47694946419914,
+      "diff_cf_minus_qs": 62.91020142322475
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "avg_wait_all",
+      "queuesim": 48.002951303492374,
+      "cityflow": 96.13354648303,
+      "diff_cf_minus_qs": 48.13059517953763
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "avg_halt_in_network",
+      "queuesim": 48.00110673880964,
+      "cityflow": 95.60612395474668,
+      "diff_cf_minus_qs": 47.60501721593704
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0018445646827348746,
+      "cityflow": 0.5274225282833251,
+      "diff_cf_minus_qs": 0.5255779636005903
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "n_completed",
+      "queuesim": "7470",
+      "cityflow": "7157",
+      "diff_cf_minus_qs": -313.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "n_in_network",
+      "queuesim": "662",
+      "cityflow": "974",
+      "diff_cf_minus_qs": 312.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "n_entry_backlog",
+      "queuesim": "0",
+      "cityflow": "1",
+      "diff_cf_minus_qs": 1.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "mean_halting",
+      "queuesim": 108.42916666666666,
+      "cityflow": 215.9636111111111,
+      "diff_cf_minus_qs": 107.53444444444445
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "mean_backlog",
+      "queuesim": 0.004166666666666667,
+      "cityflow": 1.1913888888888888,
+      "diff_cf_minus_qs": 1.1872222222222222
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "max_occupancy",
+      "queuesim": 0.18125,
+      "cityflow": 0.2875,
+      "diff_cf_minus_qs": 0.10624999999999998
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "final_movement_queue",
+      "queuesim": "87",
+      "cityflow": "328",
+      "diff_cf_minus_qs": 241.0
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "J_sum",
+      "queuesim": -400.50816019358297,
+      "cityflow": -646.2883303050621,
+      "diff_cf_minus_qs": -245.78017011147915
+    },
+    {
+      "demand": "x1.3_j30_s12",
+      "controller": "maxpressure",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "avg_travel_time",
+      "queuesim": 464.93963094219725,
+      "cityflow": 610.8660637907858,
+      "diff_cf_minus_qs": 145.92643284858855
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "att_completed",
+      "queuesim": 454.3689894954875,
+      "cityflow": 540.2068089430894,
+      "diff_cf_minus_qs": 85.83781944760193
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "delay_completed",
+      "queuesim": 227.3733773289797,
+      "cityflow": 322.4729242871697,
+      "diff_cf_minus_qs": 95.09954695818999
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "avg_wait_all",
+      "queuesim": 252.51716974214835,
+      "cityflow": 393.42392765489427,
+      "diff_cf_minus_qs": 140.90675791274592
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "avg_halt_in_network",
+      "queuesim": 249.86581938164488,
+      "cityflow": 292.5023829891238,
+      "diff_cf_minus_qs": 42.636563607478934
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "avg_entry_delay",
+      "queuesim": 2.651350360503483,
+      "cityflow": 100.9215446657705,
+      "diff_cf_minus_qs": 98.27019430526701
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "n_completed",
+      "queuesim": "6759",
+      "cityflow": "5904",
+      "diff_cf_minus_qs": -855.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "n_in_network",
+      "queuesim": "1381",
+      "cityflow": "1689",
+      "diff_cf_minus_qs": 308.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "n_entry_backlog",
+      "queuesim": "43",
+      "cityflow": "590",
+      "diff_cf_minus_qs": 547.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "mean_halting",
+      "queuesim": 567.9588888888889,
+      "cityflow": 664.8741666666666,
+      "diff_cf_minus_qs": 96.91527777777776
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "mean_backlog",
+      "queuesim": 6.026666666666666,
+      "cityflow": 229.40027777777777,
+      "diff_cf_minus_qs": 223.3736111111111
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "spillback_frac",
+      "queuesim": 0.005519713261648746,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": -0.005519713261648746
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "max_occupancy",
+      "queuesim": 1.0,
+      "cityflow": 0.4,
+      "diff_cf_minus_qs": -0.6
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "final_movement_queue",
+      "queuesim": "860",
+      "cityflow": "1178",
+      "diff_cf_minus_qs": 318.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "J_sum",
+      "queuesim": -1833.1734585756628,
+      "cityflow": -2051.645626401316,
+      "diff_cf_minus_qs": -218.47216782565306
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "fixed",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "avg_travel_time",
+      "queuesim": 279.1248930710009,
+      "cityflow": 343.11291702309666,
+      "diff_cf_minus_qs": 63.98802395209577
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "att_completed",
+      "queuesim": 287.13291727526223,
+      "cityflow": 343.35593455352193,
+      "diff_cf_minus_qs": 56.223017278259704
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "delay_completed",
+      "queuesim": 54.50013018520836,
+      "cityflow": 113.52168945566328,
+      "diff_cf_minus_qs": 59.021559270454915
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "avg_wait_all",
+      "queuesim": 48.99963338628865,
+      "cityflow": 94.0127092753269,
+      "diff_cf_minus_qs": 45.01307588903825
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "avg_halt_in_network",
+      "queuesim": 48.99706709030918,
+      "cityflow": 93.49126237321276,
+      "diff_cf_minus_qs": 44.49419528290358
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "avg_entry_delay",
+      "queuesim": 0.0025662959794696323,
+      "cityflow": 0.521446902114139,
+      "diff_cf_minus_qs": 0.5188806061346694
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "n_completed",
+      "queuesim": "7531",
+      "cityflow": "7212",
+      "diff_cf_minus_qs": -319.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "n_in_network",
+      "queuesim": "651",
+      "cityflow": "969",
+      "diff_cf_minus_qs": 318.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "n_entry_backlog",
+      "queuesim": "1",
+      "cityflow": "2",
+      "diff_cf_minus_qs": 1.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "mean_halting",
+      "queuesim": 111.37305555555555,
+      "cityflow": 212.51083333333332,
+      "diff_cf_minus_qs": 101.13777777777777
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "mean_backlog",
+      "queuesim": 0.005833333333333334,
+      "cityflow": 1.1852777777777779,
+      "diff_cf_minus_qs": 1.1794444444444445
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "spillback_frac",
+      "queuesim": 0.0,
+      "cityflow": 0.0,
+      "diff_cf_minus_qs": 0.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "max_occupancy",
+      "queuesim": 0.1875,
+      "cityflow": 0.3125,
+      "diff_cf_minus_qs": 0.125
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "final_movement_queue",
+      "queuesim": "82",
+      "cityflow": "332",
+      "diff_cf_minus_qs": 250.0
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "J_sum",
+      "queuesim": -413.6486504832844,
+      "cityflow": -670.3171819459646,
+      "diff_cf_minus_qs": -256.6685314626802
+    },
+    {
+      "demand": "x1.3_j30_s13",
+      "controller": "maxpressure",
+      "metric": "conservation_ok",
+      "queuesim": "True",
+      "cityflow": "True",
+      "diff_cf_minus_qs": 0.0
+    }
+  ],
+  "learned": [
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_travel_time",
+      "n_seeds": 3,
+      "queuesim_mean": 298.1340693672227,
+      "cityflow_mean": 322.7904739211014,
+      "paired_diff_mean": 24.65640455387872,
+      "paired_diff_sd": 2.58764779656513
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "att_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 306.8551606738143,
+      "cityflow_mean": 331.86257492988335,
+      "paired_diff_mean": 25.00741425606907,
+      "paired_diff_sd": 2.344676131238356
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "delay_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 74.19024672008456,
+      "cityflow_mean": 99.87498774667262,
+      "paired_diff_mean": 25.684741026588068,
+      "paired_diff_sd": 2.446943296728826
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_wait_all",
+      "n_seeds": 3,
+      "queuesim_mean": 68.44988085782367,
+      "cityflow_mean": 78.78140852528462,
+      "paired_diff_mean": 10.331527667460952,
+      "paired_diff_sd": 1.8635169044401734
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_halt_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 68.44988085782367,
+      "cityflow_mean": 78.77981996293356,
+      "paired_diff_mean": 10.329939105109872,
+      "paired_diff_sd": 1.863516904440157
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_entry_delay",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0015885623510722795,
+      "paired_diff_mean": 0.0015885623510722795,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "n_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 5750.633333333332,
+      "cityflow_mean": 5695.3,
+      "paired_diff_mean": -55.33333333333303,
+      "paired_diff_sd": 9.996165931662514
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "n_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 544.3666666666667,
+      "cityflow_mean": 599.6999999999999,
+      "paired_diff_mean": 55.33333333333329,
+      "paired_diff_sd": 9.996165931662631
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "n_entry_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "mean_halting",
+      "n_seeds": 3,
+      "queuesim_mean": 119.69222222222221,
+      "cityflow_mean": 137.7552685185185,
+      "paired_diff_mean": 18.063046296296292,
+      "paired_diff_sd": 3.2585663648474696
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "mean_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.002777777777777778,
+      "paired_diff_mean": 0.002777777777777778,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "spillback_frac",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "max_occupancy",
+      "n_seeds": 3,
+      "queuesim_mean": 0.15708333333333332,
+      "cityflow_mean": 0.18000000000000002,
+      "paired_diff_mean": 0.02291666666666668,
+      "paired_diff_sd": 0.011614466553971959
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "final_movement_queue",
+      "n_seeds": 3,
+      "queuesim_mean": 111.83333333333333,
+      "cityflow_mean": 145.36666666666667,
+      "paired_diff_mean": 33.53333333333333,
+      "paired_diff_sd": 12.012632239993595
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "J_sum",
+      "n_seeds": 3,
+      "queuesim_mean": -472.2319167522049,
+      "cityflow_mean": -525.2100862911142,
+      "paired_diff_mean": -52.97816953890938,
+      "paired_diff_sd": 7.519509052532709
+    },
+    {
+      "method": "gnn_mappo",
+      "trained_on": "queuesim",
+      "metric": "conservation_ok",
+      "n_seeds": 3,
+      "queuesim_mean": 1.0,
+      "cityflow_mean": 1.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "avg_travel_time",
+      "n_seeds": 3,
+      "queuesim_mean": 268.77278263171826,
+      "cityflow_mean": 287.06249933809903,
+      "paired_diff_mean": 18.289716706380755,
+      "paired_diff_sd": 0.5778336658823935
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "att_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 276.2871180242552,
+      "cityflow_mean": 295.1568585162384,
+      "paired_diff_mean": 18.869740491983197,
+      "paired_diff_sd": 0.6461902022043022
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "delay_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 42.87819327173332,
+      "cityflow_mean": 62.2973175078832,
+      "paired_diff_mean": 19.41912423614988,
+      "paired_diff_sd": 0.6423200680750746
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "avg_wait_all",
+      "n_seeds": 3,
+      "queuesim_mean": 37.69062748212867,
+      "cityflow_mean": 44.372051893036804,
+      "paired_diff_mean": 6.681424410908129,
+      "paired_diff_sd": 0.4057814469704653
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "avg_halt_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 37.69062748212867,
+      "cityflow_mean": 44.37046333068573,
+      "paired_diff_mean": 6.679835848557055,
+      "paired_diff_sd": 0.40578144697047075
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "avg_entry_delay",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0015885623510722795,
+      "paired_diff_mean": 0.0015885623510722795,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "n_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 5805.033333333333,
+      "cityflow_mean": 5762.866666666666,
+      "paired_diff_mean": -42.16666666666697,
+      "paired_diff_sd": 1.2858201014654067
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "n_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 489.9666666666667,
+      "cityflow_mean": 532.1333333333333,
+      "paired_diff_mean": 42.16666666666671,
+      "paired_diff_sd": 1.2858201014657191
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "n_entry_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "mean_halting",
+      "n_seeds": 3,
+      "queuesim_mean": 65.90625000000001,
+      "cityflow_mean": 77.58668518518517,
+      "paired_diff_mean": 11.680435185185175,
+      "paired_diff_sd": 0.7095539468553091
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "mean_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.002777777777777778,
+      "paired_diff_mean": 0.002777777777777778,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "spillback_frac",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "max_occupancy",
+      "n_seeds": 3,
+      "queuesim_mean": 0.11624999999999998,
+      "cityflow_mean": 0.15541666666666668,
+      "paired_diff_mean": 0.039166666666666676,
+      "paired_diff_sd": 0.002366211810750124
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "final_movement_queue",
+      "n_seeds": 3,
+      "queuesim_mean": 56.06666666666666,
+      "cityflow_mean": 77.53333333333332,
+      "paired_diff_mean": 21.46666666666667,
+      "paired_diff_sd": 2.5166114784235867
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "J_sum",
+      "n_seeds": 3,
+      "queuesim_mean": -263.03174764343913,
+      "cityflow_mean": -293.75174370043726,
+      "paired_diff_mean": -30.719996056998145,
+      "paired_diff_sd": 2.1262450999161726
+    },
+    {
+      "method": "ippo",
+      "trained_on": "queuesim",
+      "metric": "conservation_ok",
+      "n_seeds": 3,
+      "queuesim_mean": 1.0,
+      "cityflow_mean": 1.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_travel_time",
+      "n_seeds": 3,
+      "queuesim_mean": 290.668864177919,
+      "cityflow_mean": 313.21552025417,
+      "paired_diff_mean": 22.546656076250997,
+      "paired_diff_sd": 2.2557570287725137
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "att_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 299.0314833968368,
+      "cityflow_mean": 321.9497519336283,
+      "paired_diff_mean": 22.918268536791533,
+      "paired_diff_sd": 2.341556133561134
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "delay_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 66.11689589757695,
+      "cityflow_mean": 89.62899573218847,
+      "paired_diff_mean": 23.512099834611515,
+      "paired_diff_sd": 2.3190792077086413
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_wait_all",
+      "n_seeds": 3,
+      "queuesim_mean": 60.62218692083664,
+      "cityflow_mean": 70.32831877151177,
+      "paired_diff_mean": 9.706131850675142,
+      "paired_diff_sd": 1.921148876984072
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_halt_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 60.62218692083664,
+      "cityflow_mean": 70.32673020916071,
+      "paired_diff_mean": 9.704543288324073,
+      "paired_diff_sd": 1.92114887698408
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_entry_delay",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0015885623510722795,
+      "paired_diff_mean": 0.0015885623510722795,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "n_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 5762.466666666667,
+      "cityflow_mean": 5711.099999999999,
+      "paired_diff_mean": -51.36666666666648,
+      "paired_diff_sd": 3.501904243883891
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "n_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 532.5333333333333,
+      "cityflow_mean": 583.9,
+      "paired_diff_mean": 51.36666666666664,
+      "paired_diff_sd": 3.501904243884091
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "n_entry_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "mean_halting",
+      "n_seeds": 3,
+      "queuesim_mean": 106.00462962962963,
+      "cityflow_mean": 122.97410185185186,
+      "paired_diff_mean": 16.969472222222223,
+      "paired_diff_sd": 3.3593422723929955
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "mean_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.002777777777777778,
+      "paired_diff_mean": 0.002777777777777778,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "spillback_frac",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "max_occupancy",
+      "n_seeds": 3,
+      "queuesim_mean": 0.15062499999999998,
+      "cityflow_mean": 0.16979166666666665,
+      "paired_diff_mean": 0.019166666666666676,
+      "paired_diff_sd": 0.011614466553971957
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "final_movement_queue",
+      "n_seeds": 3,
+      "queuesim_mean": 96.73333333333333,
+      "cityflow_mean": 135.13333333333333,
+      "paired_diff_mean": 38.4,
+      "paired_diff_sd": 10.142484902626174
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "J_sum",
+      "n_seeds": 3,
+      "queuesim_mean": -417.87993901018257,
+      "cityflow_mean": -462.37385897020357,
+      "paired_diff_mean": -44.49391996002104,
+      "paired_diff_sd": 8.85747174270095
+    },
+    {
+      "method": "mappo",
+      "trained_on": "queuesim",
+      "metric": "conservation_ok",
+      "n_seeds": 3,
+      "queuesim_mean": 1.0,
+      "cityflow_mean": 1.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_travel_time",
+      "n_seeds": 3,
+      "queuesim_mean": 287.3950066190098,
+      "cityflow_mean": 309.48151442944135,
+      "paired_diff_mean": 22.086507810431556,
+      "paired_diff_sd": 1.376907468243283
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "att_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 295.61409512795996,
+      "cityflow_mean": 317.93839584430583,
+      "paired_diff_mean": 22.324300716345835,
+      "paired_diff_sd": 1.5848394146245834
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "delay_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 62.5687829881632,
+      "cityflow_mean": 85.50648054443974,
+      "paired_diff_mean": 22.93769755627655,
+      "paired_diff_sd": 1.5800881854900704
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_wait_all",
+      "n_seeds": 3,
+      "queuesim_mean": 57.24086311887742,
+      "cityflow_mean": 66.99198835054275,
+      "paired_diff_mean": 9.751125231665341,
+      "paired_diff_sd": 1.1061015508970236
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_halt_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 57.24086311887742,
+      "cityflow_mean": 66.99039978819168,
+      "paired_diff_mean": 9.749536669314262,
+      "paired_diff_sd": 1.1061015508970224
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "avg_entry_delay",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0015885623510722795,
+      "paired_diff_mean": 0.0015885623510722795,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "n_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 5769.933333333333,
+      "cityflow_mean": 5713.066666666666,
+      "paired_diff_mean": -56.86666666666679,
+      "paired_diff_sd": 1.4047538337142338
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "n_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 525.0666666666666,
+      "cityflow_mean": 581.9333333333334,
+      "paired_diff_mean": 56.866666666666674,
+      "paired_diff_sd": 1.404753833713732
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "n_entry_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "mean_halting",
+      "n_seeds": 3,
+      "queuesim_mean": 100.09200925925927,
+      "cityflow_mean": 117.1401574074074,
+      "paired_diff_mean": 17.048148148148144,
+      "paired_diff_sd": 1.9341414619157522
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "mean_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.002777777777777778,
+      "paired_diff_mean": 0.002777777777777778,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "spillback_frac",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "max_occupancy",
+      "n_seeds": 3,
+      "queuesim_mean": 0.14166666666666666,
+      "cityflow_mean": 0.17979166666666666,
+      "paired_diff_mean": 0.03812499999999999,
+      "paired_diff_sd": 0.008860904299223624
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "final_movement_queue",
+      "n_seeds": 3,
+      "queuesim_mean": 93.0,
+      "cityflow_mean": 125.93333333333334,
+      "paired_diff_mean": 32.93333333333334,
+      "paired_diff_sd": 1.4571661996262852
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "J_sum",
+      "n_seeds": 3,
+      "queuesim_mean": -393.7199321131995,
+      "cityflow_mean": -437.9281276631985,
+      "paired_diff_mean": -44.20819554999906,
+      "paired_diff_sd": 7.59573546189554
+    },
+    {
+      "method": "nash_mappo",
+      "trained_on": "queuesim",
+      "metric": "conservation_ok",
+      "n_seeds": 3,
+      "queuesim_mean": 1.0,
+      "cityflow_mean": 1.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "avg_travel_time",
+      "n_seeds": 3,
+      "queuesim_mean": 284.7950225046333,
+      "cityflow_mean": 311.1210007942812,
+      "paired_diff_mean": 26.32597828964786,
+      "paired_diff_sd": 1.0676561321777782
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "att_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 292.9524852859702,
+      "cityflow_mean": 319.66526203899366,
+      "paired_diff_mean": 26.712776753023473,
+      "paired_diff_sd": 1.130704170120078
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "delay_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 59.889387353176936,
+      "cityflow_mean": 87.3724257593032,
+      "paired_diff_mean": 27.48303840612627,
+      "paired_diff_sd": 1.1975483377164806
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "avg_wait_all",
+      "n_seeds": 3,
+      "queuesim_mean": 54.50270055599682,
+      "cityflow_mean": 67.59406936722266,
+      "paired_diff_mean": 13.091368811225841,
+      "paired_diff_sd": 0.4851511969774432
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "avg_halt_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 54.50270055599682,
+      "cityflow_mean": 67.59248080487158,
+      "paired_diff_mean": 13.089780248874767,
+      "paired_diff_sd": 0.48515119697747083
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "avg_entry_delay",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0015885623510722795,
+      "paired_diff_mean": 0.0015885623510722795,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "n_completed",
+      "n_seeds": 3,
+      "queuesim_mean": 5773.3,
+      "cityflow_mean": 5709.166666666667,
+      "paired_diff_mean": -64.13333333333321,
+      "paired_diff_sd": 2.0305992547362424
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "n_in_network",
+      "n_seeds": 3,
+      "queuesim_mean": 521.6999999999999,
+      "cityflow_mean": 585.8333333333334,
+      "paired_diff_mean": 64.13333333333333,
+      "paired_diff_sd": 2.030599254735769
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "n_entry_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "mean_halting",
+      "n_seeds": 3,
+      "queuesim_mean": 95.30402777777778,
+      "cityflow_mean": 118.19296296296295,
+      "paired_diff_mean": 22.88893518518518,
+      "paired_diff_sd": 0.8483407736036576
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "mean_backlog",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.002777777777777778,
+      "paired_diff_mean": 0.002777777777777778,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "spillback_frac",
+      "n_seeds": 3,
+      "queuesim_mean": 0.0,
+      "cityflow_mean": 0.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "max_occupancy",
+      "n_seeds": 3,
+      "queuesim_mean": 0.14291666666666666,
+      "cityflow_mean": 0.1775,
+      "paired_diff_mean": 0.034583333333333355,
+      "paired_diff_sd": 0.015108117299429912
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "final_movement_queue",
+      "n_seeds": 3,
+      "queuesim_mean": 86.76666666666665,
+      "cityflow_mean": 130.76666666666668,
+      "paired_diff_mean": 44.0,
+      "paired_diff_sd": 5.6929781309961145
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "J_sum",
+      "n_seeds": 3,
+      "queuesim_mean": -373.0847742888348,
+      "cityflow_mean": -438.7222925913114,
+      "paired_diff_mean": -65.63751830247656,
+      "paired_diff_sd": 7.7395267469979325
+    },
+    {
+      "method": "nashgat",
+      "trained_on": "queuesim",
+      "metric": "conservation_ok",
+      "n_seeds": 3,
+      "queuesim_mean": 1.0,
+      "cityflow_mean": 1.0,
+      "paired_diff_mean": 0.0,
+      "paired_diff_sd": 0.0
+    }
+  ],
+  "ranking": {
+    "trained_on_queuesim": {
+      "methods": [
+        "gnn_mappo",
+        "ippo",
+        "mappo",
+        "nash_mappo",
+        "nashgat"
+      ],
+      "att_queuesim": [
+        298.1340693672227,
+        268.77278263171826,
+        290.668864177919,
+        287.3950066190098,
+        284.7950225046333
+      ],
+      "att_cityflow": [
+        322.7904739211014,
+        287.06249933809903,
+        313.21552025417,
+        309.48151442944135,
+        311.1210007942812
+      ],
+      "kendall_tau": 0.7999999999999999,
+      "kendall_tau_bootstrap_95": [
+        0.6,
+        0.9999999999999999
+      ],
+      "note": "ATT means over seeds; bootstrap resamples seeds within methods (2000 resamples)"
+    }
+  }
+}

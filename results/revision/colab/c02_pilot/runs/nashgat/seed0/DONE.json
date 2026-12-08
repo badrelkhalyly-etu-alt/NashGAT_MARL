@@ -1,0 +1,23 @@
+{
+  "label": "nashgat",
+  "seed": 0,
+  "backend": "cityflow",
+  "episodes": 6,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 78.76693034172058,
+    "eval_s": 190.7278220653534,
+    "br_s": 413.83360558499953
+  },
+  "finished_utc": "2026-12-02T01:56:55Z",
+  "outputs": {
+    "config.json": "3d9d63caf675b3ee304b55ba6bb628ce64aa3e640f256e81afc2c3665be821b9",
+    "history.csv": "d66cc9e5e379afa01708e15d95e145aace2170345827fb502fbf1fdecb3bd0ea",
+    "model.pt": "2bc9db1c54c7398ff114069e21f8191808b1a4e464d6e0160ce6fb2a406f6a3a",
+    "training_state.pt": "fe929749449aa6e21449fcf68da541ccb4cc3ab96391e8bca0698d76eba5043c",
+    "eval.json": "eebd7a5bb904b4c23ed3326e273668edc6a8404dfbd70957455a31319210165a",
+    "attention.npz": "2d88b7afffbd1d8eb5ad5c066922ab82ab672024ed8b1cf6c7e5955a94b08945",
+    "nashconv.json": "bcd74292154e6f6326804d2ff260252f347829771a18fb245156e280a36b9056",
+    "br_state.json": "2af19ad0fd57f54629b55a361d8a7f0feef24e642f5f1a9457144fbbb28e3905"
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "job": "pilot_mix_mappo",
+ "rc": 0,
+ "wall_s": 900.248720407486,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "087faeea0685a3b41fbf3cbdf9e22aad165727d975344b5df1dab882d52a6c4d",
+ "output": "runs/mix_mappo/seed0/DONE.json",
+ "output_sha256": "d586aab3254ed01a74e6bda22a6f567f3e9aaf4aa00ab0aff5b536da5e2c1a7d",
+ "finished_utc": "2026-12-02T12:30:19Z"
+}
