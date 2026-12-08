@@ -252,7 +252,7 @@ Archive `NashGAT_revision_128ae4c022_20261206T020433Z.zip` (SHA-256 `3fdf8498fcf
   - *Greedy (secondary, one episode per run):* w/o attention 668 s against 436 s (+232 [90, 374], uncorrected p = 0.003; 9/10 runs above FixedTime against 3/10). The preliminary statement "removing graph attention strongly degrades greedy performance" holds for greedy execution only; it is not a stochastic-ATT effect.
 - **c05** (5 seeds).
   - *Budget 250 → 1000 episodes:* IPPO 284.3 → 278.1 (−6.2 [−7.6, −4.8]), MAPPO 317.2 → 286.2 (−31.0 [−38.3, −23.6]), NashGAT-MARL 311.8 → 287.8 (−24.1 [−26.8, −21.3]); every run improved. The preliminary 311.83 → 287.77 s is confirmed.
-  - *Between methods:* NashGAT-MARL − MAPPO goes from −5.4 [−12.6, 1.9] at 250 episodes to +1.5 [0.4, 2.7] at 1000; NashGAT-MARL − IPPO from 27.6 to 9.7 [8.6, 10.9]. At 1000 episodes greedy execution no longer harms MAPPO (283 s) or NashGAT-MARL (286 s).
+  - *Between methods:* NashGAT-MARL − MAPPO goes from −5.4 [−12.6, 1.9] at 250 episodes to +1.5 [0.4, 2.7] at 1000; NashGAT-MARL − IPPO from 27.5 to 9.7 [8.6, 10.9]. At 1000 episodes greedy execution no longer harms MAPPO (283 s) or NashGAT-MARL (286 s).
   - *Critic vs reward:* IPPO with a central critic 280.5 s (−3.8 [−5.5, −2.1] vs IPPO); MAPPO − IPPO-central +36.7 [29.4, 44.0].
   - *α sweep:* Mix-MAPPO 292.5/283.7/281.7 s and Mix-GAT-MAPPO 295.3/285.7/284.8 s at α = 0.1/(1/3)/0.5. Each is faster than its gap-regularised counterpart at every α, by 16.5–30.5 s. Second matched pair, λ = 1 vs α = 0.5: NashGAT-MARL +28.4 [26.4, 30.5] s.
 - **c10** (10 runs per method).
@@ -310,7 +310,7 @@ Archive `NashGAT_revision_128ae4c022_20261206T175050Z.zip` (SHA-256 `dc236afec00
     - vs MAPPO: +0.9 [−4.0, 5.9] (TOST p = 0.044, equivalent);
     - vs GNN-MAPPO: +1.2 [−3.7, 6.2];
     - vs Nash-MAPPO: −3.0 [−7.9, 1.9].
-  - *Gap to IPPO:* the NashGAT-MARL − IPPO gap is smaller than on Jinan for the same seeds (27.6 s).
+  - *Gap to IPPO:* the NashGAT-MARL − IPPO gap is smaller than on Jinan for the same seeds (27.5 s).
   - *Variability:* between-run SD on Hangzhou 0.6–1.9 s for four methods and 4.0 s for NashGAT-MARL, the only method more variable than on Jinan (1.5 s, seeds 0–4).
   - *Greedy (one episode per run):* IPPO 309, NashGAT-MARL 338, GNN-MAPPO 372, MAPPO 402, Nash-MAPPO 549 s; between-run SD up to 109 s.
   - *Convergence:* every method still improved by 0.9–1.9 s between training episodes 200–224 and 225–249, so training had not fully converged.
@@ -500,3 +500,7 @@ Independent audit `scripts/revision/audit_c12.py` → `results/revision/analysis
 - **Convergence:** the mean ATT of training episodes 225–249 minus 200–224 has an interval including 0 for IPPO, NashGAT-MARL and MAPPO; Mix-MAPPO was still improving (−4.8 [−8.3, −1.3]).
 
 **Consequence.** c09 does not change F1–F4 or the practitioner guidance. Under heavy congestion NashGAT-MARL beats MAPPO by more than at nominal demand, on travel time and on exploitability, but stays slower than IPPO and Mix-MAPPO and is not less exploitable than either. c09 is a demand-stress test: all controllers keep the same reward, so it says nothing about controllers with genuinely different objectives.
+
+**Timing of the c09 analysis plan.** `revision/C09_ANALYSIS_PLAN.md` (SHA-256 `8b3dbd11…`) was committed locally in d3e37ad at 2026-12-07T07:55:45Z, about four hours before the first c09 job started (12:06Z). That commit was not pushed before the run, so its timestamp is the author's local record and is not certified by a third party. The plan is therefore described as "written before the campaign ran", not as a public pre-registration; the only publicly pre-registered campaign of the revision is c12.
+
+**Number check of the manuscript (2026-12-08).** About 310 quantitative claims in the CityFlow parts of the manuscript were checked against `results/revision/analysis/*.json`. There were no errors of sign, direction or confirmatory/exploratory status. Ten rounding or wording discrepancies were corrected in the text only, with no result changed: 27.6→27.5 s (twice), 24.8→24.7 s, TOST p≤0.006→≤0.007, 1.8–1.9→1.7–1.9, "1–2 s"→"0.9–1.9 s", μ=0.05 message rate 1.29→1.34 (seeds 0–4), the increment-per-doubling statement restricted to MAPPO and NashGAT-MARL, the IPPO/Mix-GAT-MAPPO swap in the order of Ŝ stated, "5–7"→"6–7 on average" negative gains, and the nominal Spearman ρ attributed to the same 20 models.
