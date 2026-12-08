@@ -315,3 +315,8 @@ The v0.9 assumptions for Hangzhou and New York per-episode costs were pessimisti
 | `c12_operating_regimes` | 2.77 h (attempt 2, 00:20–03:06Z) | 21.7 process-h | 4–5 h (31 process-h) | 150 model jobs + 3 rule jobs; 10,400 episodes. Attempt 1 (00:02–00:07Z) stopped every job at the Jinan data check before any policy was loaded (`SCIENTIFIC_AUDIT.md` §P2), about 5 min. |
 
 **What is left.** Only `c09_conflict` (exploratory, protocol §9, commit 128ae4c, ≈ 6–10.5 h; probably less, given c11 and c12 ran faster than forecast). It is not needed for any reviewer comment (39/39 resolved).
+
+## Update v1.4 (2026-12-08, after c09_conflict at commit 128ae4c)
+- Measured: 40/40 jobs, 10.9 h elapsed with 8 workers (12:06Z–23:03Z on 2026-12-07), ≈ 42 process-h (trainings 14.5, best responses 27.5). Estimate v1.3: 45–66 process-h, 6–9 h (conservative 10.5 h).
+- 28 session interruptions; 24 jobs resumed (trainings from verified checkpoints, best responses at the next agent). No job had to be rerun from scratch.
+- All campaigns of the protocol and the c12 pre-registration are now complete. No further Colab compute is planned for the revision.

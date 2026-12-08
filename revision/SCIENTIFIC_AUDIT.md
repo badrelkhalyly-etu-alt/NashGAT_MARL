@@ -410,3 +410,93 @@ Independent audit `scripts/revision/audit_c12.py` → `results/revision/analysis
 - c12 is limited to Jinan 3×4, the 250-episode c04 policies and these perturbation models.
 
 **Operations.** Attempt 2: first start 00:20Z, last end 03:06Z, 2.77 h elapsed and 21.7 process-hours with 8 workers (estimate 31). Attempt 1 cost about 5 min.
+
+## Q. c09_conflict (commit 128ae4c; Colab 2026-12-07; revision v13)
+
+**Source.** The archive is `c09_conflict-20261208T060240Z-1-001.zip`, SHA-256 `90958942…`, downloaded directly from the Drive campaign folder (not the notebook's export ZIP, so there are no session logs).
+- `import_colab_results.py` accepted it: 307/307 files match `MANIFEST.json`; the producing commit is 128ae4c, identified by commit with a matching code fingerprint; `git_dirty` false; logs present.
+- Imported into `results/revision/colab/commit_128ae4c022/c09_conflict/`. The 40 checkpoints `*.pt` stay local (git-ignored); their hashes are in the manifest.
+- Analysis plan: `revision/C09_ANALYSIS_PLAN.md`, committed before the run (d3e37ad). Analysis: `scripts/revision/analyse_c09.py`, which writes `c09_analysis.json`, `c09_table.tex` and `figures/c09_conflict.{pdf,png}`.
+
+| # | Check | Result |
+|---|---|---|
+| Q1 | Campaign status | 40/40 complete, 0 failed, 0 blocked, commit 128ae4c |
+| Q2 | Output hashes (`DONE.json`) | 185/185 verified |
+| Q3 | Markers (rc 0, commit, output hash) | 40/40 |
+| Q4 | Run identity | commit 128ae4c, clean, CityFlow deterministic-v1, module `a48c3476…` (validated), 250 episodes, CRN evaluation over 20 episodes |
+| Q5 | Configuration against c04 (same method and seed) | 20/20 differ only in `demand_scale` 1.5, `departure_jitter` 30, robustness skipped, label/tag/output directory and the derived config hash |
+| Q6 | Each best response bound to its own c09 model | 20/20: `model_sha256` = `source_model_sha256` = the run's `model.pt` hash; the source config hash and `source_run` path match |
+| Q7 | Best-response protocol | 20/20: network_br_v1, 12 agents, budget 20, 20 paired evaluation episodes (seeds 50000–50019), offset 0; raw and clipped sums recompute from the 240 per-agent records |
+| Q8 | Conservation, schedule | 0 mismatches, conservation in every run |
+| Q9 | Scheduled vehicles | identical across the four methods for each seed (9,438 / 9,375 / 9,477 / 9,458 / 9,470 for seeds 0–4; 1.5 × 6,295 = 9,442) |
+
+**Finding Q9 (property of the frozen code, not an error).**
+- The ×1.5/jitter transformation is drawn once when the environment is built, from `cfg.seed` = the run seed. `env.reset()` is never called with a seed, so the demand is not redrawn (`nashgat/envs/traffic_env.py`, `_departures`, `reset`).
+- `load_run` rebuilds the environment with the same seed, so the best response faces the same realisation.
+- Consequently:
+  - each seed index has one demand realisation, shared by the four methods, their evaluation and their best responses, so the comparison between methods is matched;
+  - evaluation uses the training realisation; the 20 CRN episodes vary the policies' and the simulator's random streams, not the vehicles. This is as at nominal demand, where the real flow file is fixed;
+  - the ±30 s jitter is a per-seed perturbation, not per-episode noise;
+  - the variance between runs includes the variance between the five demand realisations.
+- This is stated in the manuscript.
+
+**Operations.**
+- First start 12:06Z, last end 23:03Z on 2026-12-07: 10.9 h elapsed.
+- Process time: trainings 14.5 h, best responses 27.5 h, ≈ 42 process-h. The estimate was 45–66 process-h and 6–9 h wall-clock (conservatively 10.5 h).
+- 28 `KeyboardInterrupt` session stops; 24 jobs had 2–3 starts.
+  - Trainings resumed from verified checkpoints (e.g. `resumed_at_episode: 240`).
+  - Best responses resumed at the next agent, and the interrupted agent was recomputed.
+- Final outputs are hash-verified; bit-exact resume was validated in c02 (J5).
+
+**Results (exploratory; 5 runs per method; 95 % intervals; NashGAT-MARL minus the other method).**
+
+| | IPPO | Mix-MAPPO | NashGAT-MARL | MAPPO |
+|---|---|---|---|---|
+| ATT ×1.5 (s) | 378.8 [369.6, 388.0] | 383.5 [375.6, 391.5] | 447.5 [434.1, 460.9] | 508.9 [482.8, 534.9] |
+| ATT nominal, c04 seeds 0–4 | 284.3 | 283.7 | 311.8 | 317.2 |
+| Raw BR sum ×1.5 (primary) | −4.8 [−38.3, 28.6] | −34.9 [−65.0, −4.8] | −9.6 [−75.8, 56.6] | 140.1 [53.8, 226.4] |
+| Clipped BR sum ×1.5 (secondary) | 21.2 | 7.7 | 57.1 | 149.2 |
+| Raw BR sum nominal, c06 seeds 0–4 | −0.1 | −5.9 | 13.5 | 29.4 |
+| Agents with CI > 0 (of 12) | 2–7 | 1–3 | 4–6 | 7–11 |
+| Worst-agent return | −179.1 | −166.3 | −217.5 | −237.6 |
+| Gini of per-agent queue | 0.244 | 0.274 | 0.222 | 0.255 |
+| Entry backlog at horizon | 149 | 254 | 324 | 768 |
+
+- **ATT, NashGAT-MARL minus each method:**
+  - MAPPO −61.4 [−87.2, −35.6];
+  - IPPO +68.7 [54.9, 82.5];
+  - Mix-MAPPO +64.0 [50.5, 77.4].
+  - Rank 3 of 4.
+- **Raw BR sum (primary):**
+  - MAPPO −149.7 [−241.1, −58.3];
+  - Mix-MAPPO +25.3 [−39.9, 90.6];
+  - IPPO −4.7 [−70.3, 60.8].
+- **Clipped BR sum (secondary):**
+  - MAPPO −92.1 [−166.3, −17.9];
+  - Mix-MAPPO +49.5 [19.9, 79.0];
+  - IPPO +35.9 [6.5, 65.3].
+  - The clipped sum is biased upwards; noisy per-agent gains (median raw-sum SE 5–9) inflate it most for the least exploitable profiles.
+- **Plan reading rule (§4):** better than MAPPO on ATT and on the raw sum; not better than Mix-MAPPO on either. **No specific benefit**: the advantage over MAPPO is the benefit of individual credit, which Mix-MAPPO supplies more effectively.
+- **Change from nominal:**
+  - ATT: every method is slower — IPPO +94.5, Mix-MAPPO +99.8, NashGAT-MARL +135.7, MAPPO +191.7 s.
+  - Raw BR sum: it rose only for MAPPO (+110.7 [25.1, 196.3]); the others' intervals include 0.
+- **Does the relative advantage over MAPPO grow? (post hoc, requested after the preliminary results; difference-in-differences, unpaired):**
+  - The ATT gap to MAPPO widens by 56.0 s [30.1, 81.9]; in relative terms it goes from 1.7 % to 12.1 %.
+  - The raw-BR gap widens by −133.8 [−225.6, −42.0].
+  - Over the same change, the deficit to IPPO grows by 41.1 s [27.3, 54.9] and to Mix-MAPPO by 35.9 s [22.4, 49.3].
+  - The share of the MAPPO-to-Mix-MAPPO ATT gap that NashGAT-MARL closes rises from 16 % to 49 %.
+  - Reading: heavy congestion magnifies the value of individual credit. NashGAT-MARL, whose regulariser supplies individual credit in expectation (Proposition 5), captures part of it; plain mixing and IPPO capture more. The growth of the advantage over MAPPO is therefore not a NashGAT-specific effect.
+- **Caveats for the nominal comparison:**
+  - different trainings (unpaired);
+  - c04 has 10 seeds and only 0–4 are used;
+  - one fixed demand realisation per seed at ×1.5 against the single real flow at nominal;
+  - BR estimates at budget 20 are strongly conservative lower estimates (c07), compared only at equal budget.
+- **Welfare–stability:** Spearman ρ(ATT, raw BR sum) over the 20 models is 0.67 [0.17, 0.91] at ×1.5, against 0.85 [0.58, 0.95] for the same methods and seeds at nominal demand. The relation persists; the intervals overlap.
+- **Equity (descriptive):**
+  - The worst-served intersection is worse under NashGAT-MARL than under IPPO (−38.4 [−62.2, −14.5]) and Mix-MAPPO (−51.2 [−61.5, −40.8]), and better than under MAPPO (+20.1 [8.8, 31.4]).
+  - Its Gini is lowest (−0.05 against Mix-MAPPO), but on higher queues; it is not a fairer allocation in absolute terms.
+- **Mechanism:** congestion appears as entry backlog (149–768 vehicles still waiting at the horizon) and lower throughput. The evaluator's spill-back fraction is 0 in every run, as at nominal demand, and is not interpreted.
+- **Communication:** NashGAT-MARL sent 1.67 messages per agent and decision, against 1.34 at nominal (static graph 2.83).
+- **Convergence:** the mean ATT of training episodes 225–249 minus 200–224 has an interval including 0 for IPPO, NashGAT-MARL and MAPPO; Mix-MAPPO was still improving (−4.8 [−8.3, −1.3]).
+
+**Consequence.** c09 does not change F1–F4 or the practitioner guidance. Under heavy congestion NashGAT-MARL beats MAPPO by more than at nominal demand, on travel time and on exploitability, but stays slower than IPPO and Mix-MAPPO and is not less exploitable than either. c09 is a demand-stress test: all controllers keep the same reward, so it says nothing about controllers with genuinely different objectives.

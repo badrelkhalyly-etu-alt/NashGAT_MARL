@@ -1,0 +1,15 @@
+{
+ "campaign": "c09_conflict",
+ "updated_utc": "2026-12-07T23:03:33Z",
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "counts": {
+  "jobs": 40,
+  "complete": 40,
+  "failed": 0,
+  "blocked": 0,
+  "pending": 0
+ },
+ "complete": true,
+ "failed": [],
+ "blocked": []
+}

@@ -1,0 +1,30 @@
+{
+  "label": "mappo_dx1.5",
+  "seed": 0,
+  "identity": {
+    "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+    "dirty": false,
+    "config_sha256": "a1439fbf787bb757fa7a190a0d5b67008567dba94dd828fb1885e92a61b20f6b",
+    "simulator": {
+      "cityflow_variant": "deterministic-v1",
+      "cityflow_module_sha256": "a48c34761fd89c97f6f904cbc91430a4ccf9f49da5b0595c6901a74937c5a143"
+    }
+  },
+  "backend": "cityflow",
+  "episodes": 250,
+  "eval_protocol": "crn",
+  "timings_s": {
+    "train_s": 2677.5284566879272,
+    "eval_s": 217.55170011520386
+  },
+  "finished_utc": "2026-12-07T12:55:17Z",
+  "outputs": {
+    "RUN_IDENTITY.json": "605c94203c7c9f967bc7d2262743f02b8d31cbf786caaed75cf8719a7277b77d",
+    "config.json": "f74ebf15da99036134593f670fa71bbf4718634e7db4563b3f2becb598f58968",
+    "history.csv": "8a67e8ed79662a84dcac82b6fd6c97c15de9e766622ac14d1833fca3297f7437",
+    "model.pt": "adcd0570730acf40fc87ec9c297be3ed844d43e5adfded2b4aba60de212a2772",
+    "training_state.pt": "8368954c26c11ee1912313efd0c4beb77a390c4179aec0c1d48eaf84a6385bff",
+    "training_state.sha256": "26a3d4cc93ae991aea157b5c43bb1e5df1d16eabb56b6d0a4f24737850b2c8ad",
+    "eval.json": "a644d782ee78cbdccab70dcf19cf87714ff639e015c532a960f2e252afe5d0db"
+  }
+}

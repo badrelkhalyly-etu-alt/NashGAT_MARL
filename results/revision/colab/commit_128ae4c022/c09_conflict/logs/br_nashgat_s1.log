@@ -1,0 +1,57 @@
+
+=== start 2026-12-07T16:18:28Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed1 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/br/nashgat/seed1 --agents all --episodes 20 --eval-episodes 20 --dev-seed-offset 0
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 85, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 72, in main
+    nc = network_best_response(tr, agents, episodes=a.episodes, eval_episodes=a.eval_episodes,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 201, in network_best_response
+    dev_actor, curve = _train_deviation(tr, k, episodes, lr)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 66, in _train_deviation
+    b = tr.rollout(dev_actor=dev_actor, dev_agent=agent)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 204, in rollout
+    obs, r, _, trunc, info = env.step(a.cpu().numpy())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/envs/traffic_env.py", line 119, in step
+    self.sim.step_second()
+  File "/content/nashgat_work/repo/nashgat/envs/cityflow_backend.py", line 148, in step_second
+    self._refresh()
+  File "/content/nashgat_work/repo/nashgat/envs/cityflow_backend.py", line 155, in _refresh
+    self._lane_cnt = self.eng.get_lane_vehicle_count()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+=== start 2026-12-07T17:18:55Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed1 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/br/nashgat/seed1 --agents all --episodes 20 --eval-episodes 20 --dev-seed-offset 0
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 85, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 72, in main
+    nc = network_best_response(tr, agents, episodes=a.episodes, eval_episodes=a.eval_episodes,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 203, in network_best_response
+    brJ = episode_returns(tr, seeds, dev_actor=dev_actor, dev_agent=k)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 140, in episode_returns
+    b = tr.rollout(dev_actor=dev_actor, dev_agent=dev_agent)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 204, in rollout
+    obs, r, _, trunc, info = env.step(a.cpu().numpy())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/envs/traffic_env.py", line 119, in step
+    self.sim.step_second()
+  File "/content/nashgat_work/repo/nashgat/envs/cityflow_backend.py", line 140, in step_second
+    self.eng.next_step()
+KeyboardInterrupt
+
+=== start 2026-12-07T20:10:26Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed1 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/br/nashgat/seed1 --agents all --episodes 20 --eval-episodes 20 --dev-seed-offset 0
+{"run": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed1", "sum_gain_raw": 64.0445116805469, "time_s": 5112.337600661998}
+=== end rc=0 wall_s=1662.8

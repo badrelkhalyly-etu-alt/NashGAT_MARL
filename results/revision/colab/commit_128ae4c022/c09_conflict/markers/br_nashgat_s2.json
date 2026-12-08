@@ -1,0 +1,10 @@
+{
+ "job": "br_nashgat_s2",
+ "rc": 0,
+ "wall_s": 1652.5190165042877,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "ef26f9d43287ac0bcbf1203be6ad863d9ca728b0178c2d4e97790bd4c40b8577",
+ "output": "br/nashgat/seed2/DONE.json",
+ "output_sha256": "b7fc9f21f875d7cf4f9597d909b45e66decf227d9ae8b62275d3c265e802c511",
+ "finished_utc": "2026-12-07T20:37:58Z"
+}

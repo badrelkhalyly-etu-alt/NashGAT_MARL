@@ -1,0 +1,10 @@
+{
+ "job": "cityflow_mappo_dx1.5_s2",
+ "rc": 0,
+ "wall_s": 2905.582142353058,
+ "commit": "128ae4c022a4c14313676ca47ef672388c274d5b",
+ "cmd_sha256": "12c4b06bdb2d441560e5034d8b34bd731028384adcedd7ed63019c62728e7168",
+ "output": "runs/mappo_dx1.5/seed2/DONE.json",
+ "output_sha256": "46217f01ce0b0ab5450744a48d18fc5e0d590fd8a66902399b1a23496a4f5caf",
+ "finished_utc": "2026-12-07T12:55:07Z"
+}

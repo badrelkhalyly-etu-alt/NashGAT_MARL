@@ -1,6 +1,6 @@
 # Final scientific summary of the major revision (mathematics-4691211)
 
-Written 2026-12-07, after the import and audit of c12. It summarises the evidence; it does not add any result. Sources: `revision/SCIENTIFIC_AUDIT.md` (§K–§P), `revision/OPERATING_REGIMES.md` (§7–§8), `results/revision/analysis/*.json`, the frozen protocol v1.1 (`revision/EXPERIMENTAL_PROTOCOL.md`, `PROTOCOL_FROZEN.json`) and the c12 pre-registration (`revision/C12_PREREGISTRATION.md`).
+Written 2026-12-07 after the import and audit of c12; updated 2026-12-08 after c09, the last campaign. It summarises the evidence; it does not add any result. Sources: `revision/SCIENTIFIC_AUDIT.md` (§K–§P), `revision/OPERATING_REGIMES.md` (§7–§8), `results/revision/analysis/*.json`, the frozen protocol v1.1 (`revision/EXPERIMENTAL_PROTOCOL.md`, `PROTOCOL_FROZEN.json`) and the c12 pre-registration (`revision/C12_PREREGISTRATION.md`).
 
 ## 1. Evidence base
 
@@ -13,7 +13,7 @@ Written 2026-12-07, after the import and audit of c12. It summarises the evidenc
 | c05 reward mixing, c08 ablations, c10 communication | done, exploratory (ablation family Holm) | 128ae4c | protocol §9 | training run |
 | c11 larger networks, transfer, fine-tuning, costs | done, exploratory | 128ae4c | protocol §9, CIs only | training run (5 / 10 / 3) |
 | **c12** operating regimes (evaluation only) | done, exploratory, **pre-registered** separately | f8a7a5d (source models 128ae4c) | 20 conditions, families P and S, Holm | training run, 10 per method |
-| c09 demand-stress training | **not run** | 128ae4c | protocol §9 | — |
+| c09 demand-stress training (×1.5, ±30 s) + 12-agent best responses | done, exploratory; analysis plan fixed before the run | 128ae4c | protocol §9, CIs only | training run, 5 per method |
 
 All Colab results were imported with manifest and commit verification and independently audited (`*_audit.json`). No training or simulation was run locally for the revision results.
 
@@ -41,6 +41,16 @@ All Colab results were imported with manifest and commit verification and indepe
   - Smaller degradation than IPPO under noise and failures, not smaller than MAPPO's: an effect of team-reward training.
   - Heavier and directional demand widen the gap (up to +79.6 s vs IPPO at ×1.5).
   - Limits: Jinan only, 250-episode policies, independent Gaussian noise, unfiltered MaxPressure, unperturbed edge features for the graph actors (an asymmetry that may favour them).
+- **Heavy congestion, trained in place (c09; plan fixed before the run).**
+  - ATT: IPPO 378.8, Mix-MAPPO 383.5, NashGAT-MARL 447.5, MAPPO 508.9 s.
+  - NashGAT-MARL is 61.4 s [35.6, 87.2] faster than MAPPO, but 68.7 s slower than IPPO and 64.0 s slower than Mix-MAPPO.
+  - Raw best-response sum (primary): NashGAT-MARL −9.6 [−75.8, 56.6], below MAPPO (140.1), not different from IPPO or Mix-MAPPO.
+  - Clipped sum (secondary): 57.1, against 7.7 (Mix-MAPPO) and 21.2 (IPPO).
+  - Post hoc, against nominal demand: the advantage over MAPPO grows (ATT gap +56.0 s [30.1, 81.9]; 1.7 % → 12.1 %). The deficit to IPPO and Mix-MAPPO grows too (+41.1 and +35.9 s).
+  - By the plan's rule, there is no specific benefit: congestion magnifies the value of individual credit, which plain mixing supplies better.
+  - Exploitability still rises with travel time (ρ = 0.67).
+  - Each seed uses one fixed ×1.5 demand realisation, shared by all methods, their evaluation and their best responses.
+  - No diverging objectives were tested.
 
 ## 5. Claims ledger
 
@@ -55,7 +65,8 @@ All Colab results were imported with manifest and commit verification and indepe
 | Bandwidth saving | **Demonstrated vs always-on graph**, without control value |
 | Lower exploitability than individual-reward methods | **Rejected** (F3) |
 | Better generalisation to larger networks | **Rejected** (c11) |
-| A practical operating regime of absolute advantage over IPPO or plain mixing | **Not found** in any tested condition (c04, c11, c12) |
+| A practical operating regime of absolute advantage over IPPO or plain mixing | **Not found** in any tested condition (c04, c09, c11, c12) |
+| Larger advantage over MAPPO under heavy congestion | **Observed** (c09, exploratory, post hoc comparison with nominal), explained by individual credit and **shared, more strongly, by plain mixing and IPPO** |
 | Graceful degradation under noise and failures | **Demonstrated vs IPPO, shared with MAPPO** (team-reward effect; c12) |
 | Advantage over MaxPressure | **Only** under unfiltered detector noise σ ≥ 0.3, shared by all learned methods (c12) |
 | Superiority in general | **Not claimed** |
@@ -67,6 +78,8 @@ All Colab results were imported with manifest and commit verification and indepe
   - N9 (c10): first attempt of three jobs failed on a missing `PYTHONPATH`; rerun identical (SCIENTIFIC_AUDIT §N).
   - P2 (c12): first attempt stopped at the Jinan data check because the manifest pinned CRLF-converted hashes taken from a Windows working copy; the author converted the Colab copies to CRLF without changing any JSON value or disabling the check; deterministic rules reproduce c04 bit for bit (§P).
   - D1 (c12 analysis): a type test (`is not True`) rejected conservation flags stored as 1.0; the rule (no failed episode) is unchanged (§P).
+  - Q9 (c09): the frozen code draws the ×1.5/jitter demand once per run seed, so each seed has one realisation shared by the four methods, their evaluation and their best responses. This is a property of the design, stated in the manuscript (§Q).
+  - c09 operations: 28 session interruptions, 24 jobs resumed from verified checkpoints or at the next best-response agent; all outputs hash-verified (§Q).
 - Exploratory analyses are labelled as such everywhere (manuscript, matrix, audit).
 
 ## 7. Bottom line

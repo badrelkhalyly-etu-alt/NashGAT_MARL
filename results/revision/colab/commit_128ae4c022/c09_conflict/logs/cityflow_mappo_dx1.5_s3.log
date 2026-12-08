@@ -1,0 +1,33 @@
+
+=== start 2026-12-07T14:34:31Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method mappo --seed 3 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs --tag dx1.5 --episodes 250 --env-set demand_scale=1.5 departure_jitter=30 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/run_traffic.py", line 371, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/run_traffic.py", line 316, in main
+    ev = evaluate_suite(tr, args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/scripts/run_traffic.py", line 147, in evaluate_suite
+    res["nominal_stochastic"] = ev(args.eval_episodes, 0)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/scripts/run_traffic.py", line 144, in ev
+    return t.evaluate(env=env, greedy=greedy, seeds=seeds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 369, in evaluate
+    b = self.rollout(greedy=greedy, env=env)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 204, in rollout
+    obs, r, _, trunc, info = env.step(a.cpu().numpy())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/envs/traffic_env.py", line 119, in step
+    self.sim.step_second()
+  File "/content/nashgat_work/repo/nashgat/envs/cityflow_backend.py", line 140, in step_second
+    self.eng.next_step()
+KeyboardInterrupt
+
+=== start 2026-12-07T16:12:53Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method mappo --seed 3 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs --tag dx1.5 --episodes 250 --env-set demand_scale=1.5 departure_jitter=30 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "mappo_dx1.5", "seed": 3, "resumed_at_episode": 250}
+{"label": "mappo_dx1.5", "seed": 3, "train_time_s": 2676, "att": 515.8188041869316}
+=== end rc=0 wall_s=229.1

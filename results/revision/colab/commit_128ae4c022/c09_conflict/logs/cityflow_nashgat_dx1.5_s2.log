@@ -1,0 +1,26 @@
+
+=== start 2026-12-07T14:35:48Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 2 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs --tag dx1.5 --episodes 250 --env-set demand_scale=1.5 departure_jitter=30 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/run_traffic.py", line 371, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/run_traffic.py", line 299, in main
+    tr.train(min(args.episodes, len(tr.history) + k))
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 332, in train
+    buf = self.rollout()
+          ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 204, in rollout
+    obs, r, _, trunc, info = env.step(a.cpu().numpy())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/envs/traffic_env.py", line 119, in step
+    self.sim.step_second()
+  File "/content/nashgat_work/repo/nashgat/envs/cityflow_backend.py", line 140, in step_second
+    self.eng.next_step()
+KeyboardInterrupt
+
+=== start 2026-12-07T16:12:53Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/run_traffic.py --method nashgat --seed 2 --backend cityflow --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs --tag dx1.5 --episodes 250 --env-set demand_scale=1.5 departure_jitter=30 --eval-protocol crn --eval-episodes 20 --skip-robustness --skip-br
+{"label": "nashgat_dx1.5", "seed": 2, "resumed_at_episode": 240}
+{"label": "nashgat_dx1.5", "seed": 2, "train_time_s": 2782, "att": 429.9561464598502}
+=== end rc=0 wall_s=337.0

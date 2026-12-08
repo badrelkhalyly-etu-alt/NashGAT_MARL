@@ -322,3 +322,17 @@ Supersedes §2 and the update tables of §5–§7. D = demonstrated (significant
 
 **Final proposed response to R2-15** (replaces the bracketed placeholder of §5): add after "operating regimes beyond those tested are the subject of the exploratory campaign c12":
 > In that pre-registered campaign (20 conditions: observation noise up to σ = 0.5, up to 6 failed intersections, demand up to ×1.5 and directional demand; 10 frozen policies per method; Holm-corrected), no crossover against any learned comparator was found. NashGAT-MARL was never the fastest controller. It degraded less than IPPO under noise and failures, but no less than MAPPO, so this is an effect of team-reward training; it overtook a MaxPressure controller reading equally noisy detectors from σ = 0.3, as did all learned methods.
+
+## 9. Update 2026-12-08: what c09 changes (exploratory; commit 128ae4c; analysis plan fixed before the run)
+
+c09 trains IPPO, MAPPO, NashGAT-MARL and Mix-MAPPO (5 seeds each) under ×1.5 demand with ±30 s jitter. It then estimates network-wide best responses (12 agents, budget 20) in the same environment. Audit and full numbers: `SCIENTIFIC_AUDIT.md` §Q. Unlike c12, the policies are trained in the stressed regime instead of being evaluated there after nominal training.
+
+| # | Regime | c09 evidence (NashGAT-MARL minus comparator; 95 % CI) | Status |
+|---|---|---|---|
+| U5 | Heavy congestion | Trained in it, NashGAT-MARL reaches 447.5 s: 61.4 s [35.6, 87.2] faster than MAPPO, but 68.7 s [54.9, 82.5] slower than IPPO and 64.0 s [50.5, 77.4] slower than Mix-MAPPO (rank 3/4). | R vs IPPO and plain mixing; D vs MAPPO only (individual credit, not specific) |
+| U7 | Strategic robustness | Raw best-response sum (primary) −9.6 [−75.8, 56.6]: lower than MAPPO's (−149.7 [−241.1, −58.3]), not different from IPPO's or Mix-MAPPO's. Clipped sum (secondary): 57.1, against 7.7 for Mix-MAPPO and 21.2 for IPPO (higher than both). | D vs MAPPO; R / not distinguishable vs IPPO and mixing |
+| U17 (new) | Strategic stress: does congestion enlarge NashGAT-MARL's relative advantage? | Post hoc difference-in-differences against nominal (c04/c06, seeds 0–4): the ATT gap to MAPPO widens by 56.0 s [30.1, 81.9] (1.7 % → 12.1 %); the raw-BR gap to MAPPO widens by 133.8 [42.0, 225.6]. Over the same change, the deficit to IPPO grows by 41.1 s and to Mix-MAPPO by 35.9 s. Exploitability still rises with travel time (ρ = 0.67 [0.17, 0.91]). | **D vs MAPPO, explained by individual credit (Proposition 5) and captured better by plain mixing; not a NashGAT-specific effect** |
+
+**What c09 does not test.** All controllers keep the same queue reward. A regime in which intersections pursue genuinely different objectives was not part of the frozen protocol and remains untested.
+
+**Final R2-15 statement after c09.** Heavy congestion is the regime in which individual credit matters most: every method that has it (IPPO, plain mixing, and NashGAT-MARL through its regulariser) gains on MAPPO, in travel time and in exploitability. NashGAT-MARL captures part of that gain and plain mixing captures more of it, so c09 strengthens the reading of Proposition 5 and does not add a regime in which NashGAT-MARL is the preferable controller.

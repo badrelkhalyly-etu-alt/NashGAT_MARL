@@ -1,0 +1,95 @@
+
+=== start 2026-12-07T16:18:27Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed0 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/br/nashgat/seed0 --agents all --episodes 20 --eval-episodes 20 --dev-seed-offset 0
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 85, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 72, in main
+    nc = network_best_response(tr, agents, episodes=a.episodes, eval_episodes=a.eval_episodes,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 201, in network_best_response
+    dev_actor, curve = _train_deviation(tr, k, episodes, lr)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 66, in _train_deviation
+    b = tr.rollout(dev_actor=dev_actor, dev_agent=agent)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 204, in rollout
+    obs, r, _, trunc, info = env.step(a.cpu().numpy())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/envs/traffic_env.py", line 119, in step
+    self.sim.step_second()
+  File "/content/nashgat_work/repo/nashgat/envs/cityflow_backend.py", line 148, in step_second
+    self._refresh()
+  File "/content/nashgat_work/repo/nashgat/envs/cityflow_backend.py", line 166, in _refresh
+    road = lane.rsplit("_", 1)[0]
+           ^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+=== start 2026-12-07T17:18:55Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed0 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/br/nashgat/seed0 --agents all --episodes 20 --eval-episodes 20 --dev-seed-offset 0
+Traceback (most recent call last):
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 85, in <module>
+    main()
+  File "/content/nashgat_work/repo/scripts/revision/run_br.py", line 72, in main
+    nc = network_best_response(tr, agents, episodes=a.episodes, eval_episodes=a.eval_episodes,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 203, in network_best_response
+    brJ = episode_returns(tr, seeds, dev_actor=dev_actor, dev_agent=k)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/best_response.py", line 140, in episode_returns
+    b = tr.rollout(dev_actor=dev_actor, dev_agent=dev_agent)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 174, in rollout
+    logits, gl = self._actor_forward(self.actor, o, m, ea)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/algos/mappo.py", line 135, in _actor_forward
+    out = actor(obs.reshape(B * self.N, self.D), ei, ea, return_attention=return_attention)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/models.py", line 103, in forward
+    h, att = self.encoder(x, edge_index, edge_attr, return_attention=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nashgat_work/repo/nashgat/models.py", line 77, in forward
+    h2, att = conv(h, edge_index, edge_attr=ea, return_attention_weights=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch_geometric/nn/conv/gatv2_conv.py", line 328, in forward
+    alpha = self.edge_updater(edge_index, x=(x_l, x_r),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/torch_geometric.nn.conv.gatv2_conv_GATv2Conv_edge_updater_vv5sa5u_.py", line 176, in edge_updater
+    out = self.edge_update(
+          ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch_geometric/nn/conv/gatv2_conv.py", line 373, in edge_update
+    alpha = softmax(alpha, index, ptr, dim_size)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch_geometric/utils/_softmax.py", line 87, in softmax
+    out_sum = scatter(out, index, dim, dim_size=N, reduce='sum') + 1e-16
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch_geometric/utils/_scatter.py", line 60, in scatter
+    size = src.size()[:dim] + (dim_size, ) + src.size()[dim + 1:]
+           ^^^^^^^^^^
+KeyboardInterrupt
+
+=== start 2026-12-07T20:10:25Z commit 128ae4c022a4c14313676ca47ef672388c274d5b cmd: /usr/bin/python3 scripts/revision/run_br.py /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed0 --out /content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/br/nashgat/seed0 --agents all --episodes 20 --eval-episodes 20 --dev-seed-offset 0
+{"run": "/content/drive/MyDrive/NashGAT_revision/commit_128ae4c022a4/c09_conflict/runs/nashgat_dx1.5/seed0", "sum_gain_raw": 6.543314448427613, "time_s": 5094.147135791998}
+=== end rc=0 wall_s=1649.8
