@@ -159,7 +159,12 @@ def main() -> None:
             md += [f"## Comment {k}", "", "> " + C[k]["original_comment"].replace("\n", " "), "",
                    "**Response.** " + e["response"], "", "**Changes in the manuscript.**", ""]
             md += [f"- {c}" for c in e["changes"]]
-            locs = [f"{a[0]} ({L.locate(a[1], *a[2:])})" for a in e["anchors"]]
+            locs = []
+            for a in e["anchors"]:
+                extra = list(a[2:])
+                if extra and isinstance(extra[0], str):  # a label: search from the page where it is set
+                    extra[0] = int(lab[extra[0]][1])
+                locs.append(f"{a[0]} ({L.locate(a[1], *extra)})")
             md += ["", "**Where.** " + "; ".join(locs) + "."]
             objs = []
             for lb in e["labels"]:

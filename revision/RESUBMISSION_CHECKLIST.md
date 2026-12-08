@@ -33,7 +33,7 @@ State on 2026-12-08, after the c09 import; all campaigns have run. ✅ = done an
   - "All training … ran in QueueSim" now reads "All training of the original study…";
   - "All CityFlow results … stock build" is restricted to the validation runs (c03, stock build, confirmed in the audit);
   - "our simulator" / "lightweight simulator" now name QueueSim.
-- ✅ Data Availability statement rewritten: branch, tag, protocol hash file, campaign commits, hashes, CoLight source commit. Every claim was checked in the repository.
+- ✅ Data Availability statement: repository URL and release tag, protocol and its hash file, C12 pre-registration, per-run configurations and output hashes, analysis scripts and tests, CoLight data with version and hashes recorded in `docs/DATASET_CARD.md`. No branch, commit, Colab or session-log details in the manuscript (author request, 2026-12-08); that provenance stays in the repository and the Supplementary Materials.
 - ✅ Tracked-changes PDF: `latex/make_tracked_changes.sh` builds both PDFs. It uses latexdiff-so, and the abstract markup is added explicitly because MDPI puts the abstract in the preamble.
 - ⚠️ **Affiliation 1** carries the e-mail `z.ibnbatouta@umi.ac.ma`, which looks like the co-author's address, attached to the first author's affiliation. Inherited from the Word file; the authors must confirm or correct it.
 - ⚠️ ORCID identifiers are commented out in the template; add them if available.

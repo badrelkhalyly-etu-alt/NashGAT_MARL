@@ -35,7 +35,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - New paragraph "Episode end" (Section 3).
 - Definition of the censored ATT (Section 6, Simulator).
 
-**Where.** Section 3, paragraph "Episode end" (p. 4, lines 146–156); Section 6, definition of ATT (p. 11, line 449).
+**Where.** Section 3, paragraph "Episode end" (p. 4, lines 146–156); Section 6, definition of ATT (p. 11, line 447).
 
 **Remaining limitations.** None.
 
@@ -50,7 +50,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - New paragraph "Counting messages" (Section 3).
 - Attempted, delivered and failed messages reported in the CityFlow results (Section 7.3, Communication).
 
-**Where.** Section 3, paragraph "Counting messages" (pp. 4–5, lines 163–175); Section 7.3, paragraph "Communication" (p. 26, lines 732–738).
+**Where.** Section 3, paragraph "Counting messages" (pp. 4–5, lines 163–175); Section 7.3, paragraph "Communication" (p. 26, lines 727–733).
 
 **Equations, propositions, tables and figures concerned.** Equation (2).
 
@@ -67,9 +67,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Section 7 (Communication, QueueSim): Figures 6--8 described as single-run illustrations.
 - New paragraph "Communication structure and message loss" (Section 7.3) with the multi-run stability analysis.
 
-**Where.** Section 7.3, paragraph "Communication structure and message loss" (pp. 33–34, lines 937–970).
+**Where.** Section 7.3, paragraph "Communication structure and message loss" (pp. 33–34, lines 932–965).
 
-**Equations, propositions, tables and figures concerned.** Table 16 (p. 34), Figure 18 (p. 35).
+**Equations, propositions, tables and figures concerned.** Table 16 (p. 34), Figure 18 (p. 34).
 
 **Remaining limitations.** Exploratory; the decomposition is post hoc and descriptive; differences between agents in transmission are small; measured on the CityFlow-trained policies, not on the submitted QueueSim runs.
 
@@ -84,9 +84,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Section 7.1: pointer to the CityFlow ablations and caution on the three-seed intervals.
 - New paragraph "Ablations in CityFlow" (Section 7.3) with Table and Figure.
 
-**Where.** Section 7.1 (pp. 19–20, lines 573–603); Section 7.3, paragraph "Ablations in CityFlow" (p. 31, lines 896–913).
+**Where.** Section 7.1 (p. 19, lines 571–601); Section 7.3, paragraph "Ablations in CityFlow" (p. 31, lines 891–908).
 
-**Equations, propositions, tables and figures concerned.** Table 3 (p. 20), Table 14 (p. 32), Figure 16 (p. 32).
+**Equations, propositions, tables and figures concerned.** Table 3 (p. 20), Table 14 (p. 31), Figure 16 (p. 32).
 
 **Remaining limitations.** The ablations are exploratory (protocol Section 9) even with the Holm correction; greedy ATT rests on one episode per run; the sweeps use five seeds; exploitability was not measured for the ablations.
 
@@ -186,7 +186,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Discussion, first observation.
 - Abstract and contributions.
 
-**Where.** Section 5, consequences of Proposition 5 (p. 10, line 386); Discussion (p. 43, line 1167).
+**Where.** Section 5, consequences of Proposition 5 (p. 10, line 386); Discussion (p. 43, line 1162).
 
 **Equations, propositions, tables and figures concerned.** Proposition 5 (p. 9).
 
@@ -221,9 +221,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Mixing controls in the CityFlow protocol (F2) and in the exploratory campaigns.
 - Table "Guidance for practitioners" and Discussion.
 
-**Where.** Section 5, after Proposition 5 (p. 10, line 379); Section 7.3, F2 (p. 26, lines 721–731); Section 7.3, heavy congestion (p. 40, lines 1093–1125); Discussion (p. 43, line 1167).
+**Where.** Section 5, after Proposition 5 (p. 10, line 379); Section 7.3, F2 (p. 25, lines 716–726); Section 7.3, heavy congestion (pp. 39–40, lines 1088–1120); Discussion (p. 43, line 1162).
 
-**Equations, propositions, tables and figures concerned.** Proposition 5 (p. 9), Table 7 (p. 25), Table 8 (p. 25), Table 10 (p. 28), Table 21 (p. 41), Table 22 (p. 42), Figure 9 (p. 19), Figure 10 (p. 19).
+**Equations, propositions, tables and figures concerned.** Proposition 5 (p. 9), Table 7 (p. 25), Table 8 (p. 25), Table 10 (p. 27), Table 21 (p. 40), Table 22 (p. 42), Figure 9 (p. 18), Figure 10 (p. 19).
 
 **Remaining limitations.** Exploitability is compared at a 20-episode best-response budget; c07 shows that the estimates grow several-fold up to 200 episodes without changing the order of IPPO, MAPPO and NashGAT-MARL, but the mixing controls were not part of c07.
 
@@ -231,14 +231,14 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 > Provide a much stronger justification for using QueueSim instead of CityFlow.
 
-**Response.** We accept that QueueSim alone was not sufficient. CityFlow could not be built on the platform used for the original study; it has since been built on Linux (official commit, deterministic tie-breaking patch documented), and all seven methods were retrained in CityFlow under a protocol frozen before any run. These CityFlow results are the confirmatory results of the revision. QueueSim is kept only as the reference condition of the submitted study, its simplifications are listed, and the text states that its travel times are not comparable with CityFlow numbers.
+**Response.** We accept that QueueSim alone was not sufficient. CityFlow could not be built on the platform used for the original study; it has since been built on Linux (official source code, with a documented deterministic tie-breaking patch), and all seven methods were retrained in CityFlow under a protocol frozen before any run. These CityFlow results are the confirmatory results of the revision. QueueSim is kept only as the reference condition of the submitted study, its simplifications are listed, and the text states that its travel times are not comparable with CityFlow numbers.
 
 **Changes in the manuscript.**
 
 - Section 6, Simulator: why QueueSim was used, its limits, and the CityFlow build.
 - Section 7.2 (validation) and Section 7.3 (pre-registered training in CityFlow).
 
-**Where.** Section 6, Simulator (p. 11, line 421); Section 7.3 (p. 25, lines 686–704).
+**Where.** Section 6, Simulator (p. 10, line 420); Section 7.3 (p. 24, lines 684–699).
 
 **Equations, propositions, tables and figures concerned.** Table 7 (p. 25).
 
@@ -254,9 +254,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - New Section 7.2, "Simulator Validation: QueueSim versus CityFlow", with two tables and a figure.
 
-**Where.** Section 7.2 (p. 22, lines 604–607); Section 7.2, rule-based controllers (p. 22, lines 608–613).
+**Where.** Section 7.2 (p. 21, lines 602–605); Section 7.2, rule-based controllers (p. 21, lines 606–611).
 
-**Equations, propositions, tables and figures concerned.** Table 4 (p. 22), Table 5 (p. 23), Table 6 (p. 23), Figure 14 (p. 24).
+**Equations, propositions, tables and figures concerned.** Table 4 (p. 22), Table 5 (p. 22), Table 6 (p. 23), Figure 14 (p. 23).
 
 **Remaining limitations.** Three training seeds per method for the frozen-policy comparison; the stock CityFlow build was used for this validation; QueueSim is optimistic under congestion.
 
@@ -270,9 +270,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Section 7.2: comparative table of queue, throughput and travel-time metrics; paragraphs "Spill-back and entry backlog" and lane-level diagnostics.
 
-**Where.** Section 7.2, paragraph "Spill-back and entry backlog" (pp. 24–25, lines 647–685); Section 7.2, lane-level diagnostics (p. 24, line 659).
+**Where.** Section 7.2, paragraph "Spill-back and entry backlog" (pp. 23–24, lines 645–683); Section 7.2, lane-level diagnostics (p. 23, line 657).
 
-**Equations, propositions, tables and figures concerned.** Table 5 (p. 23), Table 6 (p. 23).
+**Equations, propositions, tables and figures concerned.** Table 5 (p. 22), Table 6 (p. 23).
 
 **Remaining limitations.** The diagnostics cover rule-based controllers on one network; CityFlow does not expose the lane of a waiting vehicle, so insertion backlog is bounded, not measured exactly; blocked discharge was never observed.
 
@@ -286,7 +286,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Section 7.3, "Cross-simulator ranking (F4)"; Section 7.2 (frozen-policy transfer); Abstract and Conclusions.
 
-**Where.** Section 7.3, paragraph "Cross-simulator ranking (F4)" (p. 27, lines 762–770); Section 7.2, frozen-policy transfer (p. 22, lines 614–620).
+**Where.** Section 7.3, paragraph "Cross-simulator ranking (F4)" (p. 26, lines 757–765); Section 7.2, frozen-policy transfer (p. 22, lines 612–623).
 
 **Equations, propositions, tables and figures concerned.** Table 7 (p. 25), Table 6 (p. 23).
 
@@ -303,7 +303,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - New paragraph "Training budget, critic and mixing coefficient" (Section 7.3).
 - Discussion, second and third observations.
 
-**Where.** Section 7.3, paragraph "Training budget, critic and mixing coefficient" (pp. 32–33, lines 914–936); Discussion (p. 43, line 1190).
+**Where.** Section 7.3, paragraph "Training budget, critic and mixing coefficient" (p. 32, lines 909–931); Discussion (p. 43, line 1185).
 
 **Equations, propositions, tables and figures concerned.** Table 15 (p. 33), Figure 17 (p. 33).
 
@@ -320,9 +320,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Section 7.3: ablations and message-removal test.
 - Discussion, third observation.
 
-**Where.** Section 7.3, paragraph "Communication structure and message loss" (pp. 33–34, lines 937–970); Discussion (p. 44, line 1203).
+**Where.** Section 7.3, paragraph "Communication structure and message loss" (pp. 33–34, lines 932–965); Discussion (p. 43, line 1198).
 
-**Equations, propositions, tables and figures concerned.** Table 14 (p. 32), Table 16 (p. 34).
+**Equations, propositions, tables and figures concerned.** Table 14 (p. 31), Table 16 (p. 34).
 
 **Remaining limitations.** Why the messages carry no control value here (for example, sufficient local observations on this network and demand) is not identified.
 
@@ -337,7 +337,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Section 7.3, paragraph "Training budget, critic and mixing coefficient".
 - Discussion and Conclusions.
 
-**Where.** Section 7.3, paragraph "Training budget, critic and mixing coefficient" (pp. 32–33, lines 914–936); Discussion (p. 44, line 1203).
+**Where.** Section 7.3, paragraph "Training budget, critic and mixing coefficient" (p. 32, lines 909–931); Discussion (p. 43, line 1198).
 
 **Equations, propositions, tables and figures concerned.** Table 15 (p. 33), Figure 17 (p. 33).
 
@@ -356,9 +356,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Operating-regime campaign (pre-registered) and heavy-congestion campaign (c09), with tables and figures.
 - Abstract, contribution 5, Discussion (Limitations) and Conclusions.
 
-**Where.** Section 7.3, paragraph "Operating regimes" (pp. 37–38, lines 1042–1092); Section 7.3, paragraph "Heavy congestion, trained in place" (p. 40, lines 1093–1125); Section 7.3, paragraph "Which practical advantages are demonstrated" (pp. 41–42, lines 1126–1152); Section 7.3, "Lessons that generalise beyond this benchmark" (p. 43, lines 1153–1162); Discussion, Limitations (p. 44, lines 1236–1247).
+**Where.** Section 7.3, paragraph "Operating regimes" (pp. 37–38, lines 1037–1087); Section 7.3, paragraph "Heavy congestion, trained in place" (pp. 39–40, lines 1088–1120); Section 7.3, paragraph "Which practical advantages are demonstrated" (pp. 40–41, lines 1121–1147); Section 7.3, "Lessons that generalise beyond this benchmark" (pp. 42–43, lines 1148–1157); Discussion, Limitations (p. 44, lines 1231–1242).
 
-**Equations, propositions, tables and figures concerned.** Table 22 (p. 42), Table 19 (p. 39), Table 20 (p. 39), Figure 20 (p. 40), Table 21 (p. 41), Figure 21 (p. 41), Table 17 (p. 37), Table 18 (p. 37).
+**Equations, propositions, tables and figures concerned.** Table 22 (p. 42), Table 19 (p. 38), Table 20 (p. 39), Figure 20 (p. 39), Table 21 (p. 40), Figure 21 (p. 40), Table 17 (p. 36), Table 18 (p. 36).
 
 **Remaining limitations.** No efficiency or stability advantage over simpler alternatives was found. The operating-regime campaign covers Jinan, the 250-episode policies and its pre-registered perturbation models (independent Gaussian noise, an unfiltered MaxPressure, unperturbed edge features for the graph actors). Campaign c09 keeps the same reward for every controller, so it stresses the network but does not test genuinely diverging objectives; it has five runs per method and one demand realisation per seed, and its comparison with nominal demand is post hoc.
 
@@ -373,9 +373,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Section 4, Measuring Exploitability: corrected description and statement that the subset was not sampled by design.
 - Network-wide best responses in Section 7.3.
 
-**Where.** Section 4, Measuring Exploitability (p. 6, line 211); Section 7.3, network-wide exploitability (pp. 27–28, lines 771–795).
+**Where.** Section 4, Measuring Exploitability (p. 6, line 211); Section 7.3, network-wide exploitability (p. 27, lines 766–790).
 
-**Equations, propositions, tables and figures concerned.** Table 10 (p. 28).
+**Equations, propositions, tables and figures concerned.** Table 10 (p. 27).
 
 **Remaining limitations.** The QueueSim reference results still use the three-agent subset.
 
@@ -389,7 +389,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Section 7.3, paragraph "Agents, intersection types and externalities" with a table.
 
-**Where.** Section 7.3, paragraph "Agents, intersection types and externalities" (p. 30, lines 858–871).
+**Where.** Section 7.3, paragraph "Agents, intersection types and externalities" (p. 30, lines 853–866).
 
 **Equations, propositions, tables and figures concerned.** Table 13 (p. 30).
 
@@ -405,9 +405,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Section 7.3, "Network-wide exploitability (F2, F3)" with two tables.
 
-**Where.** Section 7.3, paragraph "Network-wide exploitability (F2, F3)" (pp. 27–28, lines 771–795).
+**Where.** Section 7.3, paragraph "Network-wide exploitability (F2, F3)" (p. 27, lines 766–790).
 
-**Equations, propositions, tables and figures concerned.** Table 10 (p. 28), Table 11 (p. 28).
+**Equations, propositions, tables and figures concerned.** Table 10 (p. 27), Table 11 (p. 27).
 
 **Remaining limitations.** Estimates are lower bounds within the policy class at a 20-episode budget and are strongly conservative (see R2-19); they do not certify an equilibrium.
 
@@ -422,9 +422,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Section 7.3, "Best-response budget and initialisation" with a table and a figure.
 - Section 4, Abstract and Conclusions.
 
-**Where.** Section 7.3, paragraph "Best-response budget and initialisation" and the four paragraphs that follow (pp. 28–30, lines 811–857); Section 4 (p. 6, line 218).
+**Where.** Section 7.3, paragraph "Best-response budget and initialisation" and the four paragraphs that follow (pp. 28–30, lines 806–852); Section 4 (p. 6, line 218).
 
-**Equations, propositions, tables and figures concerned.** Table 12 (p. 29), Figure 15 (p. 29).
+**Equations, propositions, tables and figures concerned.** Table 12 (p. 28), Figure 15 (p. 29).
 
 **Remaining limitations.** Exploratory, three runs per method; no plateau was reached, so even the 200-episode values are lower estimates; the mixing controls were not part of this campaign.
 
@@ -438,9 +438,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Section 7.3, "What the estimates do and do not show" and "Best-response budget and initialisation".
 
-**Where.** Section 7.3, paragraph "What the estimates do and do not show" (p. 28, lines 796–810); Section 7.3, paragraph "Best-response budget and initialisation" and the four paragraphs that follow (pp. 28–30, lines 811–857).
+**Where.** Section 7.3, paragraph "What the estimates do and do not show" (p. 28, lines 791–805); Section 7.3, paragraph "Best-response budget and initialisation" and the four paragraphs that follow (pp. 28–30, lines 806–852).
 
-**Equations, propositions, tables and figures concerned.** Table 10 (p. 28), Table 12 (p. 29).
+**Equations, propositions, tables and figures concerned.** Table 10 (p. 27), Table 12 (p. 28).
 
 **Remaining limitations.** One initialisation per run in the confirmatory tests; three runs per method for the initialisation study.
 
@@ -455,9 +455,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Paragraph distinguishing architectural scalability from performance generalisation (Section 7, Robustness and Transfer).
 - Section 7.3, "Larger networks, transfer and fine-tuning"; Complexity (Section 5).
 
-**Where.** Section 7, Robustness and Transfer (p. 18, line 548); Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 35–36, lines 971–1041).
+**Where.** Section 7, Robustness and Transfer (p. 17, line 546); Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 34–36, lines 966–1036).
 
-**Equations, propositions, tables and figures concerned.** Table 17 (p. 37), Table 18 (p. 37), Figure 19 (p. 37).
+**Equations, propositions, tables and figures concerned.** Table 17 (p. 36), Table 18 (p. 36), Figure 19 (p. 37).
 
 **Remaining limitations.** Exploratory; three networks; architectural scalability is measured as cost, not as performance.
 
@@ -471,9 +471,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Section 7.3, "Larger networks, transfer and fine-tuning" with a table and a figure.
 
-**Where.** Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 35–36, lines 971–1041).
+**Where.** Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 34–36, lines 966–1036).
 
-**Equations, propositions, tables and figures concerned.** Table 17 (p. 37), Figure 19 (p. 37).
+**Equations, propositions, tables and figures concerned.** Table 17 (p. 36), Figure 19 (p. 37).
 
 **Remaining limitations.** Exploratory; five Hangzhou runs and three New York fine-tuning runs per method; no rule-based reference on these networks in CityFlow; New York uses a heavily oversaturated published demand.
 
@@ -488,9 +488,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Robustness table (QueueSim) and CityFlow robustness table with between-seed SD.
 - Operating-regime and heavy-congestion campaigns (Section 7.3).
 
-**Where.** Section 7, Robustness and Transfer (p. 18, lines 538–564); Section 7.3, paragraph "Robustness and transfer" (pp. 26–27, lines 739–748).
+**Where.** Section 7, Robustness and Transfer (pp. 17–18, lines 536–562); Section 7.3, paragraph "Robustness and transfer" (p. 26, lines 734–743).
 
-**Equations, propositions, tables and figures concerned.** Table 2 (p. 18), Table 9 (p. 26), Table 19 (p. 39), Table 21 (p. 41).
+**Equations, propositions, tables and figures concerned.** Table 2 (p. 18), Table 9 (p. 26), Table 19 (p. 38), Table 21 (p. 40).
 
 **Remaining limitations.** Demand variants on one network.
 
@@ -505,9 +505,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Section 7.3, "Larger networks, transfer and fine-tuning".
 - Discussion.
 
-**Where.** Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 35–36, lines 971–1041).
+**Where.** Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 34–36, lines 966–1036).
 
-**Equations, propositions, tables and figures concerned.** Table 17 (p. 37), Figure 19 (p. 37).
+**Equations, propositions, tables and figures concerned.** Table 17 (p. 36), Figure 19 (p. 37).
 
 **Remaining limitations.** The explanations remain hypotheses; isolating them would need new runs outside the frozen protocol.
 
@@ -522,9 +522,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 - Complexity paragraph (Section 5).
 - Cost table in Section 7.3.
 
-**Where.** Section 5, Complexity (p. 10, lines 395–409); Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 35–36, lines 971–1041).
+**Where.** Section 5, Complexity (p. 10, lines 395–409); Section 7.3, paragraph "Larger networks, transfer and fine-tuning" (pp. 34–36, lines 966–1036).
 
-**Equations, propositions, tables and figures concerned.** Table 18 (p. 37).
+**Equations, propositions, tables and figures concerned.** Table 18 (p. 36).
 
 **Remaining limitations.** One episode and one machine (Colab CPU) per measurement; GPU not measured.
 
@@ -538,9 +538,9 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Section 7.3, "Communication structure and message loss" with a table and a figure.
 
-**Where.** Section 7.3, paragraph "Communication structure and message loss" (pp. 33–34, lines 937–970).
+**Where.** Section 7.3, paragraph "Communication structure and message loss" (pp. 33–34, lines 932–965).
 
-**Equations, propositions, tables and figures concerned.** Table 16 (p. 34), Figure 18 (p. 35).
+**Equations, propositions, tables and figures concerned.** Table 16 (p. 34), Figure 18 (p. 34).
 
 **Remaining limitations.** Associations, not causal effects; one network and demand.
 
@@ -598,7 +598,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Abstract, Introduction, Conclusions.
 
-**Where.** Abstract (p. 1, line 11); Conclusions (p. 45, line 1254).
+**Where.** Abstract (p. 1, line 11); Conclusions (p. 44, line 1249).
 
 **Remaining limitations.** None.
 
@@ -612,7 +612,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Conclusions.
 
-**Where.** Conclusions (p. 45, line 1256).
+**Where.** Conclusions (p. 45, line 1251).
 
 **Remaining limitations.** None.
 
@@ -626,7 +626,7 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Abstract, Conclusions.
 
-**Where.** Conclusions (p. 45, line 1255); Abstract (p. 1, line 13).
+**Where.** Conclusions (p. 44, line 1250); Abstract (p. 1, line 13).
 
 **Remaining limitations.** None.
 
@@ -640,6 +640,6 @@ Page and line numbers refer to the revised manuscript (clean version). Propositi
 
 - Conclusions.
 
-**Where.** Conclusions (p. 45, line 1259).
+**Where.** Conclusions (p. 45, line 1254).
 
 **Remaining limitations.** None.
